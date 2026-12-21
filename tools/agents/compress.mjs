@@ -1,6 +1,6 @@
 // .glb 압축: 안 쓰는 데이터 제거 → 눈에 안 띄는 삼각형 정리 → 양자화 + meshopt
 import { NodeIO, Logger } from '@gltf-transform/core';
-import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
 import { prune, dedup, weld, meshopt, compactPrimitive } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
 
@@ -22,14 +22,29 @@ function simplifyPrimitive(prim, error) {
   prim.setIndices(I.clone().setArray(out)); compactPrimitive(prim);
 }
 
-export async function compress(bytes, { error = 0.0012 } = {}) {
+// bake.mjs가 구운 이미지를 이름이 같은 재질에 붙인다
+function applyBakes(doc, bakes) {
+  const webp = doc.createExtension(EXTTextureWebP).setRequired(true);
+  for (const b of bakes) {
+    const m = doc.getRoot().listMaterials().find((x) => x.getName() === b.name), tex = (k) => doc.createTexture(`${b.name} ${k}`).setImage(b[k]).setMimeType('image/webp');
+    if (b.normal) m.setNormalTexture(tex('normal'));
+    m.setMetallicRoughnessTexture(tex('orm')).setBaseColorTexture(tex('color'));
+  }
+  if (!bakes.length) webp.dispose();
+}
+
+export async function compress(bytes, { error = 0.0012, bakes = [], raw = false } = {}) {
   const doc = await io.readBinary(bytes);
   doc.setLogger(new Logger(Logger.Verbosity.ERROR));
+  applyBakes(doc, bakes);
+  if (raw) return { bytes: await io.writeBinary(doc) };
+  const baked = new Set(bakes.map((b) => b.name));
   await doc.transform(prune({ keepAttributes: false }), dedup(), weld());
   for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) {
-    if (p.getMaterial()?.getName() !== 'Puff Fur') simplifyPrimitive(p, error); // 털 가닥은 줄이면 숱이 빠진다
+    const name = p.getMaterial()?.getName();
+    if (name !== 'Puff Fur' && !baked.has(name)) simplifyPrimitive(p, error); // 털 가닥은 줄이면 숱이 빠진다
   }
-  await doc.transform(prune({ keepAttributes: false }), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeNormal: 10, quantizeColor: 8 }));
+  await doc.transform(prune({ keepAttributes: false }), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeNormal: 10, quantizeColor: 8, quantizeTexcoord: 14 }));
   let tris = 0;
   for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) tris += p.getIndices().getCount() / 3;
   return { bytes: await io.writeBinary(doc), tris };

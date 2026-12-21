@@ -2,10 +2,14 @@
 // 폭 약 2.2, 한 덩어리의 통통한 실루엣, 새틴 재질, 작은 타원 눈, 부드러운 AO, 숨쉬기 + 깜빡임
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { noise, fbm } from './noise.mjs';
 import { clamp, mix, smoothstep, smin, ellipsoid, roundBox, gradient, meshSDF, zAt, paint } from './mesher.mjs';
 import { col, V, mat, mesh, group, sticker, track, rot, blink, breathe, glasses, lensMat, polySDF, inflate, smile, face } from './kit.mjs';
 
 const EYES = ['EyeL', 'EyeR'];
+// Ming과 Brick만 bake.mjs로 표면 질감을 굽는다
+const detail = (o, d) => { o.userData.detail = d; return o; };
+const tint = (c, k) => c.multiplyScalar(k);
 const satin = (name, o) => mat(name, { vertexColors: true, roughness: 0.5, sheen: 0.3, sheenRoughness: 0.5, ...o });
 const bead = (name, color = '#2b1a20') => mat(name, { color, roughness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.1 });
 const union = (...fs) => (x, y, z) => { let d = Infinity; for (const f of fs) d = Math.min(d, f(x, y, z)); return d; };
@@ -46,24 +50,38 @@ function ming() {
   const lip = torus(0.54, 0.105, 0.97);
   const f = (x, y, z) => Math.max(smin(smin(belly(x, y, z), neck(x, y, z), 0.28), foot(x, y, z), 0.12), -hole(x, y, z));
   const all = union(f, lip);
-  const glaze = satin('Ming Glaze', { roughness: 0.32, clearcoat: 0.45, clearcoatRoughness: 0.2, sheen: 0 });
-  const blue = mat('Ming Blue', { color: '#3f6fdc', roughness: 0.4, clearcoat: 0.4, clearcoatRoughness: 0.2 }), light = mat('Ming Light Blue', { color: '#86aaf2', roughness: 0.45 });
-  const on = (name, x, y, r, m, a) => { const o = sticker(name, f, x, y, r, m); o.rotateZ(a); return o; };
-  // 무늬는 그림 대신 도톰하게 붙인 꽃과 잎으로
-  const deco = [];
-  const blossom = (k, x, y, s) => {
-    for (let i = 0; i < 5; i++) { const a = Math.PI / 2 + i * Math.PI * 0.4; deco.push(on(`Petal${k}${i}`, x + Math.cos(a) * 0.125 * s, y + Math.sin(a) * 0.125 * s, [0.105 * s, 0.078 * s, 0.022], blue, a)); }
-    deco.push(on(`Pistil${k}`, x, y, [0.06 * s, 0.06 * s, 0.042], light, 0));
+  const glaze = satin('Ming Glaze', { roughness: 0.12, sheen: 0, clearcoat: 1, clearcoatRoughness: 0.03 });
+  // 청화 붓그림. 값은 안료 농도 0..1, 가장자리에 안료가 고여 짙어진다
+  const wash = (d, w, deep = 0.55) => d > 0 ? 0 : deep + (1 - deep) * smoothstep(-w, 0, d);
+  const oval = (u, v, cu, cv, a, ru, rv) => { const x = (u - cu) * Math.cos(a) + (v - cv) * Math.sin(a), y = -(u - cu) * Math.sin(a) + (v - cv) * Math.cos(a), t = clamp(x / ru * 0.5 + 0.5), w = rv * Math.sin(Math.PI * t ** 0.75) + 1e-4; return Math.abs(x) > ru ? 0.05 : (Math.abs(y) - w) * 0.8; };
+  const peony = (u, v, s) => {
+    const r = Math.hypot(u, v) / s, a = Math.atan2(v, u); let k = 0;
+    for (const [R, n, o, deep] of [[0.25, 8, 0, 0.42], [0.165, 6, 0.4, 0.5], [0.085, 5, 0.9, 0.7]]) { const e = R * (0.84 + 0.16 * Math.abs(Math.cos((a + o) * n / 2)) ** 0.5), d = r - e; if (d < 0) { k = wash(d, 0.022, deep); k += 0.3 * smoothstep(0.75, 1, Math.abs(Math.sin((a + o) * n / 2))) * smoothstep(-0.09, -0.01, d); k += 0.12 * noise(a * 16, r * 5, n); if (d > -0.011 && R < 0.25) k *= 0.25; } }
+    return clamp(k);
   };
-  blossom('A', 0, -0.68, 1);
-  for (const s of [-1, 1]) {
-    blossom(s < 0 ? 'B' : 'C', s * 0.73, -0.12, 0.78);
-    const id = s < 0 ? 'L' : 'R';
-    deco.push(on(`LeafA${id}`, s * 0.33, -0.65, [0.13, 0.052, 0.02], blue, s * 0.35), on(`LeafB${id}`, s * 0.55, -0.53, [0.11, 0.046, 0.02], light, s * 0.95));
-  }
-  const ring = (name, R, r, y) => mesh(name, new THREE.TorusGeometry(R, r, 16, 96).rotateX(Math.PI / 2).translate(0, y, 0), blue);
-  const body = group('Body', mesh('Vase', paint(meshSDF(f, [-1.1, -1.2, -1.1], [1.1, 1.1, 1.1], 0.032), solid('#f7f3ec'), all, 0.5, 0.25), glaze), ring('Lip', 0.54, 0.105, 0.97), ring('FootRing', 0.55, 0.04, -1.02),
-    ...face(f, bead('Ming Eye', '#1d2f7c'), { y: 0.02, gap: 0.29 }), ...deco);
+  const spray = (u, v) => { // 꽃 양옆으로 휘는 덩굴과 잎 (u는 바깥쪽이 +)
+    let k = 0; const c = -0.02 + 0.34 * (u - 0.2) ** 2 * 2.2;
+    if (u > 0.2 && u < 0.86) k = smoothstep(0.012, 0.006, Math.abs(v - c)) * 0.9;
+    for (const [cu, cv, a, l] of [[0.36, 0.09, 0.95, 0.12], [0.42, -0.07, -0.5, 0.12], [0.58, 0.2, 1.25, 0.12], [0.63, 0.02, -0.25, 0.13], [0.82, 0.18, 0.15, 0.11]]) { const d = oval(u, v, cu, cv, a, l, 0.046); if (d < 0) { const x = (u - cu) * Math.cos(a) + (v - cv) * Math.sin(a), y = -(u - cu) * Math.sin(a) + (v - cv) * Math.cos(a); k = Math.max(k, wash(d, 0.02, 0.45), 0.95 * smoothstep(0.008, 0.003, Math.abs(y))); k += 0.1 * noise(x * 60, y * 20, cu * 9); } }
+    return k;
+  };
+  const ink = (p) => {
+    const a = Math.atan2(p.x, p.z), r = Math.hypot(p.x, p.z), y = p.y + 0.004 * noise(a * 5, p.y * 4, 0); let k = 0;
+    const at = (a0, y0) => { let d = a - a0; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return [d * r, y - y0]; };
+    if (y < 0.36 && y > -0.98) {
+      for (const a0 of [0, Math.PI]) { const [u, v] = at(a0, -0.62); if (Math.abs(u) < 1) k = Math.max(k, peony(u, v, 1), spray(Math.abs(u), v)); }
+      for (const a0 of [-1.12, 1.12, Math.PI - 1.0, 1.0 - Math.PI]) { const [u, v] = at(a0, -0.02); k = Math.max(k, peony(u, v, 0.86)); const s = u * Math.sign(-a0); if (v > 0.12) k = Math.max(k, smoothstep(0.011, 0.005, Math.abs(u * Math.sign(a0) + 0.5 * (v - 0.12) - 0.02)) * 0.85 * smoothstep(0.42, 0.38, v)); for (const [cu, cv, b] of [[0.13, 0.27, 0.7], [-0.13, 0.3, 2.3], [0.2, -0.27, -0.8]]) { const d = oval(s, v, cu, cv, b, 0.1, 0.042); if (d < 0) k = Math.max(k, wash(d, 0.018, 0.45)); } }
+    }
+    for (const [y0, w] of [[0.41, 0.022], [0.465, 0.008], [0.815, 0.02], [-0.985, 0.03], [-1.055, 0.009]]) k = Math.max(k, smoothstep(w, w - 0.005, Math.abs(y - y0)) * 0.85);
+    if (y > 0.47 && y < 0.8) { const n = 14, t = ((a / (2 * Math.PI) * n) % 1 + 1) % 1 - 0.5, u = t * 2 * Math.PI * r / n, d = oval(y, u, 0.635, 0, 0, 0.14, 0.088); k = Math.max(k, wash(d, 0.018, 0.4)); if (d < 0) k = Math.max(k, smoothstep(0.009, 0.004, Math.abs(u)) * 0.95); }
+    return clamp(k * (0.88 + 0.32 * fbm(p.x * 7, p.y * 7, p.z * 7, 3)));
+  };
+  const cobalt = (c, k) => { if (k > 0.01) c.lerp(col('#2f62c9').lerp(col('#0d2478'), smoothstep(0.35, 1, k)), smoothstep(0, 0.5, k) * 0.96); };
+  const vase = detail(mesh('Vase', paint(meshSDF(f, [-1.1, -1.2, -1.1], [1.1, 1.1, 1.1], 0.032), solid('#f4f5f3'), all, 0.5, 0.25), glaze), { size: 1536, colorSize: 1536, quality: 70, soft: [0.5, 1],
+    height: (p) => 0.0035 * fbm(p.x * 3.5, p.y * 3.5, p.z * 3.5, 2),
+    color: (c, p) => { tint(c, 1 + 0.035 * fbm(p.x * 3, p.y * 3, p.z * 3)); cobalt(c, ink(p));}, rough: (p) => 0.13 + 0.05 * noise(p.x * 5, p.y * 5, p.z * 5) });
+  const ring = (name, R, r, y) => detail(mesh(name, paint(new THREE.TorusGeometry(R, r, 24, 96).rotateX(Math.PI / 2).translate(0, y, 0), solid('#f4f5f3'), null), glaze), { size: 1024, quality: 70, soft: [0.5, 1], height: (p) => 0.003 * fbm(p.x * 6, p.y * 6, p.z * 6, 2), color: (c, p) => cobalt(c, clamp(0.72 + 0.55 * fbm(p.x * 4, p.y * 9, p.z * 4) + 0.12 * noise(Math.atan2(p.x, p.z) * 6, p.y * 70, 0))), rough: () => 0.13 });
+  const body = group('Body', vase, ring('Lip', 0.54, 0.105, 0.97), ...face(f, mat('Ming Eye', { color: '#12266f', roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03 }), { y: 0.02, gap: 0.29 }));
   return { root: group('Ming', body), dur: 4.6, clips: [breathe(4.6, 0.012), track('Body', 'quaternion', 4.6, (w) => rot(body, 0, 0, 0.045 * Math.sin(w))), ...blink(EYES, 4.6, 1.9)] };
 }
 
@@ -146,14 +164,17 @@ function bullion() {
 
 // ── Brick: 조립 블록 ───────────────────────────────────────
 function brick() {
-  const h = 0.415, cy = -0.12, parts = [], P = { r: '#ee5f58', b: '#4c86ea', y: '#f9cb45', w: '#f6f2ec' };
+  const h = 0.415, cy = -0.12, parts = [], P = { r: '#d3231c', b: '#0f5cc4', y: '#f9b90c', w: '#f1efe9' };
   const colors = { '-1,1,1': P.w, '1,1,1': P.b, '-1,-1,1': P.y, '1,-1,1': P.b, '-1,1,-1': P.r, '1,1,-1': P.w, '-1,-1,-1': P.b, '1,-1,-1': P.r };
   for (const [k, c] of Object.entries(colors)) { const [x, y, z] = k.split(',').map(Number); parts.push({ y, c, f: roundBox(x * h, cy + y * h, z * h, h, h, h, 0.075, 0.07), lo: [x * h - 0.5, cy + y * h - 0.5, z * h - 0.5], hi: [x * h + 0.5, cy + y * h + 0.5, z * h + 0.5] });
     if (y > 0) { const sy = cy + 2 * h + 0.08; parts.push({ y, c, f: puck(x * h, sy, z * h, 0.25, 0.15, 0.055), lo: [x * h - 0.33, sy - 0.2, z * h - 0.33], hi: [x * h + 0.33, sy + 0.2, z * h + 0.33] }); } }
-  const plate = roundBox(0, cy, 2 * h, 0.55, 0.39, 0.06, 0.13, 0.045), all = union(plate, ...parts.map((p) => p.f)), m = satin('Brick Satin', { roughness: 0.42, sheen: 0.2 });
+  const plate = roundBox(0, cy, 2 * h, 0.55, 0.39, 0.06, 0.13, 0.045), all = union(plate, ...parts.map((p) => p.f)), m = satin('Brick ABS', { roughness: 0.2, sheen: 0, ior: 1.54 });
+  // 사출 ABS: 매끈하지만 완전히 평평하지 않은 면
+  const abs = (size) => ({ size, height: (p) => 0.0022 * fbm(p.x * 5, p.y * 5, p.z * 5, 2) + 0.0002 * noise(p.x * 60, p.y * 60, p.z * 60),
+    color: (c, p) => tint(c, 1 + 0.05 * fbm(p.x * 2, p.y * 2, p.z * 2)), rough: (p) => 0.19 + 0.2 * smoothstep(0, 0.5, fbm(p.x * 3, p.y * 3, p.z * 3, 4, 12)) });
   const geo = (y) => mergeGeometries(parts.filter((p) => p.y === y).map((p) => paint(meshSDF(p.f, p.lo, p.hi, 0.03), solid(p.c), all, 0.55, 0.12)));
-  const body = group('Body', mesh('Top', geo(1), m), mesh('Bottom', geo(-1), m),
-    mesh('Plate', paint(meshSDF(plate, [-0.7, cy - 0.5, 0.8], [0.7, cy + 0.5, 1.05], 0.025), solid('#fbf8f3'), null), m), ...face(plate, bead('Brick Eye'), { y: cy + 0.05, gap: 0.25, mouth: -0.13 }));
+  const body = group('Body', detail(mesh('Top', geo(1), m), abs(1536)), detail(mesh('Bottom', geo(-1), m), abs(1024)),
+    detail(mesh('Plate', paint(meshSDF(plate, [-0.7, cy - 0.5, 0.8], [0.7, cy + 0.5, 1.05], 0.025), solid('#fbf8f3'), null), m), abs(512)), ...face(plate, bead('Brick Eye'), { y: cy + 0.05, gap: 0.25, mouth: -0.13 }));
   return { root: group('Brick', body), dur: 4, clips: [breathe(4, 0.014), track('Top', 'position', 4, (w) => [0, 0.045 * Math.max(0, Math.sin(w)) ** 3, 0]), ...blink(EYES, 4, 2.5)] };
 }
 

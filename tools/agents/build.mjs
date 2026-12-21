@@ -10,6 +10,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import agents from './agents.mjs';
 import keykong from './keykong.mjs';
 import { compress } from './compress.mjs';
+import { bake } from './bake.mjs';
 
 // GLTFExporter가 쓰는 브라우저 API를 Node에서 대신한다
 globalThis.FileReader ??= class {
@@ -24,10 +25,11 @@ const kb = (n) => `${Math.round(n / 1024)} KB`;
 for (const [id, make] of Object.entries({ ...agents, ...keykong })) {
   if (only.length && !only.includes(id)) continue;
   const { root, clips, dur } = make();
+  const bakes = await bake(root);
   const src = new Uint8Array(await new GLTFExporter().parseAsync(root, { binary: true, animations: [new THREE.AnimationClip('Idle', dur, clips)] }));
-  const { bytes, tris } = raw ? { bytes: src } : await compress(src);
+  const { bytes, tris } = await compress(src, { bakes, raw });
   fs.writeFileSync(path.join(OUT, `${id}.glb`), bytes);
   before += src.length; after += bytes.length;
-  console.log(id.padEnd(8), raw ? kb(src.length) : `${kb(src.length)} → ${kb(bytes.length)}, ${Math.round(tris).toLocaleString()} tris`);
+  console.log(id.padEnd(8), raw ? kb(bytes.length) : `${kb(src.length)} → ${kb(bytes.length)}, ${Math.round(tris).toLocaleString()} tris`);
 }
-console.log('합계', raw ? kb(before) : `${kb(before)} → ${kb(after)}`);
+console.log('합계', raw ? kb(after) : `${kb(before)} → ${kb(after)}`);
