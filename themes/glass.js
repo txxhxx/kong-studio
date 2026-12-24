@@ -37,14 +37,14 @@ KKThemes.register({
   },
 
   fx: ({ spawn, arc, R, pal, svg }) => ({
-    // Lv.2: a drop lands and a ripple spreads
+    // tap2 (small tap): a drop lands and a ripple spreads
     tap2(r) {
       spawn(r.cx, r.cy, { cls: 'ring', w: 30, h: 22, style: `--c:${pal.soft}` },
         [{ transform: 'scale(0.3)', opacity: 0.9 }, { transform: 'scale(1.7)', opacity: 0 }], { duration: 500 });
       spawn(r.cx, r.y - 4, { cls: 'dot', w: 7, h: 9, style: `background:rgba(190,235,245,.95);border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;box-shadow:0 0 0 1px ${pal.soft}` },
         [{ transform: 'translateY(-10px) scale(1)', opacity: 1 }, { transform: 'translateY(12px) scale(.7)', opacity: 0 }], { duration: 300 });
     },
-    // Lv.3: ripple plus a few blossom petals
+    // tap3 (the tap you see): ripple plus a few blossom petals
     tap3(r) {
       this.tap2(r);
       for (let i = 0; i < 2; i++) {
@@ -79,6 +79,5 @@ KKThemes.register({
     delete: () => tone({ f: jitter(900), glide: 500, dur: 0.06, vol: 0.35 }),
     mod: () => tone({ f: jitter(1000), glide: 1400, dur: 0.05, vol: 0.3 }),
     return: () => [1047, 1319, 1568, 2093].forEach((f, i) => tone({ f, glide: f * 1.4, t: i * 0.07, dur: 0.18, vol: 0.22 })),
-    levelup: () => [988, 1319, 1568, 1976].forEach((f, i) => tone({ f, glide: f * 1.5, t: i * 0.08, dur: 0.22, vol: 0.22 })),
   }),
 });

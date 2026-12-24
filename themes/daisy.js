@@ -74,6 +74,5 @@ KKThemes.register({
     delete: () => tone({ f: jitter(520), glide: 360, dur: 0.05, vol: 0.4 }),
     mod: () => tone({ f: jitter(620), glide: 380, dur: 0.05, vol: 0.4 }),
     return: () => { tone({ f: 1318, dur: 0.35, vol: 0.28 }); tone({ f: 1976, t: 0.07, dur: 0.4, vol: 0.2 }); },
-    levelup: () => [880, 1109, 1318, 1760].forEach((f, i) => tone({ f, t: i * 0.08, dur: 0.3, vol: 0.25 })),
   }),
 });

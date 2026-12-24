@@ -16,15 +16,15 @@
     // Shake goes on the background only; the letter preview popup stays where iOS puts it. Use kit.nudgeKey.
     layoutFixed: true,
     keyMotion: { pressScale: 0.96, minScale: 0.94, maxDownPx: 1, maxMs: 80 },
-    tapMs: 550,          // tap2 / tap3: delay + duration of every node, measured from the key press
+    tapMs: 550,          // tap: delay + duration of every node, measured from the key press
     wordMs: 700,         // word (space after a word)
-    sendMs: 950,         // send (return) and level-up
+    sendMs: 950,         // send (return)
     maxNodes: 90,        // effect nodes alive at once on one keyboard; extra nodes are dropped
     soundLetterMs: 90,   // recommended: letter sounds stay this short so fast typing doesn't smear
   };
   const REQUIRED = ['id', 'name', 'fxNames', 'style', 'press', 'fx', 'sound', 'character'];
-  const FX_KINDS = ['tap2', 'tap3', 'word', 'send'];
-  const SOUND_KINDS = ['letter', 'space', 'delete', 'mod', 'return', 'levelup'];
+  const FX_KINDS = ['tap3', 'word', 'send']; // tap2 is optional: a smaller tap that tap3 may call
+  const SOUND_KINDS = ['letter', 'space', 'delete', 'mod', 'return'];
 
   const list = [];
   const byId = {};
@@ -57,7 +57,7 @@
     const warn = (msg) => out.push({ level: 'warn', msg });
     for (const f of REQUIRED) if (t[f] == null) err(`필수 항목 없음: ${f}`);
     if (t.id && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(t.id)) err(`id는 영문 소문자·숫자·하이픈만: "${t.id}"`);
-    if (t.fxNames && (!Array.isArray(t.fxNames) || t.fxNames.length !== 2)) err('fxNames는 [Lv.2 이름, Lv.3 이름] 두 개');
+    if (t.fxNames && (!Array.isArray(t.fxNames) || t.fxNames.length !== 2)) err('fxNames는 [tap2 이름, tap3 이름] 두 개');
     if (t.style && !t.style['--kk-accent']) warn('style에 --kk-accent가 없음 (기본 파란색이 쓰임)');
     if (t.style) for (const k of Object.keys(t.style)) {
       if (/^(transform|translate|rotate|scale|margin|padding|width|height|top|left|position)$/.test(k)) err(`style에서 키 위치·크기를 바꾸는 속성은 금지: ${k}`);
@@ -68,13 +68,13 @@
         const set = t.fx(stubKit());
         for (const k of FX_KINDS) if (typeof set[k] !== 'function') err(`fx에 ${k} 없음`);
       } catch (e) { err('fx(kit) 실행 오류: ' + e.message); }
-    } else if (t.fx != null) err('fx는 function(kit) { return { tap2, tap3, word, send } } 형태');
+    } else if (t.fx != null) err('fx는 function(kit) { return { tap3, word, send } } 형태');
     if (typeof t.sound === 'function') {
       try {
         const set = t.sound({ tone() {}, noise() {}, jitter: (f) => f, noteOf: () => 440 });
         for (const k of SOUND_KINDS) if (typeof set[k] !== 'function') err(`sound에 ${k} 없음`);
       } catch (e) { err('sound(s) 실행 오류: ' + e.message); }
-    } else if (t.sound != null) err('sound는 function(s) { return { letter, space, delete, mod, return, levelup } } 형태');
+    } else if (t.sound != null) err('sound는 function(s) { return { letter, space, delete, mod, return } } 형태');
     if (t.character) {
       for (const f of ['name', 'art']) if (!t.character[f]) err(`character.${f} 없음`);
     }

@@ -86,12 +86,12 @@ KKThemes.register({
     const cols = [RED.top, YELLOW.top, BLUE.top, '#ffffff', GREEN.top];
     const bit = (c) => `background:${c};border-radius:2px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2), 0 0 0 1px rgba(0,0,0,.18)`;
     return {
-      // Lv.2: a small brick pops up and falls back
+      // tap2 (small tap): a small brick pops up and falls back
       tap2(r) {
         spawn(r.cx + R(-8, 8), r.y + 4, { cls: 'chip', w: 9, h: 9, style: bit(pick(cols)) },
           arc(R(-22, 22), R(-30, -18), 22, R(-120, 120), 0.7, 1), { duration: 480 });
       },
-      // Lv.3: three bricks of different colours
+      // tap3 (the tap you see): three bricks of different colours
       tap3(r) {
         [-1, 0, 1].forEach((d, i) => spawn(r.cx, r.y + 4, { cls: 'chip', w: 10, h: 10, style: bit(cols[i]) },
           arc(d * 26 + R(-6, 6), R(-36, -22), 24, d * 140, 0.7, 1), { duration: R(440, 500), delay: i * 20 }));
@@ -158,7 +158,6 @@ KKThemes.register({
       mod: () => snap(0, 1.35, 0.7),
       // send 효과와 같은 박자: 다섯 줄이 쌓이고 470ms에 철컥, 530ms부터 와르르
       return: () => { [0, 1, 2, 3, 4].forEach((i) => snap(0.056 + i * 0.07, 0.72 + i * 0.1, 0.8)); clunk(0.456); spill(0.56, 7, 0.26); },
-      levelup: () => { [0, 1, 2, 3, 4].forEach((i) => snap(0.056 + i * 0.07, 0.8 + i * 0.14, 0.85)); clunk(0.456); snap(0.53, 1.5, 0.7); spill(0.6, 9, 0.3); },
     };
   },
 });

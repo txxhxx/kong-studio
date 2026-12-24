@@ -2,7 +2,7 @@
 KKThemes.register({
   id: 'my-theme',                         // 영문 소문자·숫자·하이픈. 파일명, assets/<id>.png와 같아야 함
   name: 'Theme Name',
-  fxNames: ['Lv.2 effect', 'Lv.3 effect'],
+  fxNames: ['Small tap', 'Tap effect'],
   character: {
     name: '이름콩', en: 'Name', label: '한 줄 설명', rarity: '일반', art: 'assets/my-theme.png',
     material: '몸 재질, 포인트 소품 한 개',
@@ -34,6 +34,5 @@ KKThemes.register({
     delete: () => tone({ f: jitter(500), dur: 0.05, vol: 0.4 }),
     mod: () => tone({ f: jitter(600), dur: 0.05, vol: 0.4 }),
     return: () => tone({ f: 1318, dur: 0.3, vol: 0.28 }),
-    levelup: () => [880, 1109, 1318, 1760].forEach((f, i) => tone({ f, t: i * 0.08, dur: 0.3, vol: 0.25 })),
   }),
 });

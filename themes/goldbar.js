@@ -37,12 +37,12 @@ KKThemes.register({
   },
 
   fx: ({ spawn, arc, R, pal, svg }) => ({
-    // Lv.2: a coin hops off the key
+    // tap2 (small tap): a coin hops off the key
     tap2(r) {
       spawn(r.cx + R(-6, 6), r.y + 6, { cls: 'coin', w: 11, h: 11, style: 'border-radius:50%' },
         [{ transform: 'translateY(0) scaleX(1)', opacity: 1 }, { transform: 'translateY(-30px) scaleX(0.2)', opacity: 1, offset: 0.4 }, { transform: 'translateY(-8px) scaleX(1)', opacity: 0 }], { duration: 500 });
     },
-    // Lv.3: three coins with a glint
+    // tap3 (the tap you see): three coins with a glint
     tap3(r) {
       for (let i = 0; i < 2; i++) {
         spawn(r.cx, r.y + 6, { cls: 'coin', w: 11, h: 11, style: 'border-radius:50%' },
@@ -74,6 +74,5 @@ KKThemes.register({
     delete: () => tone({ f: jitter(1300), dur: 0.06, vol: 0.2 }),
     mod: () => tone({ f: jitter(1700), dur: 0.05, vol: 0.2 }),
     return: () => { [1976, 2637, 3136].forEach((f, i) => tone({ f, t: i * 0.06, dur: 0.4, vol: 0.16 })); noise({ f: 6000, q: 1.5, dur: 0.05, vol: 0.25 }); },
-    levelup: () => [1319, 1568, 1976, 2637].forEach((f, i) => tone({ f, t: i * 0.07, dur: 0.4, vol: 0.16 })),
   }),
 });

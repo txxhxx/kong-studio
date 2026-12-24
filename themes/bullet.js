@@ -35,13 +35,13 @@ KKThemes.register({
   svg: {},
 
   fx: ({ spawn, arc, R, pal }) => ({
-    // Lv.2: a tracer streak flies up and a bit of brass chips off
+    // tap2 (small tap): a tracer streak flies up and a bit of brass chips off
     tap2(r) {
       spawn(r.cx, r.y + 6, { cls: 'bar', w: 3, h: 22, style: `background:linear-gradient(180deg, ${pal.brass}, transparent)` },
         [{ transform: 'translateY(0) scaleY(0.4)', opacity: 1 }, { transform: 'translateY(-44px) scaleY(1)', opacity: 0 }], { duration: 300 });
       spawn(r.cx, r.cy, { cls: 'chip', w: 6, h: 9, style: `background:${pal.brass}` }, arc(R(10, 26) * (Math.random() < 0.5 ? -1 : 1), -22, 22, R(-200, 200)), { duration: 480 });
     },
-    // Lv.3: a three-round burst
+    // tap3 (the tap you see): a three-round burst
     tap3(r) {
       [-9, 0, 9].forEach((dx, i) => {
         spawn(r.cx + dx, r.y + 6, { cls: 'bar', w: 3, h: 24, style: `background:linear-gradient(180deg, ${i === 1 ? pal.a : pal.brass}, transparent)` },
@@ -73,6 +73,5 @@ KKThemes.register({
     delete: () => noise({ f: jitter(2400), q: 1.5, dur: 0.03, vol: 0.35 }),
     mod: () => noise({ f: jitter(3400), q: 1.5, dur: 0.025, vol: 0.3 }),
     return: () => { noise({ f: 4500, q: 1.2, dur: 0.05, vol: 0.5 }); tone({ f: 2640, dur: 0.4, vol: 0.2 }); tone({ f: 2640 * 2.4, dur: 0.15, vol: 0.06 }); },
-    levelup: () => [1175, 1480, 1760, 2349].forEach((f, i) => tone({ f, t: i * 0.07, dur: 0.3, vol: 0.18 })),
   }),
 });

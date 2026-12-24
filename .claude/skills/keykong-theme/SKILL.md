@@ -29,9 +29,9 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 | 키 배치 | 항상 고정. iOS 기본 키보드와 같은 크기·간격·위치 |
 | 키 움직임 | 누른 키만 96%(최소 94%)로 작아지고 ≤1px 내려갔다가 80ms 안에 제자리. 반드시 `kit.nudgeKey` 사용 |
 | 금지 | 옆 이동, 기울기, 100% 초과 확대, 옆 키 밀기, 키 줄 전체 흔들기. 흔들림은 배경에만 |
-| 탭 효과 (tap2, tap3) | 모든 조각의 delay+duration ≤ 550ms |
+| 탭 효과 (tap3) | 모든 조각의 delay+duration ≤ 550ms |
 | 단어 효과 (word) | ≤ 700ms |
-| 보내기·레벨업 (send) | ≤ 950ms |
+| 보내기 (send) | ≤ 950ms |
 | 동시에 떠 있는 조각 | ≤ 90 (탭 한 번에 20개 이하 권장) |
 | 글자 소리 | ≤ 90ms 권장, vol 0.2~0.6 |
 
@@ -41,13 +41,13 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 
 `KKThemes.register({...})`를 한 번만 부른다. 필수 항목: `id, name, fxNames, style, press, fx, sound, character`.
 
-- `fxNames`: `[Lv.2 이름, Lv.3 이름]`
+- `fxNames`: `[tap2 이름, tap3 이름]`. 화면과 Key Visual에는 `tap3` 이름만 나온다
 - `character`: `name, en, label, rarity, art('assets/<id>.png'), material, prompt` (`material`·`prompt`는 마스코트 재현용)
 - `style`: 색 토큰 `--kk-board, --kk-key(-fg,-edge), --kk-mod(-fg,-edge), --kk-ret(-fg,-edge), --kk-radius, --kk-pop, --kk-accent` 등. 키보드는 마스코트의 색과 재질을 이어받는다 (판=주변 세계, 키=몸 재질, 리턴·accent=포인트 소품)
 - `press`: 누른 키 빛 색 (문자열 또는 `(row)=>색`), `pal`/`svg`: 효과용 색·그림 묶음
-- `fx(kit)`: `{ tap2(r, prev, node, ch), tap3(...), word(r), send(b) }`. kit: `spawn, arc, lightKey, nudgeKey, R, pick, rectOf, rowIndex, keys, streak, pal, svg`
+- `fx(kit)`: `{ tap3(r, prev, node, ch), word(r), send(b) }`. 레벨은 없고 탭은 항상 `tap3`다. `tap2`는 `tap3`가 `this.tap2(r)`로 불러 쓰는 작은 효과이며 선택 사항이다. kit: `spawn, arc, lightKey, nudgeKey, R, pick, rectOf, rowIndex, keys, streak, pal, svg`
   - `r`={x,y,w,h,cx,cy}, `b`={w,h,keysTop,keysBottom}. 조각 모양(`cls`): ico, petal, dot, bar, glyph, eye, confetti, ribbon, px, coin, scan, ring, wave, chip, splat, tag, underglow
-- `sound(s)`: `{ letter, space, delete, mod, return, levelup }`. `s`: `tone, noise, jitter, noteOf` (WebAudio 합성, 파일 없음)
+- `sound(s)`: `{ letter, space, delete, mod, return }`. `s`: `tone, noise, jitter, noteOf` (WebAudio 합성, 파일 없음)
 
 완성된 예시: `themes/daisy.js`, `themes/porcelain-vase.js`.
 
@@ -65,7 +65,7 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 | `Shared/Keyboard/KeyTheme.swift` | `themes`에 `t["<id>"]`, `tint`에 대표색 추가. 판 무늬가 새로우면 `BoardPattern`에 추가하고 `KeyboardView.swift`에서 그린다 |
 | `Shared/Keyboard/KongEffects.swift` | `tap`, `word`, `send`에 `case "<id>"` 추가. `burst`(홈에서 고를 때)는 JS에 없으니 `send`의 모양과 색으로 새로 만든다 |
 | `Shared/Keyboard/FXLayer.swift` | 새 모양이 필요할 때만 `FXShape`에 추가하고 `FXDraw`에서 그린다. 있는 모양을 먼저 쓴다 |
-| `Shared/Keyboard/SoundEngine.swift` | `voices`에 6종 추가. `return`은 `.ret`, `levelup`은 `.intro` |
+| `Shared/Keyboard/SoundEngine.swift` | `voices`에 6종 추가. `return`은 `.ret`. `.intro`는 JS에 없으니 테마 소리에 맞춰 앱에서 새로 만든다 |
 | `Shared/Keyboard/Haptics.swift` | 묵직하거나 단단한 재질이면 `feel`에 추가. 없으면 말랑한 진동 |
 | `KeyKong/Stickers.xcassets` | `<id>.imageset`에 스티커 원본 |
 | `Shared/MiniStickers.xcassets` | `mini-<id>.imageset`에 긴 변 120px 그림. 만드는 명령은 `Tools/render-sticker.swift` 맨 위 주석 |
@@ -83,7 +83,7 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 | `prev`, `streak`, `ch` | `previous`, `streak`, `char` |
 | `box-shadow`, `drop-shadow` | `glow:` |
 
-- 앱에는 레벨이 없다. `tap3`를 `tap`으로 옮기고, `tap2`는 `tap3`가 불러 쓰는 부분만 옮긴다
+- `tap3`를 `tap`으로 옮기고, `tap2`는 `tap3`가 불러 쓰는 부분만 옮긴다
 - **`arc()`는 이름만 같다.** JS는 키프레임 3개(0·45·100%), Swift는 4개(0·40·78·100%)이고 `s0` 기본값도 다르다(0.6 / 0.4). 궤적을 똑같이 맞추려면 `arc` 대신 `Pose` 3개를 직접 쓴다
 - `Pose`는 이동 → 회전 → 크기 순서로 적용된다. JS의 `transform` 순서가 다르면 결과를 보고 맞춘다
 - 매 프레임 블러를 걸지 않는다. 빛은 `glow:`로 주면 `FXSprite`가 한 번만 그려 두고 다시 쓴다

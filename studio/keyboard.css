@@ -152,12 +152,13 @@
 .kk-row:first-child .kk-key:first-child .kk-pop { translate: calc(-50% + 8px) 0; }
 .kk-row:first-child .kk-key:last-child .kk-pop { translate: calc(-50% - 8px) 0; }
 
-/* ---------- Bottom strip: emoji · mascot level · dictation ---------- */
+/* ---------- Bottom strip: emoji · dictation ---------- */
 .kk-bottom {
   position: relative;
   height: var(--kk-bottom-h);
   display: grid;
-  grid-template-columns: 76px 1fr 76px;
+  grid-template-columns: 76px 76px;
+  justify-content: space-between;
   align-items: start;
   padding-top: 13px;
 }
@@ -171,43 +172,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 .kk-ico svg { width: 27px; height: 27px; }
-.kk-level {
-  justify-self: center;
-  margin-top: 8px;
-  height: 28px;
-  display: flex; align-items: center; gap: 6px;
-  padding: 0 10px 0 4px;
-  border-radius: 14px;
-  background: color-mix(in oklab, var(--kk-bar-fg) 9%, transparent);
-  color: var(--kk-bar-fg);
-  font-size: 12px; font-weight: 600; line-height: 1;
-  font-family: inherit;
-  font-variant-numeric: tabular-nums;
-}
-.kk-level img { width: 24px; height: 24px; object-fit: contain; }
-.kk-level .track { width: 44px; height: 4px; border-radius: 2px; background: color-mix(in oklab, var(--kk-bar-fg) 18%, transparent); overflow: hidden; }
-.kk-level .fill { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--kk-accent); transition: width 150ms ease-out; }
-.kk-level .count { opacity: 0.7; font-weight: 500; }
-
-/* Mascot story: Lv.2 hops into the bottom strip, Lv.3 brings a friend.
-   Lives only in the free space beside the level badge — never over a key or the host app. */
-.kk-pet {
-  position: absolute;
-  width: 40px; height: 40px;
-  bottom: 24px; left: 70px;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
-  opacity: 0;
-  translate: 0 8px;
-  rotate: -8deg;
-  transition-property: opacity, translate;
-  transition-duration: 300ms;
-  transition-timing-function: ease-out;
-}
-.kk-pet img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.kk-pet.r { left: auto; right: 70px; rotate: 9deg; }
-.kk[data-level="2"] .kk-pet.l, .kk[data-level="3"] .kk-pet { opacity: 1; translate: 0 0; }
-@media (prefers-reduced-motion: reduce) { .kk-pet { transition-property: opacity; translate: 0 0; } }
 
 /* =====================================================================
    Themes — one per mascot. Each theme's tokens now live in themes/<id>.js
@@ -242,7 +206,7 @@
 .kk-fx .tag { background: var(--c); border-radius: 9px; filter: blur(0.6px); box-shadow: 0 0 6px var(--c); }
 .kk-fx .underglow { border-radius: var(--kk-radius); box-shadow: 0 0 0 1.5px var(--c), 0 0 14px 2px var(--c); background: color-mix(in oklab, var(--c) 22%, transparent); }
 .kk-fx .underglow.spectrum { --c: #ff8fa3; box-shadow: 0 0 0 1.5px #7fb5ff, 0 0 16px 3px #c08bff; background: linear-gradient(90deg, rgba(255,143,163,.35), rgba(255,197,107,.35), rgba(143,220,138,.35), rgba(127,181,255,.35), rgba(192,139,255,.35)); }
-/* Press light: every key, every level */
+/* Press light: every key */
 .kk-fx .press { border-radius: calc(var(--kk-radius) + 3px); box-shadow: inset 0 0 0 2px var(--c), 0 2px 16px 2px color-mix(in oklab, var(--c) 75%, transparent); background: color-mix(in oklab, var(--c) 18%, transparent); }
 /* The letter callout carries the theme colour too: a small accent bar under the glyph */
 .kk { --kk-press: var(--kk-accent); }   /* per theme: callout in themes/<id>.js */

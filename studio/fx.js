@@ -1,12 +1,11 @@
-/* KeyKong typing effects — earned with the mascot's level, drawn in the mascot's theme.
+/* KeyKong typing effects — drawn in the mascot's theme.
 
-   Every level: PRESS — the key you touch lights up in the theme colour (opacity only).
-   Lv.1  just the press light. Plain iOS typing otherwise.
-   Lv.2  TAP    — a small themed reaction on every key you press.
-   Lv.3  TAP+   — a richer tap that links to the previous key (trails, ripples, glyphs)
-         WORD   — finishing a word (space) gets its own moment on the space bar
-         SEND   — return sweeps the whole board, the one expressive moment per message
-         STREAK — keep typing without pausing: ×N on the badge, mascots hop every 10
+   PRESS — the key you touch lights up in the theme colour (opacity only).
+   TAP   — a themed reaction on every key, which may link to the previous key (theme's tap3)
+   WORD  — finishing a word (space) gets its own moment on the space bar
+   SEND  — return sweeps the whole board, the one expressive moment per message
+   There are no levels. A theme's tap2 is only a building block its tap3 may call.
+   (kit.streak() counts keys typed without pausing, for themes that want it.)
 
    Rules: the key layout (touch area) never changes and the key acts on press with no delay; only the
    pressed key's face may press in (96%, never below 94%, ≤ 1px down, back within 80ms — KKThemes.RULES.keyMotion,
@@ -16,7 +15,7 @@
 
    This file is the engine only. Each theme's effects, colours and SVGs live in themes/<id>.js
    (see themes/README.md); the limits above live in KKThemes.RULES (themes/_core.js).
-   KKFX.create(kk, getState, { onEvent }) — onEvent({ kind, theme, ms, nodes, dropped, props })
+   KKFX.create(kk, { onEvent }) — onEvent({ kind, theme, ms, nodes, dropped, props })
    reports every effect as it is spawned, which is how qa.html measures a theme.
 */
 (function () {
@@ -27,7 +26,7 @@
   const MAX_NODES = RULES.maxNodes || 90;
   const ANIMATABLE = new Set(['transform', 'opacity', 'offset', 'easing', 'composite']);
 
-  function create(kk, getState, opts = {}) {
+  function create(kk, opts = {}) {
     const layer = document.createElement('div');
     layer.className = 'kk-fx';
     layer.setAttribute('aria-hidden', 'true');
@@ -136,20 +135,9 @@
       const t = performance.now();
       streak = t - lastAt < 800 ? streak + 1 : 1;
       lastAt = t;
-      const st = getState();
-      if (st.level < 3) return;
-      const count = kk.querySelector('.kk-level .count');
-      if (streak >= 5) count.textContent = `×${streak}`;
-      clearTimeout(bumpStreak.t);
-      bumpStreak.t = setTimeout(() => { if (getState().level >= 3) count.textContent = 'max'; streak = 0; }, 1400);
-      if (streak % 10 === 0 && !reduced.matches) {
-        kk.querySelectorAll('.kk-pet').forEach((p, i) => p.animate(
-          [{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)', offset: 0.4 }, { transform: 'translateY(0)' }],
-          { duration: 360, delay: i * 80, easing: OUT }));
-      }
     }
 
-    /* ---------------- Press (every key, every level) ---------------- */
+    /* ---------------- Press (every key) ---------------- */
     // The base layer of feedback: the key you touch lights up in the theme's colour.
     function pressColor(node) {
       const p = T() && T().press;
@@ -168,9 +156,7 @@
           [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 0 }], { duration: 240, easing: 'ease-out' });
       },
       tap(k, ch) {
-        const st = getState();
         bumpStreak();
-        if (st.level < 2) return;
         const node = keyNode(k);
         if (!node) return;
         const r = rectOf(node);
@@ -180,11 +166,9 @@
         last = { x: r.cx, y: r.cy, t };
         if (reduced.matches) return glow(r, `color-mix(in oklab, var(--kk-accent) 55%, transparent)`);
         if (!fx) return;
-        const kind = st.level >= 3 ? 'tap3' : 'tap2';
-        run(kind, () => fx[kind].call(fx, r, prev, node, ch));
+        run('tap3', () => fx.tap3.call(fx, r, prev, node, ch));
       },
       word() {
-        if (getState().level < 3) return;
         const node = keyNode('space');
         if (!node) return;
         const r = rectOf(node);
@@ -193,19 +177,11 @@
         if (fx) run('word', () => fx.word.call(fx, r));
       },
       send() {
-        if (getState().level < 3) return;
         last = null;
         const b = board();
         if (reduced.matches) return glow({ cx: b.w / 2, cy: b.h / 2, w: b.w, h: b.h }, `color-mix(in oklab, var(--kk-accent) 28%, transparent)`, 520, false);
         const fx = fxOf(theme());
         if (fx) run('send', () => fx.send.call(fx, b));
-      },
-      // Level-up is the one big moment: play the send effect even before Lv.3 rules apply.
-      levelUp() {
-        const b = board();
-        if (reduced.matches) return glow({ cx: b.w / 2, cy: b.h / 2, w: b.w, h: b.h }, `color-mix(in oklab, var(--kk-accent) 28%, transparent)`, 600, false);
-        const fx = fxOf(theme());
-        if (fx) run('levelUp', () => fx.send.call(fx, b));
       },
       clear() { layer.replaceChildren(); last = null; },
       // Forget cached effect sets (qa.html calls this after a theme file is reloaded).
@@ -213,7 +189,7 @@
     };
   }
 
-  // Lv.2 / Lv.3 effect names per theme, read from the theme files.
+  // Effect names per theme ([tap2, tap3]), read from the theme files.
   const NAMES = new Proxy({}, { get: (_, id) => (window.KKThemes && KKThemes.get(id) || {}).fxNames });
   window.KKFX = { create, NAMES };
 })();

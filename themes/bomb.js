@@ -37,14 +37,14 @@ KKThemes.register({
   },
 
   fx: ({ spawn, arc, R, pal, svg }) => ({
-    // Lv.2: a few embers spit off the key
+    // tap2 (small tap): a few embers spit off the key
     tap2(r) {
       for (let i = 0; i < 3; i++) {
         spawn(r.cx, r.y + 6, { cls: 'dot', w: 5, h: 5, style: `background:${i % 2 ? pal.hot : pal.a};box-shadow:0 0 6px ${pal.a}` },
           arc(R(-24, 24), R(-30, -16), 20, 0, 1, 0.4), { duration: R(380, 480) });
       }
     },
-    // Lv.3: embers plus a star flash on the key
+    // tap3 (the tap you see): embers plus a star flash on the key
     tap3(r) {
       this.tap2(r);
       spawn(r.cx, r.cy, { cls: 'ico', html: svg.spark, w: 26, h: 26, style: `color:${pal.hot}` },
@@ -78,6 +78,5 @@ KKThemes.register({
     delete: () => tone({ f: jitter(260), glide: 150, dur: 0.05, vol: 0.4 }),
     mod: () => tone({ f: jitter(230), glide: 140, dur: 0.05, vol: 0.4 }),
     return: () => { tone({ f: 120, glide: 45, dur: 0.4, vol: 0.55 }); noise({ filter: 'lowpass', f: 1800, sweep: 200, dur: 0.35, vol: 0.4 }); },
-    levelup: () => { noise({ f: 6000, q: 0.5, dur: 0.25, vol: 0.12 }); [330, 440, 554, 660].forEach((f, i) => tone({ f, t: 0.1 + i * 0.07, dur: 0.2, vol: 0.2, type: 'triangle' })); },
   }),
 });

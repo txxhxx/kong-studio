@@ -39,12 +39,12 @@ KKThemes.register({
   fx: ({ spawn, R, pal, svg, pick }) => {
     const cols = ['#7aa7ff', '#ff9fc4', '#8fe3d1'];
     return {
-      // Lv.2: a small star glints on the key
+      // tap2 (small tap): a small star glints on the key
       tap2(r) {
         spawn(r.cx + R(-8, 8), r.cy + R(-6, 4), { cls: 'ico', html: svg.star, w: 20, h: 20, style: 'color:#ffffff;filter:drop-shadow(0 0 4px #8fb2ff)' },
           [{ transform: 'scale(0) rotate(0deg)', opacity: 1 }, { transform: 'scale(1.1) rotate(45deg)', opacity: 1, offset: 0.4 }, { transform: 'scale(0) rotate(90deg)', opacity: 0 }], { duration: 420 });
       },
-      // Lv.3: a ring of prismatic glints
+      // tap3 (the tap you see): a ring of prismatic glints
       tap3(r) {
         this.tap2(r);
         for (let i = 0; i < 3; i++) {
@@ -79,6 +79,5 @@ KKThemes.register({
     delete: () => tone({ f: jitter(1400), dur: 0.06, vol: 0.2 }),
     mod: () => tone({ f: jitter(1800), dur: 0.05, vol: 0.18 }),
     return: () => [2093, 2637, 3136, 4186].forEach((f, i) => { tone({ f, t: i * 0.05, dur: 0.5, vol: 0.13 }); tone({ f: f * 2.4, t: i * 0.05, dur: 0.12, vol: 0.03 }); }),
-    levelup: () => [1568, 1976, 2349, 3136].forEach((f, i) => tone({ f, t: i * 0.08, dur: 0.5, vol: 0.14 })),
   }),
 });

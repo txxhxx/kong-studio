@@ -38,14 +38,14 @@ KKThemes.register({
   },
 
   fx: ({ spawn, arc, R, pal, svg }) => ({
-    // Lv.2: a small bolt zaps up from the key
+    // tap2 (small tap): a small bolt zaps up from the key
     tap2(r) {
       spawn(r.cx + R(-6, 6), r.y, { cls: 'ico', html: svg.bolt, w: 12, h: 17, style: `color:${pal.a};filter:drop-shadow(0 0 4px ${pal.soft})` },
         [{ transform: 'translateY(4px) scale(.5)', opacity: 1 }, { transform: 'translateY(-14px) scale(1.1)', opacity: 1, offset: 0.35 }, { transform: 'translateY(-26px) scale(.8)', opacity: 0 }], { duration: 380 });
       spawn(r.cx, r.cy, { cls: 'dot', w: 4, h: 4, style: `background:${pal.hot};box-shadow:0 0 6px ${pal.a}` },
         arc(R(-22, 22), R(-20, -8), 12, 0, 1, 0.3), { duration: 330 });
     },
-    // Lv.3: a zig-zag bolt strikes through the key
+    // tap3 (the tap you see): a zig-zag bolt strikes through the key
     tap3(r) {
       spawn(r.cx, r.cy - 18, { cls: 'ico', html: svg.zig, w: 22, h: 38, style: `color:${pal.hot};filter:drop-shadow(0 0 5px ${pal.a})` },
         [{ transform: 'scaleY(0.2)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.25 }, { transform: 'scaleY(1)', opacity: 0, offset: 0.7 }, { transform: 'scaleY(1)', opacity: 0 }], { duration: 440 });
@@ -77,6 +77,5 @@ KKThemes.register({
     delete: () => tone({ type: 'sawtooth', f: jitter(700), glide: 280, dur: 0.05, vol: 0.16 }),
     mod: () => tone({ type: 'square', f: jitter(900), glide: 500, dur: 0.04, vol: 0.12 }),
     return: () => { tone({ type: 'sawtooth', f: 2400, glide: 200, dur: 0.3, vol: 0.2 }); noise({ f: 5000, q: 0.7, dur: 0.18, vol: 0.2 }); tone({ f: 1320, t: 0.12, dur: 0.3, vol: 0.18 }); },
-    levelup: () => [660, 880, 1109, 1480].forEach((f, i) => tone({ type: 'square', f, t: i * 0.07, dur: 0.16, vol: 0.14 })),
   }),
 });

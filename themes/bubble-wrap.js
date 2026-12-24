@@ -35,7 +35,7 @@ KKThemes.register({
   svg: {},
 
   fx: ({ spawn, arc, R, pal }) => ({
-    // Lv.2: one bubble pops out in a ring
+    // tap2 (small tap): one bubble pops out in a ring
     tap2(r) {
       spawn(r.cx, r.cy, { cls: 'ring', w: 30, h: 30, style: `--c:${pal.soft}` },
         [{ transform: 'scale(0.4)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 300 });
@@ -44,7 +44,7 @@ KKThemes.register({
           arc(R(-18, 18), R(-20, -8), 10, 0, 1, 0.6), { duration: R(320, 420), delay: 60 });
       }
     },
-    // Lv.3: a double pop with a bigger ring
+    // tap3 (the tap you see): a double pop with a bigger ring
     tap3(r) {
       this.tap2(r);
       spawn(r.cx, r.cy, { cls: 'ring', w: 30, h: 30, style: `--c:${pal.pink}` },
@@ -75,6 +75,5 @@ KKThemes.register({
     delete: () => tone({ f: jitter(500), glide: 180, dur: 0.05, vol: 0.4 }),
     mod: () => tone({ f: jitter(560), glide: 220, dur: 0.05, vol: 0.4 }),
     return: () => [1, 1.26, 1.5, 2].forEach((m, i) => tone({ f: 700 * m, glide: 300 * m, t: i * 0.05, dur: 0.07, vol: 0.4 })),
-    levelup: () => [880, 1109, 1318, 1760].forEach((f, i) => tone({ f, glide: f * 0.4, t: i * 0.07, dur: 0.1, vol: 0.35 })),
   }),
 });

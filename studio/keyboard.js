@@ -1,5 +1,5 @@
 /* KeyKong keyboard — iOS layout and typing behaviour; themes come from keyboard.css.
-   KK.mount(el, { theme, shape, level, count, goal, interactive, getText, onInput, onFx })
+   KK.mount(el, { theme, shape, interactive, getText, onInput, onFx })
    onFx (optional) receives every typing effect as it is measured by fx.js (used by qa.html)
    onInput receives { type: 'insert', text } | { type: 'delete' } | { type: 'return' }
                     | { type: 'replace', del, text }   (del = chars to remove before inserting)
@@ -36,12 +36,11 @@
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
   function mount(el, opts) {
-    const o = Object.assign({ theme: 'black-cat', shape: 'soft', level: 1, count: 0, goal: 20, interactive: false, getText: () => '', onInput: () => {} }, opts);
-    const st = { layer: 'letters', shift: 'off', lastShiftAt: 0, level: o.level, count: o.count, goal: o.goal };
+    const o = Object.assign({ theme: 'black-cat', shape: 'soft', interactive: false, getText: () => '', onInput: () => {} }, opts);
+    const st = { layer: 'letters', shift: 'off', lastShiftAt: 0 };
     el.classList.add('kk');
     el.dataset.theme = o.theme;
     el.dataset.shape = o.shape;
-    el.dataset.level = o.level;
 
     el.innerHTML = `
       <div class="kk-bar" role="group" aria-label="Suggestions">
@@ -50,11 +49,8 @@
       <div class="kk-keys"></div>
       <div class="kk-bottom">
         <button class="kk-ico" type="button" aria-label="Next keyboard">${I.globe}</button>
-        <div class="kk-level" aria-live="polite"><img alt=""><span class="lv"></span><span class="track"><span class="fill"></span></span><span class="count"></span></div>
         <button class="kk-ico" type="button" aria-label="Dictate">${I.mic}</button>
-      </div>
-      <div class="kk-pet l" aria-hidden="true"><img alt=""></div>
-      <div class="kk-pet r" aria-hidden="true"><img alt=""></div>`;
+      </div>`;
     const keysEl = el.querySelector('.kk-keys');
     const sugs = [...el.querySelectorAll('.kk-sug')];
     const tab = o.interactive ? '' : ' tabindex="-1"';
@@ -119,7 +115,7 @@
       const kind = window.KKSound ? window.KKSound.kindOf(k) : '';
       window.KKSound?.play(el.dataset.theme, kind, k);
       fx?.press(k);
-      // Characters, space and return get their level effect from act(); the other keys get it here.
+      // Characters, space and return get their tap effect from act(); the other keys get it here.
       if (kind === 'mod' || kind === 'delete') fx?.tap(k);
     };
 
@@ -227,26 +223,13 @@
       fx?.tap(k, ch);
     }
 
-    function setLevel(level, count, goal) {
-      const up = level > st.level;
-      st.level = level; st.count = count; st.goal = goal;
-      el.dataset.level = level;
-      el.querySelector('.kk-level .lv').textContent = 'Lv.' + level;
-      el.querySelector('.kk-level .count').textContent = level >= 3 ? 'max' : `${count}/${goal}`;
-      el.querySelector('.kk-level .fill').style.width = (level >= 3 ? 100 : Math.min(100, (count / goal) * 100)) + '%';
-      if (up) { fx?.levelUp(); window.KKSound?.play(el.dataset.theme, 'levelup'); }
-    }
-
-    // Ghost typing for previews: lights keys and plays the level's effects without emitting input.
+    // Ghost typing for previews: lights keys and plays the theme's effects without emitting input.
     let demoTimers = [];
-    function demo(text, level) {
+    function demo(text) {
       demoTimers.forEach(clearTimeout);
       demoTimers = [];
       fx?.clear();
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const keep = { level: st.level, count: st.count, goal: st.goal };
-      st.level = level; el.dataset.level = level;
-      el.querySelector('.kk-level .lv').textContent = 'Lv.' + level;
       const step = 125;
       [...text].forEach((ch, i) => demoTimers.push(setTimeout(() => {
         const k = ch === ' ' ? 'space' : ch.toLowerCase();
@@ -258,21 +241,18 @@
       }, 250 + i * step)));
       const end = 250 + text.length * step + 120;
       demoTimers.push(setTimeout(() => { const b = keysEl.querySelector('[data-k="return"]'); flash(b); release(b); click('return'); fx?.send(); }, end));
-      demoTimers.push(setTimeout(() => { setLevel(keep.level, keep.count, keep.goal); }, end + 1100));
     }
     function setTheme(t) {
       fx?.clear();
       el.dataset.theme = t;
-      el.querySelectorAll('.kk-level img, .kk-pet img').forEach((img) => (img.src = `assets/${t}.png`));
     }
     function setShape(s) { el.dataset.shape = s; }
 
     render();
-    const fx = window.KKFX ? window.KKFX.create(el, () => st, { onEvent: o.onFx }) : null;
+    const fx = window.KKFX ? window.KKFX.create(el, { onEvent: o.onFx }) : null;
     setTheme(o.theme);
-    setLevel(o.level, o.count, o.goal);
     refresh();
-    return { setTheme, setShape, setLevel, refresh, typeChar, demo, el, fx };
+    return { setTheme, setShape, refresh, typeChar, demo, el, fx };
   }
 
   window.KK = { mount, THEMES };

@@ -31,7 +31,7 @@ KKThemes.register({
   },
 
   fx: ({ spawn, pal, svg }) => ({
-    // Lv.2: a cobalt ink ripple spreads from the key
+    // tap2 (small tap): a cobalt ink ripple spreads from the key
     tap2(r) {
       spawn(r.cx, r.cy, { cls: 'ring', w: 34, h: 34, style: `--c:${pal.soft}` },
         [{ transform: 'scale(0.3)', opacity: 0.9 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 520 });
@@ -62,6 +62,5 @@ KKThemes.register({
     delete: () => tone({ f: jitter(1800), dur: 0.06, vol: 0.18 }),
     mod: () => tone({ f: jitter(2000), dur: 0.06, vol: 0.18 }),
     return: () => [1568, 2093, 2637].forEach((f, i) => { tone({ f, t: i * 0.06, dur: 0.5, vol: 0.16 }); tone({ f: f * 2.76, t: i * 0.06, dur: 0.15, vol: 0.04 }); }),
-    levelup: () => [1319, 1568, 1976, 2637].forEach((f, i) => tone({ f, t: i * 0.08, dur: 0.6, vol: 0.15 })),
   }),
 });
