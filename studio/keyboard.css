@@ -1,0 +1,249 @@
+/* =====================================================================
+   KeyKong keyboard — iOS portrait geometry, themed surfaces only
+   Geometry is fixed at a 393pt-wide iPhone (iOS 17/18, Face ID layout):
+     suggestion bar 44 · key area top inset 8 · key height 42 · row gap 12
+     horizontal key gap 6 · outer inset 3 · letter key 33.3
+     shift/delete 42 · 123/return 92 · bottom strip (emoji · mic) 80
+     total height 336
+   Themes may change ONLY: board background, keycap fill/edge/shadow,
+   legend color, corner radius and the return-key accent.
+   ===================================================================== */
+.kk {
+  /* 393pt on an iPhone Pro; on a narrower phone or window only the key widths shrink (heights stay),
+     measured against the nearest container (.phone-fit in studio/index.html). Outside one, 100cqw = viewport. */
+  --kk-w: min(393px, 100cqw);
+  --kk-inset: 3px;
+  --kk-gap: 6px;
+  --kk-row-gap: 12px;
+  --kk-key-h: 42px;
+  --kk-letter: calc((var(--kk-w) - 2 * var(--kk-inset) - 9 * var(--kk-gap)) / 10);
+  --kk-wide: 42px;
+  --kk-action: 92px;
+  --kk-bar-h: 44px;
+  --kk-bottom-h: 80px;
+
+  /* theme tokens (defaults = iOS light) */
+  --kk-board: #d1d3d9;
+  --kk-board-image: none;
+  --kk-key: #ffffff;
+  --kk-key-fg: #000000;
+  --kk-key-edge: 0 1px 0 rgba(0, 0, 0, 0.3);
+  --kk-mod: #abb0ba;
+  --kk-mod-fg: #000000;
+  --kk-mod-edge: var(--kk-key-edge);
+  --kk-ret: var(--kk-mod);
+  --kk-ret-fg: var(--kk-mod-fg);
+  --kk-ret-edge: var(--kk-mod-edge);
+  --kk-radius: 5px;
+  --kk-pop: var(--kk-key);
+  --kk-bar-fg: #1c1c1e;
+  --kk-bar-div: rgba(0, 0, 0, 0.12);
+  --kk-icon: #3c3c43;
+  --kk-accent: #2f8ae6;
+  --kk-legend-shift: 0px;
+
+  position: relative;
+  width: var(--kk-w);
+  height: 336px;
+  box-sizing: border-box;
+  background-color: var(--kk-board);
+  background-image: var(--kk-board-image);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans KR", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  flex: none;
+}
+.kk *, .kk *::before, .kk *::after { box-sizing: border-box; }
+
+/* Key shape option from Customize — radius only, geometry untouched */
+.kk[data-shape="round"] { --kk-radius: 11px; }
+.kk[data-shape="square"] { --kk-radius: 3px; }
+
+/* ---------- Suggestion bar ---------- */
+.kk-bar {
+  height: var(--kk-bar-h);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  padding: 0 var(--kk-inset);
+}
+.kk-sug {
+  appearance: none; border: 0; background: none; padding: 0 6px;
+  height: 36px;
+  font-size: 17px; font-weight: 400; line-height: 1;
+  font-family: inherit;
+  color: var(--kk-bar-fg);
+  cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  position: relative;
+  border-radius: 8px;
+  -webkit-tap-highlight-color: transparent;
+}
+.kk-sug + .kk-sug::before {
+  content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 1px; background: var(--kk-bar-div);
+}
+.kk-sug:active { background: var(--kk-bar-div); }
+
+/* ---------- Keys ---------- */
+.kk-keys { padding: 8px var(--kk-inset) 0; display: grid; row-gap: var(--kk-row-gap); }
+.kk-row { display: flex; gap: var(--kk-gap); height: var(--kk-key-h); justify-content: center; }
+.kk-row.split { justify-content: space-between; gap: 0; }
+.kk-row .grp { display: flex; gap: var(--kk-gap); }
+
+.kk-key {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: var(--kk-letter);
+  height: var(--kk-key-h);
+  padding: 0 0 var(--kk-legend-shift);
+  border: 0;
+  border-radius: var(--kk-radius);
+  background: var(--kk-key);
+  color: var(--kk-key-fg);
+  box-shadow: var(--kk-key-edge);
+  font-size: 22.5px; font-weight: 400; line-height: 1;
+  font-family: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* iOS hit area: each key owns half of the surrounding gap */
+.kk-key::after { content: ""; position: absolute; inset: calc(var(--kk-row-gap) / -2) calc(var(--kk-gap) / -2); }
+.kk-key.mod { background: var(--kk-mod); color: var(--kk-mod-fg); box-shadow: var(--kk-mod-edge); font-size: 16px; }
+.kk-key.ret { background: var(--kk-ret); color: var(--kk-ret-fg); box-shadow: var(--kk-ret-edge); font-size: 16px; }
+.kk-key.space { font-size: 16px; }
+.kk-key.w-wide { width: var(--kk-wide); }
+.kk-key.w-action { width: var(--kk-action); }
+.kk-key.w-space { flex: 1 1 auto; width: auto; }
+.kk-key.w-sym { width: calc((var(--kk-letter) * 7 + var(--kk-gap) * 6 - var(--kk-gap) * 4) / 5); }
+.kk-key svg { width: 23px; height: 23px; }
+.kk-key:focus-visible { outline: 2px solid var(--kk-accent); outline-offset: 1px; }
+
+/* Pressed: instant, no transition (keystrokes never animate) */
+.kk-key.is-down { filter: brightness(0.86); }
+.kk-key.mod.is-down, .kk-key.ret.is-down { filter: brightness(1.12); }
+.kk-key.letter.is-down { filter: none; }
+.kk-key.is-on { background: var(--kk-key); color: var(--kk-key-fg); }
+
+/* Letter callout (iOS balloon) */
+.kk-pop {
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  translate: -50% 0;
+  width: calc(100% + 22px);
+  height: calc(var(--kk-key-h) * 2 + 12px);
+  border-radius: calc(var(--kk-radius) + 4px) calc(var(--kk-radius) + 4px) var(--kk-radius) var(--kk-radius);
+  background: var(--kk-pop);
+  color: var(--kk-key-fg);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.22);
+  clip-path: polygon(0 0, 100% 0, 100% 46%, calc(100% - 11px) 58%, calc(100% - 11px) 100%, 11px 100%, 11px 58%, 0 46%);
+  display: grid;
+  place-items: start center;
+  padding-top: 10px;
+  font-size: 34px;
+  pointer-events: none;
+  z-index: 5;
+}
+.kk-row:first-child .kk-key:first-child .kk-pop { translate: calc(-50% + 8px) 0; }
+.kk-row:first-child .kk-key:last-child .kk-pop { translate: calc(-50% - 8px) 0; }
+
+/* ---------- Bottom strip: emoji · mascot level · dictation ---------- */
+.kk-bottom {
+  position: relative;
+  height: var(--kk-bottom-h);
+  display: grid;
+  grid-template-columns: 76px 1fr 76px;
+  align-items: start;
+  padding-top: 13px;
+}
+.kk-ico {
+  appearance: none; border: 0; background: none; padding: 0;
+  width: 44px; height: 44px; justify-self: center;
+  display: grid; place-items: center;
+  color: var(--kk-icon);
+  cursor: pointer;
+  border-radius: 22px;
+  -webkit-tap-highlight-color: transparent;
+}
+.kk-ico svg { width: 27px; height: 27px; }
+.kk-level {
+  justify-self: center;
+  margin-top: 8px;
+  height: 28px;
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 10px 0 4px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--kk-bar-fg) 9%, transparent);
+  color: var(--kk-bar-fg);
+  font-size: 12px; font-weight: 600; line-height: 1;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.kk-level img { width: 24px; height: 24px; object-fit: contain; }
+.kk-level .track { width: 44px; height: 4px; border-radius: 2px; background: color-mix(in oklab, var(--kk-bar-fg) 18%, transparent); overflow: hidden; }
+.kk-level .fill { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--kk-accent); transition: width 150ms ease-out; }
+.kk-level .count { opacity: 0.7; font-weight: 500; }
+
+/* Mascot story: Lv.2 hops into the bottom strip, Lv.3 brings a friend.
+   Lives only in the free space beside the level badge — never over a key or the host app. */
+.kk-pet {
+  position: absolute;
+  width: 40px; height: 40px;
+  bottom: 24px; left: 70px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+  opacity: 0;
+  translate: 0 8px;
+  rotate: -8deg;
+  transition-property: opacity, translate;
+  transition-duration: 300ms;
+  transition-timing-function: ease-out;
+}
+.kk-pet img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.kk-pet.r { left: auto; right: 70px; rotate: 9deg; }
+.kk[data-level="2"] .kk-pet.l, .kk[data-level="3"] .kk-pet { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: reduce) { .kk-pet { transition-property: opacity; translate: 0 0; } }
+
+/* =====================================================================
+   Themes — one per mascot. Each theme's tokens now live in themes/<id>.js
+   (style / extraCss / callout); themes/_core.js turns them into a
+   .kk[data-theme="<id>"] rule at load time.
+   ===================================================================== */
+
+/* =====================================================================
+   Typing effects (fx.js) — decorative layer above the keys.
+   Takes no input, clipped to the keyboard, never moves a key.
+   ===================================================================== */
+.kk-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
+.kk-fx .fx { position: absolute; display: block; translate: -50% -50%; }
+.kk-fx .ico svg { width: 100%; height: 100%; display: block; }
+.kk-fx .glow { border-radius: var(--kk-radius); background: var(--c); }
+.kk-fx .petal { border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: linear-gradient(180deg, #ffffff 55%, #fff1b8); box-shadow: 0 0 0 1px #ecc659, 0 2px 3px rgba(122, 94, 0, 0.28); }
+.kk-fx .dot { border-radius: 50%; }
+.kk-fx .bar { border-radius: 2px; }
+.kk-fx .glyph { font: 600 18px/1 -apple-system, "SF Pro Text", system-ui, sans-serif; white-space: nowrap; }
+.kk-fx .glyph.mono { font: 700 20px/1 "SF Mono", ui-monospace, Menlo, monospace; text-shadow: 0 0 6px rgba(109, 255, 150, 0.7); }
+.kk-fx .eye { border-radius: 50%; background: radial-gradient(ellipse 22% 70% at 50% 50%, #141417 0 92%, transparent 100%), #c6e35a; box-shadow: 0 0 10px rgba(198, 227, 90, 0.7); }
+.kk-fx .confetti { border-radius: 1.5px; }
+.kk-fx .ribbon { border-radius: 3px; background: linear-gradient(180deg, #ff6b8a 0 25%, #ffb340 25% 50%, #5fd35a 50% 75%, #5a9cff 75%); }
+.kk-fx .sweep.rainbow { background: linear-gradient(90deg, transparent, rgba(255, 143, 163, 0.35), rgba(255, 197, 107, 0.35), rgba(143, 220, 138, 0.35), rgba(127, 181, 255, 0.35), transparent); }
+.kk-fx .px { image-rendering: pixelated; box-shadow: 0 0 4px rgba(109, 255, 150, 0.5); }
+.kk-fx .coin { background: #f2c94c; box-shadow: inset -3px -3px 0 #c9971c, inset 3px 3px 0 #ffe9a0, 0 0 0 2px #36332b; }
+.kk-fx .scan { background: linear-gradient(180deg, transparent, rgba(109, 255, 150, 0.32) 45%, rgba(109, 255, 150, 0.6) 50%, transparent); translate: -50% -100%; }
+.kk-fx .ring { border-radius: 50%; border: 2px solid var(--c); }
+.kk-fx .wave { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='60' viewBox='0 0 200 60'%3E%3Cg fill='none' stroke='%231f3f8f' stroke-width='2.2' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M0 30q25-22 50 0t50 0 50 0 50 0'/%3E%3Cpath d='M0 44q25-22 50 0t50 0 50 0 50 0' opacity='.6'/%3E%3Cpath d='M0 16q25-22 50 0t50 0 50 0 50 0' opacity='.35'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.kk-fx .chip { border-radius: 1px; }
+.kk-fx .splat { background: var(--c); border-radius: 46% 54% 40% 60% / 55% 45% 55% 45%; box-shadow: 9px 14px 0 -9px var(--c), -7px 15px 0 -10px var(--c), 14px -6px 0 -11px var(--c); }
+.kk-fx .tag { background: var(--c); border-radius: 9px; filter: blur(0.6px); box-shadow: 0 0 6px var(--c); }
+.kk-fx .underglow { border-radius: var(--kk-radius); box-shadow: 0 0 0 1.5px var(--c), 0 0 14px 2px var(--c); background: color-mix(in oklab, var(--c) 22%, transparent); }
+.kk-fx .underglow.spectrum { --c: #ff8fa3; box-shadow: 0 0 0 1.5px #7fb5ff, 0 0 16px 3px #c08bff; background: linear-gradient(90deg, rgba(255,143,163,.35), rgba(255,197,107,.35), rgba(143,220,138,.35), rgba(127,181,255,.35), rgba(192,139,255,.35)); }
+/* Press light: every key, every level */
+.kk-fx .press { border-radius: calc(var(--kk-radius) + 3px); box-shadow: inset 0 0 0 2px var(--c), 0 2px 16px 2px color-mix(in oklab, var(--c) 75%, transparent); background: color-mix(in oklab, var(--c) 18%, transparent); }
+/* The letter callout carries the theme colour too: a small accent bar under the glyph */
+.kk { --kk-press: var(--kk-accent); }   /* per theme: callout in themes/<id>.js */
+.kk-pop::after { content: ""; position: absolute; left: 50%; top: 52px; translate: -50% 0; width: 16px; height: 3px; border-radius: 2px; background: var(--kk-press); }
