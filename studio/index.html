@@ -104,6 +104,9 @@
   /* the keyboard keeps iOS key sizes and only gets narrower on a narrower phone (see --kk-w) */
   .phone-fit { container-type: inline-size; width: 100%; max-width: 393px; margin-inline: auto; }
   .phone { width: 100%; background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+  /* themes with `glass: true` have a see-through board, so something has to sit behind it */
+  .phone.wall, .hero.wall { background: radial-gradient(circle at 16% 30%, #ffd36b 0 13%, #ffd36b00 13.3%), radial-gradient(circle at 84% 62%, #ff9db4 0 20%, #ff9db400 20.3%), radial-gradient(circle at 26% 92%, #7fe0d0 0 17%, #7fe0d000 17.3%), linear-gradient(160deg, #7cc4ff 0%, #b9b4ff 52%, #ffc7ae 100%); }
+  .phone.wall .field { background: #ffffffb3; border-bottom-color: transparent; margin: 10px 10px 14px; border-radius: 16px; }
   .field { padding: 12px 14px; min-height: 72px; font-size: 16px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; border-bottom: 1px solid var(--hairline); outline: none; }
   .field:empty::before { content: '여기서 바로 타이핑해 보세요 (화면 키보드 또는 실제 키보드)'; color: var(--label-2); }
   .field .caret { display: inline-block; width: 2px; height: 1.1em; background: #2f8ae6; vertical-align: text-bottom; animation: blink 1s steps(1) infinite; }
@@ -584,21 +587,30 @@ function fitText(ctx, text, maxW, size, weight, family) {
   return s;
 }
 // Rows of keycaps in the theme's own key / function-key / return colours. Cropped by the canvas edge on purpose.
-function drawKeys(ctx, st, x0, y0, w, keyH, gap, fg) {
-  const rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+// `caps` = keycap textures by fill value (fills that start with an image), repeated to fit the key like CSS `round`.
+// `keyStyle(row, i)` (optional, from the theme) = style tokens of one letter key.
+function drawKeys(ctx, st, x0, y0, w, keyH, gap, fg, caps = {}, keyStyle) {
+  const rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], base0 = st;
   const kw = (w - gap * 9) / 10, radius = keyH * 0.2;
-  const key = (x, y, kw2, label, kind) => {
+  const key = (x, y, kw2, label, kind, own) => {
+    const st = own ? { ...base0, ...own } : base0;
     const v = kind === 'ret' ? st['--kk-ret'] : kind === 'mod' ? st['--kk-mod'] : st['--kk-key'];
     const base = hexes(v)[hexes(v).length - 1] || '#ffffff';
     ctx.fillStyle = shade(base, -0.16); rr(ctx, x, y + keyH * 0.07, kw2, keyH, radius); ctx.fill();
     ctx.fillStyle = vfill(ctx, v, y, keyH, '#fff'); rr(ctx, x, y, kw2, keyH, radius); ctx.fill();
+    const cap = caps[v];
+    if (cap) {
+      const n = Math.max(1, Math.round(kw2 / kw)), tw = kw2 / n, s = Math.min(tw / cap.naturalWidth, keyH / cap.naturalHeight);
+      const cw = cap.naturalWidth * s, chh = cap.naturalHeight * s;
+      for (let i = 0; i < n; i++) ctx.drawImage(cap, x + tw * i + (tw - cw) / 2, y + (keyH - chh) / 2, cw, chh);
+    }
     ctx.fillStyle = kind === 'ret' ? (st['--kk-ret-fg'] || '#fff') : kind === 'mod' ? (st['--kk-mod-fg'] || fg) : (st['--kk-key-fg'] || fg);
     ctx.font = `500 ${keyH * (label.length > 1 ? 0.3 : 0.46)}px "Noto Sans KR", system-ui, sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x + kw2 / 2, y + keyH / 2);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x + kw2 / 2, y + keyH / 2 - (cap ? keyH * (parseFloat(st['--kk-legend-shift']) || 0) / 84 : 0));
   };
   rows.forEach((row, ri) => {
     const inset = ri === 1 ? kw / 2 : 0;
-    [...row].forEach((c, i) => key(x0 + inset + i * (kw + gap), y0 + ri * (keyH + gap * 1.5), kw, c, 'key'));
+    [...row].forEach((c, i) => key(x0 + inset + i * (kw + gap), y0 + ri * (keyH + gap * 1.5), kw, c, 'key', keyStyle && keyStyle(ri, i)));
   });
   const y = y0 + 3 * (keyH + gap * 1.5);
   key(x0, y, kw * 1.6, '123', 'mod');
@@ -616,10 +628,23 @@ async function kv() {
   const accent = hexes(st['--kk-accent'])[0] || fg;
   try { await Promise.all([document.fonts.load(`700 40px ${FAM}`), document.fonts.load(`500 40px ${FAM}`)]); } catch (e) {}
   const [art, pat] = await Promise.all([ch.art ? loadImg(ch.art) : null, (() => { const m = String(st['--kk-board-image'] || '').match(/^url\((["'])([\s\S]*)\1\)$/); return m ? loadImg(m[2]) : null; })()]);
+  const caps = {};
+  const fills = [st['--kk-key'], st['--kk-mod'], st['--kk-ret']];
+  if (t.keyStyle) [10, 9, 7].forEach((n, r) => { for (let i = 0; i < n; i++) fills.push(t.keyStyle(r, i)['--kk-key']); });
+  await Promise.all([...new Set(fills)].map(async (v) => {
+    const m = String(v || '').match(/^url\((["'])([\s\S]*?)\1\)/); if (m) caps[v] = await loadImg(m[2]);
+  }));
   if (my !== kvStamp) return; // a newer draw started while fonts/images loaded
   const ctx = cv.getContext('2d');
   // board
   ctx.fillStyle = hexes(st['--kk-board'])[0] || '#f4f4f6'; ctx.fillRect(0, 0, W, H);
+  if (t.glass) { // same wallpaper as .wall
+    const lg = ctx.createLinearGradient(0, 0, W, H); [[0, '#7cc4ff'], [0.52, '#b9b4ff'], [1, '#ffc7ae']].forEach((c) => lg.addColorStop(...c));
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+    [['#7fe0d0', 0.26, 0.92, 0.17], ['#ff9db4', 0.84, 0.62, 0.2], ['#ffd36b', 0.16, 0.3, 0.13]].forEach(([c, x, y, r]) => {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(W * x, H * y, Math.hypot(W, H) * r, 0, Math.PI * 2); ctx.fill();
+    });
+  }
   if (pat) { const p = ctx.createPattern(pat, 'repeat'); if (p.setTransform) p.setTransform(new DOMMatrix().scale(W / 600)); ctx.fillStyle = p; ctx.fillRect(0, 0, W, H); }
   // soft light behind the mascot
   const cx = portrait ? W / 2 : W * 0.72, cy = portrait ? H * 0.26 : H * 0.46;
@@ -630,7 +655,11 @@ async function kv() {
   const keyH = portrait ? 118 : H * 0.1, gap = portrait ? 14 : W * 0.0075;
   const kbW = portrait ? W - 120 : W * 0.9, kbX = (W - kbW) / 2;
   const kbY = portrait ? 1290 : H * 0.68;
-  drawKeys(ctx, st, kbX, kbY, kbW, keyH, gap, fg);
+  if (t.glass) { // the see-through board under the keys
+    const p = gap * 2.2; ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(ctx, kbX - p, kbY - p, kbW + p * 2, (keyH + gap * 1.5) * 4 + p * 1.4, keyH * 0.45); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(2, gap * 0.16); ctx.stroke();
+  }
+  drawKeys(ctx, st, kbX, kbY, kbW, keyH, gap, fg, caps, t.keyStyle);
   // mascot (drawn over the keys so it stands on the keyboard)
   if (art) {
     const ah = portrait ? 680 : H * 0.84, aw = ah * art.naturalWidth / art.naturalHeight;
@@ -700,6 +729,8 @@ function hero(swap) {
   const t = KKThemes.get(S.theme), ch = t.character || {}, st = t.style || {};
   const el = $('hero');
   ['--kk-board', '--kk-board-image'].forEach((k) => el.style.setProperty(k, st[k] || ''));
+  el.classList.toggle('wall', !!t.glass);
+  document.querySelector('.phone').classList.toggle('wall', !!t.glass);
   el.style.setProperty('--h-fg', st['--kk-key-fg'] || '#1c1c1e');
   el.innerHTML = `${ch.art ? `<img class="art" src="${esc(ch.art)}" alt="${esc(ch.name || t.id)} 마스코트" width="140" height="168">` : ''}
     <div class="info">
