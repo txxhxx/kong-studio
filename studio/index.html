@@ -277,7 +277,7 @@ function mount() {
     onInput: (ev) => {
       if (ev.type === 'insert') S.text += ev.text;
       else if (ev.type === 'delete') S.text = S.text.slice(0, -1);
-      else if (ev.type === 'return') S.text += '\n';
+      else if (ev.type === 'return') S.text = ''; // 메시지를 보낸 것처럼 비운다
       else if (ev.type === 'replace') S.text = S.text.slice(0, S.text.length - ev.del) + ev.text;
       if (S.text.length > 400) S.text = S.text.slice(-400);
       render();
