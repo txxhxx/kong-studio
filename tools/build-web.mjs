@@ -1,0 +1,19 @@
+// 콩 스튜디오를 정적 사이트로 만든다: node tools/build-web.mjs → dist/ (Vercel 빌드에서 쓴다)
+// 주소는 server.mjs와 같다. studio/의 파일이 맨 위에, themes·assets·lottie는 그 이름의 폴더에 놓인다.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, 'dist');
+// app-map.json은 앱의 상품 id가 든 내부 자료라 올리지 않는다
+const filter = (f) => !path.basename(f).startsWith('.') && path.basename(f) !== 'app-map.json';
+
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.cpSync(path.join(ROOT, 'studio'), OUT, { recursive: true, filter });
+for (const dir of ['themes', 'assets', 'lottie']) fs.cpSync(path.join(ROOT, dir), path.join(OUT, dir), { recursive: true, filter });
+
+// server.mjs가 요청 때마다 만드는 _list.js를 파일로 남긴다
+const ids = fs.readdirSync(path.join(OUT, 'themes')).filter((f) => f.endsWith('.js') && !f.startsWith('_')).map((f) => f.slice(0, -3)).sort();
+fs.writeFileSync(path.join(OUT, 'themes', '_list.js'), ids.map((id) => `document.write('<script src="themes/${id}.js"><\\/script>');\n`).join(''));
+console.log(`dist: 테마 ${ids.length}종`);
