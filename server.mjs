@@ -19,14 +19,18 @@ const listJs = () => {
 };
 
 http.createServer((req, res) => {
-  const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const send = (code, body, type = 'text/plain') => { res.writeHead(code, { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(body); };
+  let url;
+  try { url = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { return send(400, 'bad request'); }
+  if (url.includes('\0')) return send(400, 'bad request');
   if (url === '/themes/_list.js') return send(200, listJs(), 'text/javascript');
   const rel = url === '/' ? 'index.html' : url.slice(1);
-  const candidates = [path.join(ROOT, 'studio', rel)];
-  if (/^(themes|assets|lottie)\//.test(rel)) candidates.unshift(path.join(ROOT, rel));
+  // 외부에 공개할 수 있으니 이 폴더들 밖(.git 등)과 숨김 파일은 절대 내보내지 않는다 (%2f로 넣은 ../ 포함)
+  const within = (dir, p) => { const f = path.join(ROOT, dir, p); return f.startsWith(path.join(ROOT, dir) + path.sep) ? [f] : []; };
+  const pub = /^(themes|assets|lottie)\/(.*)$/s.exec(rel);
+  const candidates = rel.split(/[\\/]/).some((x) => x.startsWith('.')) ? [] : [...(pub ? within(pub[1], pub[2]) : []), ...within('studio', rel)];
   for (const f of candidates) {
-    if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) continue;
+    if (!fs.existsSync(f) || !fs.statSync(f).isFile()) continue;
     res.writeHead(200, { 'Content-Type': (TYPES[path.extname(f)] || 'application/octet-stream') + (path.extname(f) === '.png' ? '' : '; charset=utf-8'), 'Cache-Control': 'no-store' });
     return fs.createReadStream(f).pipe(res);
   }
