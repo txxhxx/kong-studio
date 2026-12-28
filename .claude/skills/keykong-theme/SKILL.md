@@ -12,7 +12,7 @@ description: 키콩(KeyKong) 키보드 테마와 마스코트를 새로 만들�
 
 1. `theme.template.js`를 `themes/<id>.js`로 복사한다. 파일 맨 위 주석에 컨셉·재질·포인트 소품을 3~5줄로 적는다.
 2. 마스코트 그림을 `assets/<id>.png`로 둔다 (아래 "마스코트 기준").
-3. 검사한다: `node server.mjs`로 "콩 스튜디오"를 열고(http://localhost:5173) `?theme=<id>`에서 "이 테마 자동 검사"를 누른다. 테마 목록은 `themes/*.js`에서 자동으로 만들어진다. **위반이 없어야 완료.**
+3. 검사한다: `node server.mjs`로 "콩 스튜디오"를 열고(http://localhost:5173) `?theme=<id>`에서 "이 테마 자동 검사"를 누른다. 테마 목록은 `themes/*.js`에서 자동으로 만들어진다. **위반이 없어야 완료.** 단, 뽁뽁이콩의 탭 효과 800ms는 의도한 예외라 "위반"으로 나와도 줄이지 않는다.
 4. 효과가 확정되면 앱으로 옮긴다 (아래 "SwiftUI로 옮기기").
 5. 실기기의 키보드 확장에서 확인한다 (아래 "앱에서 확인").
 
@@ -53,24 +53,38 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 
 ## SwiftUI로 옮기기
 
-앱 저장소는 `/Users/abx/Developer/KeyKong`. **`themes/<id>.js`가 원본**이고, 수치를 그대로 옮긴다. 효과를 고칠 때도 JS를 먼저 고치고 앱에 반영한다.
+앱 저장소는 `/Users/abx/Developer/KeyKong`. **`themes/<id>.js`가 원본**이고, 수치를 그대로 옮긴다. 효과를 고칠 때도 JS를 먼저 고치고 앱에 반영한다. **커밋한 버전만** 앱으로 옮긴다.
 
 **예외: 폭탄콩(`bomb`)은 앱이 원본이다.** 앱의 폭탄콩은 다른 원본("KeyKong Theme"의 붐 테마)에서 옮겨 `themes/bomb.js`와 효과·소리가 다르다. `themes/bomb.js`로 앱을 덮어쓰지 않는다.
+
+**스튜디오에 없는 테마**도 앱이 원본이다: 키캡콩, 벽돌콩, 테이프콩, 블랙캣콩, 컴퓨터콩, 무지개캣콩.
+
+### id 연결표
+
+`themes/app-map.json`에 앱의 키콩 16종이 어느 테마와 상품에 이어지는지 적혀 있다. 앱의 `Shared/Kong.swift`가 바뀌면 같이 고친다.
+
+| 항목 | 뜻 |
+|---|---|
+| `theme` | 테마 `<id>`. 앱의 `Kong.art`, 스티커 이름과 같다 |
+| `kongId` | 앱의 `Kong.id`. 구매·사용 기록과 이어져 있어 바꾸지 않는다 |
+| `product` | RevenueCat 상품이자 entitlement ID (`kong_` + `kongId`, `-`는 `_`로). 무료면 `null` |
+| `source` | 원본이 있는 곳: `studio` 또는 `app` |
+
+`theme`과 `kongId`가 다른 것은 둘뿐이다: 블록콩 `lego` → `tulip`, 폭탄콩 `bomb` → `key-cat`. 이름이 비슷한 벽돌콩(`brick`)과 블록콩(`lego`)을 헷갈리지 않는다.
 
 ### 고칠 곳
 
 | 파일 | 할 일 |
 |---|---|
-| `Shared/Kong.swift` | `Kong.all`에 한 줄 추가. `art`는 테마 `<id>`와 같게. 이미 출시한 키콩의 `id`는 상품과 이어져 있으니 바꾸지 않는다 |
+| `Shared/Kong.swift` | `Kong.all`에 한 줄 추가. `art`는 테마 `<id>`와 같게. 이미 있는 키콩의 `id`는 상품과 이어져 있으니 바꾸지 않는다. `themes/app-map.json`에도 한 줄 추가 |
 | `Shared/Keyboard/KeyTheme.swift` | `themes`에 `t["<id>"]`, `tint`에 대표색 추가. 판 무늬가 새로우면 `BoardPattern`에 추가하고 `KeyboardView.swift`에서 그린다 |
 | `Shared/Keyboard/KongEffects.swift` | `tap`, `word`, `send`에 `case "<id>"` 추가. `burst`(홈에서 고를 때)는 JS에 없으니 `send`의 모양과 색으로 새로 만든다 |
 | `Shared/Keyboard/FXLayer.swift` | 새 모양이 필요할 때만 `FXShape`에 추가하고 `FXDraw`에서 그린다. 있는 모양을 먼저 쓴다 |
 | `Shared/Keyboard/SoundEngine.swift` | `voices`에 6종 추가. `return`은 `.ret`. `.intro`는 JS에 없으니 테마 소리에 맞춰 앱에서 새로 만든다 |
 | `Shared/Keyboard/Haptics.swift` | 묵직하거나 단단한 재질이면 `feel`에 추가. 없으면 말랑한 진동 |
-| `KeyKong/Stickers.xcassets` | `<id>.imageset`에 스티커 원본 |
-| `Shared/MiniStickers.xcassets` | `mini-<id>.imageset`에 긴 변 120px 그림. 만드는 명령은 `Tools/render-sticker.swift` 맨 위 주석 |
+| `KeyKong/Stickers.xcassets` | `<id>.imageset`에 스티커. `assets/<id>.png`를 앱의 `Tools/make-sticker.swift`로 바꿔 만든다 (여백 제거, 홀로그램 테두리, 긴 변 640px). 명령은 그 파일 맨 위 주석 |
 
-3D 모델(`KeyKong/Models/<이름>.usdz`)은 있을 때만 넣고 `Kong`의 `model`에 이름을 적는다. 유료 키콩은 RevenueCat 상품도 필요하다. 상품은 사용자가 직접 만들도록 안내한다.
+유료 키콩은 RevenueCat 상품도 필요하다. 상품은 사용자가 직접 만들도록 안내한다.
 
 ### 효과 대응표
 
