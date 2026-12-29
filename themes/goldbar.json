@@ -3,7 +3,7 @@
   "name": "Fine Gold",
   "fxNames": ["Coin toss", "Gold rush"],
   "character": {
-    "name": "금괴콩",
+    "name": "골드",
     "en": "Bullion",
     "label": "순금 골드바",
     "rarity": "일반",

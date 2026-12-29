@@ -1,4 +1,4 @@
-/* 다이아콩 · "Brilliant Cut" — frosted crystal keys on a cool silver board, ink-black return
+/* 다이아 · "Brilliant Cut" — frosted crystal keys on a cool silver board, ink-black return
    몸: 투명한 브릴리언트 컷 다이아몬드 / 포인트 소품: 없음 (검은 구슬 눈이 유일한 포인트)
    효과: 별빛이 반짝이고 무지개빛 굴절이 번진다 */
 KKThemes.register({

@@ -3,7 +3,7 @@
   "name": "Brass Rounds",
   "fxNames": ["Shell rain", "Bullet holes"],
   "character": {
-    "name": "총알콩",
+    "name": "불릿",
     "en": "Slug",
     "label": "황동 탄피",
     "rarity": "일반",

@@ -1,4 +1,4 @@
-/* 도자기콩 · "Blue Willow" — glossy ceramic keys, cobalt legends, willow-wave board */
+/* 밍 · "Blue Willow" — glossy ceramic keys, cobalt legends, willow-wave board */
 KKThemes.register({
   id: 'porcelain-vase',
   released: '2026-12-24',

@@ -3,7 +3,7 @@
   "name": "Soft Mochi",
   "fxNames": ["Flour puff", "Mochi pull"],
   "character": {
-    "name": "모찌콩",
+    "name": "모찌",
     "en": "Mochi",
     "label": "딸기 찹쌀떡",
     "rarity": "일반",
