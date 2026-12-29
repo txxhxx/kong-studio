@@ -1,0 +1,150 @@
+<!doctype html><meta charset="utf-8"><title>불릿 렌더</title>
+<!-- 불릿 마스코트 원본: 거리 함수로 만든 3D 모델을 패스 트레이싱한다. 실행은 render.mjs 참고 -->
+<canvas id="c"></canvas>
+<script type="x" id="fs">#version 300 es
+precision highp float; precision highp int;
+uniform sampler2D prev; uniform int frame; uniform float N; out vec4 o;
+uint s;
+float rnd(){ s=s*747796405u+2891336453u; uint w=((s>>((s>>28u)+4u))^s)*277803737u; w=(w>>22u)^w; return float(w)/4294967296.; }
+#define PI 3.14159265
+float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
+float smax(float a,float b,float k){ return -smin(-a,-b,k); }
+float ell(vec3 p,vec3 r){ float k0=length(p/r),k1=length(p/(r*r)); return k0*(k0-1.)/k1; }
+const int MAXP=8;
+float poly(vec2 p,vec2 v[MAXP],int n){ float d=dot(p-v[0],p-v[0]),g=1.;
+  for(int i=0,j=n-1;i<n;j=i,i++){ vec2 e=v[j]-v[i],w=p-v[i],b=w-e*clamp(dot(w,e)/dot(e,e),0.,1.); d=min(d,dot(b,b));
+    bvec3 c=bvec3(p.y>=v[i].y,p.y<v[j].y,e.x*w.y>e.y*w.x); if(all(c)||all(not(c))) g=-g; }
+  return g*sqrt(d); }
+// 옆모습 d를 두께 h로 밀어내고 모서리를 c만큼 비스듬히 깎은 뒤 r로 둥글린다
+float ext(float d,float z,float h,float c,float r){ z=abs(z)-h; vec2 q=vec2(d,z)+r; float b=min(max(q.x,q.y),0.)+length(max(q,0.))-r; return smax(b,(d+z+c)*.7071,r*.9); }
+float cylx(vec3 p,float x0,float x1,float R,float r){ vec2 q=vec2(length(p.yz)-R,abs(p.x-(x0+x1)*.5)-(x1-x0)*.5)+r; return min(max(q.x,q.y),0.)+length(max(q,0.))-r; }
+const float AX=.17;   // 총열의 높이
+const float FZ=.34;   // 얼굴이 놓이는 면
+float seg(vec2 p,vec2 a,vec2 b){ vec2 e=b-a,w=p-a; return length(w-e*clamp(dot(w,e)/dot(e,e),0.,1.)); }
+// 은색 몸통: 낮고 긴 윗몸과 총열 덮개
+float shell(vec3 p){
+  vec2 v[MAXP]=vec2[8](vec2(-1.02,-.27),vec2(-1.08,.10),vec2(-.94,.44),vec2(.46,.44),vec2(.62,.36),vec2(.62,-.10),vec2(.46,-.27),vec2(-.4,-.27));
+  float e=poly(p.xy,v,8)-.015, d=ext(e,p.z,FZ,.10,.028);
+  float s1=seg(p.xy,vec2(.34,.60),vec2(.16,-.40))-.011, s2=seg(p.xy,vec2(-.86,.60),vec2(-1.0,-.40))-.011, s3=seg(p.xy,vec2(.24,-.13),vec2(.8,-.13))-.010;
+  d=max(d,-max(min(min(s1,s2),s3),-(d+.032)));
+  // 탄피가 나오는 구멍
+  vec2 q=abs(p.xy-vec2(.44,.27))-vec2(.10,.035); float port=length(max(q,0.))+min(max(q.x,q.y),0.)-.02; d=max(d,-max(port,.18-p.z));
+  // 총열 덮개와 비스듬한 냉각 구멍
+  vec2 h[MAXP]=vec2[8](vec2(.58,-.13),vec2(.58,.40),vec2(1.14,.40),vec2(1.30,.27),vec2(1.30,.03),vec2(1.20,-.13),vec2(0),vec2(0));
+  float g=ext(poly(p.xy,h,6)-.012,p.z,.255,.085,.024);
+  for(int i=0;i<3;i++){ float x=.76+float(i)*.17; g=max(g,-max(seg(p.xy,vec2(x+.035,.24),vec2(x-.035,.04))-.034,.10-abs(p.z))); }
+  return min(d,g);
+}
+float bolts(vec3 p){ float d=9.; vec2 c[3]=vec2[3](vec2(-.90,-.13),vec2(-.84,.30),vec2(.36,-.15));
+  for(int i=0;i<3;i++){ vec2 q=p.xy-c[i]; float b=max(length(q)-.042,abs(p.z-FZ)-.014); vec2 a=abs(q); d=min(d,max(b,-max(max(a.x*.866+a.y*.5,a.y)-.020,FZ-.004-p.z))); } return d; }
+float dark(vec3 p){
+  // 개머리판
+  vec2 v[MAXP]=vec2[8](vec2(-1.02,.34),vec2(-1.36,.34),vec2(-1.46,.26),vec2(-1.46,-.46),vec2(-1.30,-.50),vec2(-1.18,-.16),vec2(-1.02,-.12),vec2(0));
+  float st=ext(poly(p.xy,v,7)-.015,p.z,.22,.06,.028);
+  st=max(st,-max(seg(p.xy,vec2(-1.36,.30),vec2(-1.36,-.44))-.010,-(st+.03)));
+  // 손잡이
+  vec2 g[MAXP]=vec2[8](vec2(-.72,-.22),vec2(-.30,-.22),vec2(-.44,-.58),vec2(-.54,-.98),vec2(-.94,-.98),vec2(-.86,-.58),vec2(0),vec2(0));
+  float gr=ext(poly(p.xy,g,6)-.02,p.z,.215,.09,.04);
+  float rib=abs(fract((p.y-p.x*.25)*13.)-.5)/13.-.010; gr=max(gr,-max(rib,max(-(gr+.018),max(p.y+.42,-p.y-.88))));
+  float d=min(st,gr);
+  // 방아쇠울과 방아쇠
+  vec2 q=abs(p.xy-vec2(-.13,-.40))-vec2(.18,.09); float rr=length(max(q,0.))+min(max(q.x,q.y),0.)-.05;
+  d=min(d,length(max(vec2(abs(rr)-.018,abs(p.z)-.065),0.))-.014);
+  d=min(d,length(max(vec3(abs(p.x+.13-.25*(p.y+.4)*(p.y+.4))-.016,abs(p.y+.36)-.09,abs(p.z)-.035),0.))-.018);
+  // 굵은 총열과 소염기
+  vec3 b=p-vec3(0,AX-.02,0);
+  d=min(d,cylx(b,1.1,1.52,.125,.02));
+  float m=cylx(b,1.40,1.82,.215,.030);
+  m=max(m,-max(length(b.yz)-.095,1.50-b.x));
+  for(int i=0;i<2;i++) m=max(m,-max(abs(b.x-1.52-float(i)*.12)-.028,abs(b.y)-.075));
+  d=min(d,m);
+  // 레일과 낮은 가늠쇠
+  vec2 r=abs(p.xy-vec2(-.10,.475))-vec2(.66,.035); float ra=length(max(vec3(r,abs(p.z)-.115),0.))-.012;
+  float n=abs(fract(p.x*7.+.5)-.5)/7.-.024; d=min(d,max(ra,-max(n,.49-p.y)));
+  vec2 k[MAXP]=vec2[8](vec2(-.60,.48),vec2(-.52,.70),vec2(-.20,.70),vec2(.0,.48),vec2(0),vec2(0),vec2(0),vec2(0));
+  float si=ext(poly(p.xy,k,4)-.012,p.z,.13,.04,.02); d=min(d,si);
+  // 몸통 속: 냉각 구멍과 배출구 안쪽이 비어 보이지 않게
+  d=min(d,length(max(abs(p-vec3(.72,.15,0))-vec3(.50,.17,.11),0.))-.01);
+  d=min(d,length(max(abs(p-vec3(.44,.27,0))-vec3(.13,.06,.262),0.))-.008);
+  return d; }
+// 앞으로 휜 건메탈 탄창. 아래쪽 받침만 붉다
+float magq(vec3 p,float y0,float y1,float w){ float y=-.22-p.y; vec2 q=vec2(p.x-.36-.22*y*y,p.y);
+  vec2 v[MAXP]=vec2[8](vec2(-.19,y0),vec2(.19,y0),vec2(.19,y1+.05),vec2(-.19,y1),vec2(0),vec2(0),vec2(0),vec2(0));
+  float d=ext(poly(q,v,4)-w,p.z,.185+w,.06,.03); 
+  if(w<.02){ float g=abs(abs(fract((q.y-q.x*.12)*6.)-.5)-.0)/6.-.013; d=max(d,-max(g,max(-(d+.018),max(q.y+.42,abs(q.x)-.12)))); }
+  return d*.86; }
+float mag(vec3 p){ return magq(p,-.20,-.93,.010); }
+float foot(vec3 p){ return magq(p,-.92,-1.03,.030); }
+float eyes(vec3 p){ p.x=abs(p.x+.33); return ell(p-vec3(.265,.125,FZ+.008),vec3(.060,.064,.044)); }
+// 거의 일자로 다문 입
+float smile(vec3 p){ vec2 q=p.xy-vec2(-.33,.045); q.y-=q.x*q.x*1.6; q.x-=clamp(q.x,-.075,.075); return length(vec2(length(q),p.z-FZ))-.0135; }
+// 1 은 2 붉은 받침 3 얼굴 4 건메탈
+vec3 pose(vec3 p){ float a=.13; p.xy=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xy; return p; }
+vec2 map(vec3 p){ p=pose(p); vec2 r=vec2(min(shell(p),bolts(p)),1); float k=min(dark(p),mag(p)); if(k<r.x) r=vec2(k,4); float b=foot(p); if(b<r.x) r=vec2(b,2); float f=min(eyes(p),smile(p)); if(f<r.x) r=vec2(f,3); return r; }
+vec3 nrm(vec3 p){ vec2 e=vec2(.0012,-.0012); return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x); }
+float box(vec3 d,vec3 c,vec3 u,vec3 v,float w,float h,float soft){ float t=dot(d,c); if(t<=0.) return 0.; vec3 q=d/t; float x=abs(dot(q,u)),y=abs(dot(q,v)); return smoothstep(w+soft,w,x)*smoothstep(h+soft,h,y); }
+float lit(vec3 d,vec3 c,float w,float h,float soft){ c=normalize(c); vec3 u=normalize(cross(vec3(0,1,0),c)),v=cross(c,u); return box(d,c,u,v,w,h,soft); }
+vec3 env(vec3 d){
+  vec3 c=mix(vec3(.045,.05,.062),vec3(.30,.325,.37),smoothstep(-.35,.95,d.y));
+  c+=vec3(1.,.99,.97)*4.4*lit(d,vec3(-.65,1.05,.75),.62,.36,.22);
+  c+=vec3(.93,.96,1.)*.62*lit(d,vec3(-.35,.25,1.),.75,.42,.6);
+  c+=vec3(.90,.95,1.)*2.2*lit(d,vec3(1.3,.35,.6),.16,.9,.12);
+  c+=vec3(.90,.95,1.)*2.8*lit(d,vec3(.9,.8,-1.),.5,.6,.2);
+  c+=vec3(.90,.95,1.)*2.0*lit(d,vec3(-1.2,.1,-.8),.3,.9,.2);
+  return c; }
+const vec3 SILVER=vec3(.80,.815,.84), RED=vec3(.62,.010,.018), GUN=vec3(.200,.212,.235);
+vec3 cosdir(vec3 n){ float a=2.*PI*rnd(),z=2.*rnd()-1.; return normalize(n+vec3(sqrt(1.-z*z)*vec2(cos(a),sin(a)),z)*.9999); }
+vec3 sph(){ float a=2.*PI*rnd(),z=2.*rnd()-1.; return vec3(sqrt(1.-z*z)*vec2(cos(a),sin(a)),z); }
+float march(vec3 p,vec3 d,out float id){ float t=.004; for(int i=0;i<140;i++){ vec2 h=map(p+d*t); if(h.x<.0006){ id=h.y; return t; } t+=h.x*.9; if(t>7.) break; } id=0.; return -1.; }
+float hash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+vec3 trace(vec3 p,vec3 d,out float a){
+  vec3 L=vec3(0),T=vec3(1); a=0.;
+  for(int b=0;b<7;b++){
+    float id; float t=march(p,d,id);
+    if(t<0.){ if(b>0) L+=T*env(d); break; }
+    if(b==0) a=1.;
+    p+=d*t; vec3 n=nrm(p); if(dot(n,d)>0.) n=-n;
+    vec3 lp=pose(p);
+    if(id==1.||id==4.){   // 금속: 은은 가로로 솔질한 결, 건메탈은 곱게 분사한 결
+      if(id==1.&&n.z>.5) n=normalize(n+vec3(.10*(lp.x-.1),.62*(lp.y-.12),0.));   // 살짝 배가 부른 면
+      vec3 g=floor(lp*170.); vec2 row=floor(lp.yz*420.); float line=hash(vec3(row,floor(lp.x*3.+hash(vec3(row,3.))*9.)))-.5;
+      n=normalize(n+(id==1.?vec3(.010,.085,.05)*line:.07*(vec3(hash(g),hash(g+7.),hash(g+13.))-.5)));
+      vec3 F0=id==1.?SILVER:GUN; T*=F0+(1.-F0)*pow(1.-max(dot(n,-d),0.),5.);
+      d=normalize(reflect(d,n)+(id==1.?.19:.27)*sph()); if(dot(d,n)<0.) d=reflect(d,n); p+=n*.003; continue;
+    }
+    float F=.045+.955*pow(1.-max(dot(n,-d),0.),5.);
+    if(rnd()<F){ d=normalize(reflect(d,n)+(id==2.?.14:.05)*sph()); if(dot(d,n)<0.) d=reflect(d,n); p+=n*.003; continue; }
+    T*=id==2.?RED:vec3(.005,.005,.006); d=cosdir(n); p+=n*.003;
+    if(b>2){ float k=max(T.x,max(T.y,T.z)); if(rnd()>k) break; T/=k; }
+  }
+  return min(L,vec3(7.)); }
+void main(){
+  ivec2 px=ivec2(gl_FragCoord.xy); s=uint(px.x); rnd(); s+=uint(px.y)*9277u; rnd(); s^=uint(frame)*26699u; rnd(); rnd();
+  vec2 uv=(gl_FragCoord.xy+vec2(rnd(),rnd())-.5)/N*2.-1.;
+  vec3 ro=vec3(2.5,.55,7.0),ta=vec3(.21,-.13,0.); vec3 f=normalize(ta-ro),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);
+  float tilt=.0; uv=mat2(cos(tilt),-sin(tilt),sin(tilt),cos(tilt))*uv;
+  vec3 d=normalize(f*4.12+r*uv.x+u*uv.y); float a; vec3 c=trace(ro+d*4.,d,a);
+  o=texelFetch(prev,px,0)+vec4(c*a,a);
+}
+</script>
+<script>
+const q=new URLSearchParams(location.search), N=+q.get('n')||512, SPP=+q.get('spp')||64;
+const cv=document.getElementById('c'); cv.width=cv.height=N;
+const g=cv.getContext('webgl2'); g.getExtension('EXT_color_buffer_float');
+const mk=(t,x)=>{const h=g.createShader(t);g.shaderSource(h,x);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h));return h};
+(async()=>{try{
+const P=g.createProgram();g.attachShader(P,mk(g.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}'));g.attachShader(P,mk(g.FRAGMENT_SHADER,document.getElementById('fs').textContent));g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))throw Error(g.getProgramInfoLog(P));g.useProgram(P);
+const T=[0,1].map(()=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA32F,N,N);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);const f=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);return{t,f}});
+g.viewport(0,0,N,N);g.uniform1f(g.getUniformLocation(P,'N'),N);const fr=g.getUniformLocation(P,'frame'),one=new Float32Array(4);
+g.enable(g.SCISSOR_TEST);const S=256;
+for(let i=0;i<SPP;i++){g.bindTexture(g.TEXTURE_2D,T[i%2].t);g.bindFramebuffer(g.FRAMEBUFFER,T[1-i%2].f);g.uniform1i(fr,i);
+ for(let y=0;y<N;y+=S)for(let x=0;x<N;x+=S){g.scissor(x,y,S,S);g.drawArrays(g.TRIANGLES,0,3);g.flush();}
+ g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,one);if(i%8==0)await new Promise(r=>setTimeout(r));}
+const px=new Float32Array(N*N*4);g.readPixels(0,0,N,N,g.RGBA,g.FLOAT,px);
+const out=document.createElement('canvas');out.width=out.height=N;const x=out.getContext('2d'),im=x.createImageData(N,N);
+// 밝은 쪽만 부드럽게 눌러 은의 결을 남긴다
+const tone=v=>{v*=.80;v=v<.6?v:.6+.4*(1-Math.exp(-(v-.6)/.4));return v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055};
+for(let y=0;y<N;y++)for(let i=0;i<N;i++){const a=((N-1-y)*N+i)*4,b=(y*N+i)*4,w=px[a+3];for(let k=0;k<3;k++)im.data[b+k]=w?255*tone(px[a+k]/w)+.5:0;im.data[b+3]=255*w/SPP+.5;}
+x.putImageData(im,0,0);const bl=await new Promise(r=>out.toBlob(r,'image/png'));await fetch('/done',{method:'POST',body:bl});
+}catch(e){await fetch('/fail',{method:'POST',body:String(e)})}})();
+</script>

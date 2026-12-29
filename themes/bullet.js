@@ -1,132 +1,115 @@
-/* 불릿 · "Brass Rounds" — 블랙·실버 리볼버 키보드에 총알 구멍이 뚫리고 노란 탄피가 비처럼 쏟아진다
-   몸: 솔질한 황동 탄피 / 포인트 소품: 구리빛 탄두
-   효과: 누른 키 한가운데에 총알 구멍이 뻥 뚫린다(날아오는 총알은 보이지 않는다).
-         스페이스는 6발 연사이고, 이때 노란 탄피가 판 위쪽에서 비처럼 쏟아진다.
-         리턴은 리볼버 장전: 실린더가 열리고 6발이 채워진 뒤 돌면서 철컥 닫힌다.
-         박자는 bullet.json의 effects.space·send에 있고 sounds의 space·return과 맞춰져 있으니 같이 고친다 */
+/* 불릿 · "Heavy Metal" — 통쇠를 깎아 만든 묵직한 은빛 라이플
+   컨셉: 키를 겨누고 쏜다. 한 타 = 단발, 스페이스 = 소음기 3점사, 리턴 = 저격총 한 발과 볼트 장전
+   재질: 솔질한 은 → 글자 키, 건메탈 → 판과 기능키
+   포인트 소품: 탄창 바닥의 붉은 받침 하나 → 리턴 키와 accent
+   효과: 예광탄이 꽂히며 쇳조각이 튀고, 조준선이 벌어졌다 모인다. 쉬지 않고 칠수록 반동으로 더 크게 벌어진다
+   박자는 bullet.json의 effects.space.gap·send.boltDelay와 sounds의 space·return이 맞춰져 있으니 같이 고친다 */
 (function () {
-// 관통한 구멍: 갈라진 금, 안쪽으로 말려 들어간 쇠 테두리, 뒤가 뚫린 검은 구멍
-const HOLE = `<svg viewBox="-16 -16 32 32"><path d="M0 0L-14-6M0 0L-8 13M0 0L13 9M0 0L14-7M0 0L-2-15" stroke="#07080a" stroke-width="2.4" stroke-linecap="round"/><path d="M0 0L-14-6M0 0L-8 13M0 0L13 9M0 0L14-7M0 0L-2-15" stroke="#dfe3ea" stroke-width=".9" stroke-linecap="round"/>
-  <path d="M-10-2L-7-8-1-9 5-10 8-4 10 1 7 7 1 10-5 8-9 5Z" fill="#f4f6fa" stroke="#3a3d45" stroke-width=".8"/>
-  <path d="M-8-1L-5-6 0-7 4-7 6-3 8 1 5 5 1 8-4 6-7 4Z" fill="#7c828e"/>
-  <path d="M-6.6 0L-4-4.4 0-5.6 4-5 5-2 6.4 1 4 4.4 0 6.4-4 4.8Z" fill="#000"/></svg>`;
-// 총구 불꽃처럼 번쩍이는 불똥
-const SPARK = `<svg viewBox="-16 -16 32 32"><path d="M0-15L3-5 12-10 6-1 15 3 5 5 6 14 0 7-7 13-5 4-15 2-6-2-11-11-3-5Z" fill="#ffb52e"/><path d="M0-8L2-2 8 0 2 2 0 8-2 2-8 0-2-2Z" fill="#fffbe0"/></svg>`;
-// 노란 탄피: 좁은 목, 몸통, 바닥 테
-const CASING = `<svg viewBox="0 0 12 26"><path d="M3.5 1H8.5V6L10.5 9.5V22H1.5V9.5L3.5 6Z" fill="#ffd02e" stroke="#7d5600" stroke-width="1"/>
-  <path d="M4.6 2V6.4L3 9.8V21H5V2Z" fill="#fff3a6"/><path d="M8.2 9V21.5H10V9.8Z" fill="#d99a0b"/>
-  <ellipse cx="6" cy="1.6" rx="2.4" ry="1" fill="#4a3300"/><rect x="1" y="22.5" width="10" height="2.8" rx=".8" fill="#f2b61c" stroke="#7d5600" stroke-width=".9"/></svg>`;
-
-// 리볼버 실린더(뒤에서 본 모습). 약실 6개, 사이사이 홈, 가운데 별 모양 축
-const at6 = (i, rad) => { const t = ((i * 60 - 90) * Math.PI) / 180; return [(Math.cos(t) * rad).toFixed(2), (Math.sin(t) * rad).toFixed(2)]; };
-const six = (fn) => [0, 1, 2, 3, 4, 5].map(fn).join('');
-// 바깥 원(반지름 48)을 약실 사이마다 반지름 8로 파낸 윤곽. 0.151 = 홈이 차지하는 각도의 절반(9.07°)/60°
-const FLUTED = 'M' + six((i) => `${i ? 'L' : ''}${at6(i - 0.5 + 0.151, 48)}A48 48 0 0 1 ${at6(i + 0.5 - 0.151, 48)}A8 8 0 0 0 ${at6(i + 0.5 + 0.151, 48)}`) + 'Z';
-const CYLINDER = `<svg viewBox="-50 -50 100 100"><defs><linearGradient id="kk-cyl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#b4b9c4"/><stop offset=".5" stop-color="#f1f3f7"/><stop offset=".72" stop-color="#7d838f"/><stop offset="1" stop-color="#d5d9e1"/></linearGradient></defs>
-  <path d="${FLUTED}" fill="url(#kk-cyl)" stroke="#1c1e24" stroke-width="1.4" stroke-linejoin="round"/>
-  ${six((i) => { const [x, y] = at6(i, 28); return `<circle cx="${x}" cy="${y}" r="11.6" fill="#050608" stroke="#5b606b" stroke-width="1.4"/><path d="M${x - 8} ${+y + 6}A10 10 0 0 0 ${+x + 8} ${+y + 6}" fill="none" stroke="#8d93a0" stroke-width="1"/>`; })}
-  <circle r="10" fill="#8b909c" stroke="#33363e" stroke-width="1"/>${six((i) => `<path d="M0-9L2.4-3H-2.4Z" fill="#3c4049" transform="rotate(${i * 60})"/>`)}<circle r="3.4" fill="#e9ecf2" stroke="#33363e" stroke-width=".8"/></svg>`;
-// i번 약실에 들어간 총알의 노란 바닥. 실린더와 같은 크기의 그림이라 같은 움직임을 주면 함께 돈다
-const ROUND = (i) => { const [x, y] = at6(i, 28); return `<svg viewBox="-50 -50 100 100"><g transform="translate(${x} ${y})"><circle r="11" fill="#ffd02e" stroke="#7d5600" stroke-width="1.2"/>
-  <path d="M-7.6-5A9 9 0 0 1 5-7.6" fill="none" stroke="#fff6bf" stroke-width="1.8" stroke-linecap="round"/><circle r="7.4" fill="none" stroke="#b98508" stroke-width="1"/><circle r="4" fill="#d98a5f" stroke="#7a3819" stroke-width="1"/></g></svg>`; };
-// 리볼버 몸통(뒤에서 본 모습): 실린더가 들어가는 창, 위쪽 가늠자와 공이치기, 아래쪽 손잡이
-const FRAME = `<svg viewBox="-60 -75 120 170"><path d="M-20-62H-9V-70H-4V-64H4V-70H9V-62H20Q56-54 56-16V18Q56 48 26 56L30 92H-30L-26 56Q-56 48-56 18V-16Q-56-54-20-62Z" fill="#31343b" stroke="#aab0bc" stroke-width="1.4"/>
-  <path d="M-18-59H18Q52-51 53-18" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><path d="M-23 59H23L26 92H-26Z" fill="#1a1b20"/><path d="M-22 66L24 88M-23 78L10 92M22 62L-24 86M23 74L-8 92" stroke="#fff" stroke-opacity=".13"/>
-  <circle r="50.5" fill="#08090b" stroke="#6d727e" stroke-width="1.2"/><circle r="5" fill="#4a4e58"/></svg>`;
-
+const PAL = KKThemes.valuesOf('bullet').palette, C = (k) => KKThemes.css(PAL[k]);
 KKThemes.register({
   id: 'bullet',
   released: '2026-12-24',
-
-  // 리볼버: 건메탈 블랙 판(그립의 마름모 체커링), 광택 블랙 글자 키, 솔질한 실버 기능키, 거울 같은 크롬 리턴
   style: {
-    '--kk-board-image': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M0 0L12 12M12 0L0 12' stroke='%23000' stroke-opacity='.55' stroke-width='1.4'/%3E%3Cpath d='M0 1L6 7L12 1' fill='none' stroke='%23fff' stroke-opacity='.055' stroke-width='.8'/%3E%3C/svg%3E")`,
+    // 판 무늬: 비스듬히 꺾이는 외장판 이음매와 작은 붉은 눈금
+    '--kk-board-image': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.08' stroke-width='1.2'%3E%3Cpath d='M0 38H34L62 66H84L112 38'/%3E%3Cpath d='M62 66V112M62 0V14L50 26V54'/%3E%3C/g%3E%3Cpath d='M66 72h12l-3 3h-12zM81 72h5l-3 3h-5z' fill='%23ff3b3b' fill-opacity='.45'/%3E%3C/svg%3E"), linear-gradient(180deg, #ffffff0a, #00000033)`,
+  },
+  svg: {
+    // 총구 화염: 길이가 다른 여덟 갈래
+    muzzle: `<svg viewBox="-50 -50 100 100"><path d="M0-50L8-15 31-29 17-7 48 0 17 7 27 29 8 15 0 42-8 15-31 27-17 7-44 0-17-7-27-31-8-15Z" fill="${C('fire')}"/><path d="M0-27L5-8 16-15 9-4 27 0 9 4 14 15 5 8 0 23-5 8-16 14-9 4-24 0-9-4-14-16-5-8Z" fill="${C('hot')}"/></svg>`,
+    shard: `<svg viewBox="0 0 10 18"><path d="M5 0L10 13 4 18 0 11Z" fill="${C('silver')}"/><path d="M5 0L4 18 0 11Z" fill="${C('steel')}"/></svg>`,
+    casing: `<svg viewBox="0 0 12 26"><path d="M3.5 0H8.5V5L10.5 8.5V21H1.5V8.5L3.5 5Z" fill="${C('brass')}"/><path d="M4.4 1V5.4L3 9V20.5H5.4V1Z" fill="${C('hot')}"/><path d="M1 22.4H11V26H1Z" fill="${C('brass')}"/><path d="M1.5 21H10.5V22.4H1.5Z" fill="${C('brassDark')}"/></svg>`,
+    // 명중 배지: 깎아 만든 은빛 판에 새긴 탄두
+    badge: `<svg viewBox="-24 -24 48 48"><path d="M0-24L24 0 0 24-24 0Z" fill="${C('silver')}"/><path d="M0-24L24 0 0 24Z" fill="${C('steel')}"/><path d="M0-19L19 0 0 19-19 0Z" fill="${C('ink')}"/><path d="M0-12L4-5V4H-4V-5Z" fill="${C('silver')}"/><path d="M0-12L4-5V4H0Z" fill="${C('steel')}"/><path d="M-4 6H4V10H-4Z" fill="${C('red')}"/></svg>`,
   },
 
-  fx: ({ spawn, R, kk, nudgeKey, n: { tap, space, word, send } }) => {
-    const side = () => (Math.random() < 0.5 ? -1 : 1);
-    // 탄피 비: 판 위쪽 밖에서 x0~x1 사이로 n개가 돌면서 판 아래 밖까지 떨어진다. from~to(ms) 사이에 차례로 출발하고 end 전에 끝난다
-    const rain = (n, x0, x1, from, to, end) => {
-      const H = kk.offsetHeight + 40;
-      for (let i = 0; i < n; i++) {
-        const delay = from + ((to - from) * i) / n, a = R(-50, 50), spin = side() * R(200, 520), dx = R(-14, 14), k = R(0.85, 1.25);
-        // 가로로 고르게 퍼지도록 칸을 나누되, 순서대로 내려오지 않게 칸을 건너뛴다
-        const x = x0 + ((((i * 0.618) % 1) + R(0, 0.12)) % 1) * (x1 - x0);
-        spawn(x, -20, { cls: 'ico', w: 10 * k, h: 21.7 * k, html: CASING }, [
-          { transform: `translate(0,0) rotate(${a}deg)`, opacity: 1 },
-          { transform: `translate(${dx}px,${H}px) rotate(${a + spin}deg)`, opacity: 1 },
-        ], { duration: Math.min(end - delay, R(410, 500)), delay, easing: 'cubic-bezier(.35,.2,.8,.75)' });
+  fx: ({ spawn, arc, nudgeKey, streak, R, pal, svg, n: { tap, space, word, send } }) => {
+    const LINEAR = 'linear';
+    const bar = (w, h, color, extra = '') => ({ cls: 'chip', w, h, style: `background:${color};${extra}` });
+    // 지연 시간 동안 첫 장면이 미리 보이지 않게 투명하게 시작한다
+    const late = (frames) => [{ ...frames[0], opacity: 0 }, { ...frames[0], offset: 0.001 }, ...frames.slice(1)];
+    const casing = (x, y, delay, dur) =>
+      spawn(x, y, { cls: 'ico', html: svg.casing, w: tap.casingW, h: tap.casingH }, late(arc(tap.throwX, -tap.throwY, tap.fall, tap.spin, 1, 1)), { duration: dur, delay });
+    // 한 발: 예광탄이 비스듬히 꽂히고, 불꽃이 튀고, 파편이 탄이 날아온 반대쪽으로 흩어진다
+    const shot = (x, y, delay, shards, n) => {
+      const deg = tap.angle, a = (deg * Math.PI) / 180, fx = -Math.sin(a) * tap.tracerFrom, fy = Math.cos(a) * tap.tracerFrom;
+      spawn(x, y, bar(tap.tracerW, tap.tracerH, `linear-gradient(${pal.hot},${pal.fire} 35%,transparent)`),
+        late([{ transform: `translate(${fx}px,${fy}px) rotate(${deg}deg)`, opacity: 1 }, { transform: `translate(0px,0px) rotate(${deg}deg)`, opacity: 1 }]), { duration: tap.tracerDur, delay, easing: LINEAR });
+      const turn = R(0, 90), hit = delay + tap.impact;
+      spawn(x, y, { cls: 'ico', html: svg.muzzle, w: tap.flash, h: tap.flash },
+        late([{ transform: `rotate(${turn}deg) scale(.4)`, opacity: 1 }, { transform: `rotate(${turn}deg) scale(1)`, opacity: 1, offset: 0.25 }, { transform: `rotate(${turn}deg) scale(.7)`, opacity: 0 }]), { duration: tap.flashDur, delay: hit, easing: LINEAR });
+      spawn(x, y, { cls: 'ring', w: tap.shock, h: tap.shock, style: `--c:${pal.silver}` }, late([{ transform: 'scale(.3)', opacity: 0.9 }, { transform: 'scale(1.5)', opacity: 0 }]), { duration: tap.shockDur, delay: hit });
+      for (let i = 0; i < shards; i++) {
+        const d = deg + tap.spread, b = (d * Math.PI) / 180, far = tap.reach, dx = Math.sin(b) * far, dy = -Math.cos(b) * far;
+        spawn(x, y, { cls: 'ico', html: svg.shard, w: tap.shardW, h: tap.shardH },
+          late([{ transform: `translate(0,0) rotate(${d}deg) scale(1)`, opacity: 1 }, { transform: `translate(${dx * 0.75}px,${dy * 0.75}px) rotate(${d}deg) scale(1)`, opacity: 1, offset: 0.5 }, { transform: `translate(${dx}px,${dy}px) rotate(${d}deg) scale(.3)`, opacity: 0 }]),
+          { duration: n.shardDur, delay: hit });
       }
     };
-    // 한 발: delay에 (x,y)가 불똥과 함께 바로 뚫리고, 구멍이 end(ms)까지 남는다
-    const hit = (x, y, delay, end) => {
-      const T = end - delay, at = (ms) => ms / T;
-      spawn(x, y, { cls: 'ico', w: tap.holeSize, h: tap.holeSize, html: HOLE, style: `rotate:${R(0, 360)}deg;` }, [
-        { transform: 'scale(.4)', opacity: 0, offset: 0 },
-        { transform: 'scale(1.3)', opacity: 1, offset: at(16) },
-        { transform: 'scale(1)', opacity: 1, offset: at(65) },
-        { transform: 'scale(1)', opacity: 1, offset: 0.8 },
-        { transform: 'scale(1)', opacity: 0, offset: 1 },
-      ], { duration: T, delay, easing: 'linear' });
-      spark(x, y, delay, tap.sparkSize);
-    };
-    const spark = (x, y, delay, size) => spawn(x, y, { cls: 'ico', w: size, h: size, html: SPARK, style: `rotate:${R(0, 90)}deg;` },
-      [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.2 }, { transform: 'scale(1.25)', opacity: 0 }], { duration: 110, delay, easing: 'linear' });
 
     return {
-      // tap3 (every key): 누른 키의 정중앙이 한 발 뚫린다. 탄피 비는 스페이스에서만 내린다
+      // 작은 효과: 조준선. 쏘는 순간 벌어졌다가 다시 모인다
+      tap2(r) {
+        const open = tap.bloom + Math.min(tap.bloomMax, streak() * tap.bloomStep);
+        for (let i = 0; i < 4; i++) {
+          const at = (d) => `translate(${[0, d, 0, -d][i]}px,${[-d, 0, d, 0][i]}px) rotate(${i * 90}deg)`;
+          spawn(r.cx, r.cy, bar(tap.lineW, tap.lineH, pal.red, `box-shadow:0 0 0 .75px ${pal.ink}66`),
+            [{ transform: at(tap.gap), opacity: 1 }, { transform: at(open), opacity: 1, offset: 0.18 }, { transform: at(tap.gap + 2), opacity: 1, offset: 0.7 }, { transform: at(tap.gap), opacity: 0 }],
+            { duration: tap.crossDur, easing: LINEAR });
+        }
+      },
       tap3(r, prev, node) {
+        nudgeKey(node);
         const k = node && node.dataset.k;
-        if (k === 'return') return; // 리턴은 send가 맡는다
-        if (k === 'space') {        // 단어 뒤가 아니어도 스페이스는 항상 연사
-          const step = (r.w - 36) / (space.shots - 1);
+        if (k === 'return') return;   // 리턴은 send가 맡는다
+        if (k === 'space') {          // 단어 뒤가 아니어도 스페이스는 항상 3점사
           for (let i = 0; i < space.shots; i++) {
-            const x = r.x + 18 + step * i + R(-5, 5), y = r.cy + (i % 2 ? 1 : -1) * R(3, 9), t = i * space.gap;
-            hit(x, y, t, space.end);
+            const x = r.cx + (i - (space.shots - 1) / 2) * space.step, t = i * space.gap;
+            shot(x, r.cy + space.wobble, t, space.shards, space);
+            casing(x, r.cy, t, space.casingDur);
           }
-          rain(space.shells, 10, kk.offsetWidth - 10, space.shellsFrom, space.shellsTo, space.end);
           return;
         }
-        nudgeKey(node);
-        hit(r.cx, r.cy, 0, tap.dur);
+        shot(r.cx, r.cy, 0, tap.shards, tap);
+        this.tap2(r);
+        casing(r.cx + r.w * 0.3, r.y + 6, 0, tap.casingDur);
       },
-      // Word: 스페이스의 탄피 비가 조금 더 이어진다
-      word() { rain(word.shells, 10, kk.offsetWidth - 10, word.shellsFrom, word.shellsTo, word.end); },
-      // Send: 리볼버 장전. 실린더와 총알 6발은 같은 자리·같은 크기의 조각이라 움직임(pose)을 똑같이 준다
-      send(b) {
-        const L = send, T = L.end, at = (ms) => ms / T, D = L.size, cx = b.w / 2, cy = b.h * 0.46, X = -(cx - D / 2 - 6);
-        const pose = (x, rot, k) => `translate(${x}px,0px) rotate(${rot}deg) scale(${k})`;
-        const o = { duration: T, easing: 'linear' };
-        // 닫히고 멈출 때까지의 공통 움직임: 한 바퀴 돌며 제자리로 → 철컥 눌림 → 사라짐
-        const shut = [
-          { transform: pose(X, 0, 1), opacity: 1, offset: at(L.close), easing: 'cubic-bezier(.4,0,.6,1)' },
-          { transform: pose(0, 360, 1), opacity: 1, offset: at(L.lock), easing: 'ease-out' },
-          { transform: pose(0, 360, 0.94), opacity: 1, offset: at(L.lock + 25), easing: 'ease-out' },
-          { transform: pose(0, 360, 1), opacity: 1, offset: at(L.lock + 80) },
-          { transform: pose(0, 360, 1), opacity: 1, offset: at(L.out) },
-          { transform: pose(0, 360, 1), opacity: 0, offset: 1 },
-        ];
-        const hold = [{ opacity: 0, offset: 0 }, { opacity: 1, offset: at(L.open) }, { opacity: 1, offset: at(L.out) }, { opacity: 0, offset: 1 }];
-        spawn(cx, b.h / 2, { w: b.w, h: b.h, style: 'background:rgba(0,0,0,.62);' }, hold, o);
-        spawn(cx, cy + D * 0.1, { cls: 'ico', w: D * 1.2, h: D * 1.7, html: FRAME }, hold, o);
-        spawn(cx, cy, { cls: 'ico', w: D, h: D, html: CYLINDER }, [
-          { transform: pose(0, -60, 1), opacity: 0, offset: 0 },
-          { transform: pose(0, -60, 1), opacity: 1, offset: at(L.open), easing: 'cubic-bezier(.3,0,.3,1)' },
-          { transform: pose(X, 0, 1), opacity: 1, offset: at(L.opened) },
-          ...shut,
-        ], o);
-        for (let i = 0; i < 6; i++) {
-          const t = L.load + i * L.gap;
-          spawn(cx, cy, { cls: 'ico', w: D, h: D, html: ROUND(i) }, [
-            { transform: pose(X, 0, 1.7), opacity: 0, offset: 0 },
-            { transform: pose(X, 0, 1.7), opacity: 0, offset: at(t - 45), easing: 'cubic-bezier(.5,0,1,.8)' },
-            { transform: pose(X, 0, 1.45), opacity: 1, offset: at(t - 28), easing: 'linear' },
-            { transform: pose(X, 0, 1), opacity: 1, offset: at(t) },
-            ...shut,
-          ], o);
+      // 단어: 3점사가 끝나는 순간 명중 배지가 박히고 양옆으로 날개 줄이 펴진다
+      word(r) {
+        const y = r.y - word.lift + word.size / 2;
+        for (const side of [-1, 1]) for (let i = 0; i < 2; i++) {
+          const at = (x, s) => `translate(${side * x}px,0px) scale(${side * s},1)`, row = i * word.wingStep;
+          spawn(r.cx, y - word.wingStep / 2 + row, { cls: 'ico', w: word.wingW - i * 8, h: word.wingH, html: `<svg viewBox="0 0 26 9" preserveAspectRatio="none"><path d="M0 0H26L18 9H6Z" fill="${i ? pal.silver : pal.red}"/></svg>` },
+            late([{ transform: at(word.wingFrom - row / 2, 0.2), opacity: 1 }, { transform: at(word.wingTo - row / 2, 1), opacity: 1, offset: 0.4 }, { transform: at(word.wingTo - row / 2, 1), opacity: 1, offset: 0.75 }, { transform: at(word.wingTo + word.wingGap, 0.4), opacity: 0 }]),
+            { duration: word.wingDur, delay: word.wingDelay });
         }
-        // 철컥 잠기는 순간의 불똥
-        [-1, 1].forEach((d) => spark(cx + d * D * 0.5, cy - D * 0.12, L.lock, 40));
+        spawn(r.cx, y, { cls: 'ico', html: svg.badge, w: word.size, h: word.size },
+          late([{ transform: `scale(${word.from})`, opacity: 0.2 }, { transform: 'scale(.92)', opacity: 1, offset: 0.16 }, { transform: 'scale(1)', opacity: 1, offset: 0.26 }, { transform: 'scale(1)', opacity: 1, offset: 0.78 }, { transform: 'scale(1.12)', opacity: 0 }]),
+          { duration: word.dur, delay: word.delay, easing: LINEAR });
+      },
+      // 보내기: 리턴 키에서 저격탄 한 줄기가 판을 가로지르고, 잠시 뒤 볼트를 당겨 큰 탄피가 튀어나온다
+      send(b) {
+        const x = b.w - 49, y = b.keysBottom - 24, ex = -30, ey = b.keysTop + 16;
+        const len = Math.hypot(x - ex, y - ey), deg = (Math.atan2(y - ey, x - ex) * 180) / Math.PI, mx = (x + ex) / 2, my = (y + ey) / 2;
+        spawn(b.w / 2, b.h / 2, bar(b.w, b.h, pal.hot), [{ opacity: send.flash }, { opacity: 0 }], { duration: send.flashDur, easing: 'ease-out' });
+        for (let i = 0; i < send.slashes; i++) {
+          const w = send.slashW, sx = b.w - 60 - i * 110;
+          spawn(sx, b.h / 2, { cls: 'ico', w: w + b.h * 0.4, h: b.h, html: `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M65 0H100L35 100H0Z" fill="${i === 1 ? pal.silver : pal.red}"/></svg>` },
+            late([{ transform: 'translateX(70px) scale(.1,1)', opacity: send.slashO }, { transform: 'translateX(0px) scale(1,1)', opacity: send.slashO, offset: 0.35 }, { transform: 'translateX(-60px) scale(.05,1)', opacity: 0 }]),
+            { duration: send.slashDur, delay: i * send.slashGap });
+        }
+        spawn(mx, my, bar(len, send.smokeH, `linear-gradient(90deg,transparent,${pal.silver})`),
+          [{ transform: `rotate(${deg}deg) scale(1,.6)`, opacity: 0.8 }, { transform: `translateY(-10px) rotate(${deg}deg) scale(1,2.2)`, opacity: 0 }], { duration: send.smokeDur, easing: LINEAR });
+        spawn(mx, my, bar(len, send.beamH, `linear-gradient(${pal.fire} 24%,${pal.hot} 24% 76%,${pal.fire} 76%)`),
+          [{ transform: `rotate(${deg}deg) scale(1,1)`, opacity: 1 }, { transform: `rotate(${deg}deg) scale(1,.7)`, opacity: 1, offset: 0.25 }, { transform: `rotate(${deg}deg) scale(1,.05)`, opacity: 0 }], { duration: send.beamDur, easing: LINEAR });
+        spawn(x, y, { cls: 'ring', w: send.ring, h: send.ring, style: `--c:${pal.silver}` }, [{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.8)', opacity: 0 }], { duration: send.ringDur });
+        spawn(x, y, { cls: 'ico', html: svg.muzzle, w: send.muzzle, h: send.muzzle },
+          [{ transform: 'rotate(20deg) scale(.5)', opacity: 1 }, { transform: 'rotate(20deg) scale(1)', opacity: 1, offset: 0.3 }, { transform: 'rotate(20deg) scale(.6)', opacity: 0 }], { duration: send.muzzleDur, easing: LINEAR });
+        for (let i = 0; i < send.shards; i++) {
+          const dx = send.reachX, dy = send.reachY, a = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+          spawn(x, y, { cls: 'ico', html: svg.shard, w: send.shardW, h: send.shardH },
+            [{ transform: `translate(0,0) rotate(${a}deg) scale(1)`, opacity: 1 }, { transform: `translate(${dx * 0.8}px,${dy * 0.8}px) rotate(${a}deg) scale(1)`, opacity: 1, offset: 0.5 }, { transform: `translate(${dx}px,${dy}px) rotate(${a}deg) scale(.3)`, opacity: 0 }], { duration: send.shardDur });
+        }
+        spawn(x, y - 20, { cls: 'ico', html: svg.casing, w: send.casingW, h: send.casingH }, late(arc(send.throwX, -send.throwY, send.fall, send.spin, 1, 1)), { duration: send.casingDur, delay: send.boltDelay });
       },
     };
   },
