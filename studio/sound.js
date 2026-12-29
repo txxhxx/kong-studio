@@ -3,7 +3,7 @@
    KKSound.play(theme, kind, key)   kind: 'letter' | 'space' | 'delete' | 'mod' | 'return'
    KKSound.enabled = true|false     follows the Key sounds toggle
    KKSound.onVoice = fn(o)          optional: called with every tone/noise voice (qa.html measures lengths)
-   The sounds themselves are in each theme file (themes/<id>.js → sound).
+   The sounds themselves are in each theme file (themes/<id>.json → sounds; _core.js turns them into calls to the functions here).
 
    Every sound is short (letters ≤ 90ms) so fast typing never smears, quiet (peaks around −12 dBFS),
    and varies its pitch a few percent per press so repetition doesn't grate.
@@ -64,7 +64,7 @@
   const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
   const noteOf = (key, base) => base * Math.pow(2, PENTA[(key || 'a').charCodeAt(0) % PENTA.length] / 12);
 
-  // Each theme's sound set lives in themes/<id>.js as sound(s) => ({ letter, space, delete, mod, return }).
+  // A theme's sound set reaches here as sound(s) => ({ letter, space, delete, mod, return }).
   // s = { tone, noise, jitter, noteOf } — the synth voices above.
   const VOICES = { tone: (o) => (S.onVoice && S.onVoice(o), tone(o)), noise: (o) => (S.onVoice && S.onVoice(o), noise(o)), jitter, noteOf };
   const sets = {};

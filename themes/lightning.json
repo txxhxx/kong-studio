@@ -1,0 +1,85 @@
+{
+  "id": "lightning",
+  "name": "Volt Rush",
+  "fxNames": ["Zap", "Thunder run"],
+  "character": {
+    "name": "번개콩",
+    "en": "Volt",
+    "label": "말랑 번개",
+    "rarity": "일반",
+    "art": "assets/lightning.png",
+    "material": "말랑하게 부푼 반투명 노란 번개 모양 한 덩어리, 포인트 소품은 주변의 작은 전기 불꽃",
+    "prompt": "A small cute creature whose whole body is a single lightning bolt, made of soft puffy satin yellow with gentle subsurface glow. One-piece rounded silhouette, slightly asymmetric, no limbs. Two tiny glossy dark brown bead eyes, a tiny simple smile. One small accent: tiny crackling electric sparks around it. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, front view, full body, centered, isolated on a transparent background, no text, no logo, no border."
+  },
+  "pattern": "bolts",
+  "radius": 12,
+  "colors": { "board": "#3b2f6b", "pop": "#fff27a", "bar": "#fff6c2", "barDivider": "#fff6c233", "icon": "#d9cff5", "accent": "#ffd60a", "press": "#ffe03a" },
+  "keys": {
+    "key": {
+      "fill": ["#fff27a", "#ffe03a"],
+      "text": "#3a2c00",
+      "shine": "#ffffffb3",
+      "lip": { "color": "#e0b500", "height": 3 },
+      "shadow": { "color": "#140a3c80", "y": 1, "blur": 2 }
+    },
+    "mod": {
+      "fill": ["#6a5bb0", "#584a9c"],
+      "text": "#fff6c2",
+      "shine": "#ffffff33",
+      "lip": { "color": "#3c3072", "height": 3 },
+      "shadow": { "color": "#140a3c80", "y": 1, "blur": 2 }
+    },
+    "ret": {
+      "fill": ["#ffffff", "#fff3b0"],
+      "text": "#3b2f6b",
+      "shine": "#ffffff",
+      "lip": { "color": "#f0d040", "height": 3 },
+      "glow": { "color": "#fff0788c", "blur": 8 },
+      "shadow": { "color": "#140a3c80", "y": 1, "blur": 2 }
+    }
+  },
+  "palette": { "a": "#ffd60a", "hot": "#ffffff", "violet": "#a78bfa", "soft": "#ffe03acc" },
+  "effects": {
+    "tap": {
+      "boltW": 22,
+      "boltH": 38,
+      "boltLift": 18,
+      "boltDur": 440,
+      "sparks": 4,
+      "sparkSize": 4,
+      "reachX": [-30, 30],
+      "rise": [-24, -6],
+      "fall": 14,
+      "sparkDur": [360, 440]
+    },
+    "word": { "gap": 30, "lift": 6, "w": 24, "h": 40, "tilt": 8, "dur": 520, "delay": 80 },
+    "send": {
+      "ringSize": 100,
+      "ringFrom": 0.2,
+      "ringTo": 4.4,
+      "ringDur": 760,
+      "bolts": 8,
+      "inset": 14,
+      "y": [-10, 20],
+      "w": 18,
+      "h": 32,
+      "boltDur": 420,
+      "boltDelay": [0, 480]
+    }
+  },
+  "sounds": {
+    "letter": [
+      { "wave": "sawtooth", "f": 1400, "jitter": 0.08, "to": 500, "dur": 50, "vol": 0.18 },
+      { "noise": "bandpass", "f": 5200, "q": 1, "dur": 20, "vol": 0.18 }
+    ],
+    "space": [{ "wave": "sawtooth", "f": 900, "to": 260, "dur": 100, "vol": 0.2 }, { "noise": "bandpass", "f": 4000, "q": 0.8, "dur": 60, "vol": 0.15 }],
+    "delete": [{ "wave": "sawtooth", "f": 700, "jitter": 0.04, "to": 280, "dur": 50, "vol": 0.16 }],
+    "mod": [{ "wave": "square", "f": 900, "jitter": 0.04, "to": 500, "dur": 40, "vol": 0.12 }],
+    "return": [
+      { "wave": "sawtooth", "f": 2400, "to": 200, "dur": 300, "vol": 0.2 },
+      { "noise": "bandpass", "f": 5000, "q": 0.7, "dur": 180, "vol": 0.2 },
+      { "wave": "sine", "f": 1320, "t": 120, "dur": 300, "vol": 0.18 }
+    ]
+  },
+  "overrides": { "ios": { "legendShift": 2, "keys": { "ret": { "glow": null } }, "effects": { "tap": { "sparkDur": [330, 440] } } } }
+}

@@ -9,6 +9,14 @@ import path from 'node:path';
 const HERE = import.meta.dirname;
 const CACHE = path.join(os.homedir(), 'Library/Caches/kong-sync');
 
+/** 앱에 들어 있는 테마 JSON의 원문: { id: 글 } */
+export const appThemes = (repo) => path.join(repo, 'Shared/Themes');
+export function appValues(repo) {
+  const dir = appThemes(repo);
+  if (!fs.existsSync(dir)) return {};
+  return Object.fromEntries(fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => [f.slice(0, -5), fs.readFileSync(path.join(dir, f), 'utf8')]));
+}
+
 export function readApp(repo) {
   const shared = path.join(repo, 'Shared');
   if (!fs.existsSync(shared)) throw new Error(`앱 저장소를 찾지 못했어요: ${repo}\n--app <경로>로 알려 주세요.`);
@@ -18,8 +26,10 @@ export function readApp(repo) {
   sources['SoundEngine.swift'] += fs.readFileSync(path.join(HERE, 'SoundDump.swift'), 'utf8');
   sources['main.swift'] = fs.readFileSync(path.join(HERE, 'main.swift'), 'utf8');
   const geometry = path.join(HERE, 'geometry.json');
+  // 앱이 묶음(Bundle.main)에서 읽는 테마 JSON. 실행 파일 옆에 두면 똑같이 읽힌다
+  const values = Object.fromEntries(Object.entries(appValues(repo)).map(([id, text]) => [`${id}.json`, text]));
 
-  const hash = createHash('sha256').update(JSON.stringify(sources)).update(fs.readFileSync(geometry)).digest('hex').slice(0, 16);
+  const hash = createHash('sha256').update(JSON.stringify([sources, values])).update(fs.readFileSync(geometry)).digest('hex').slice(0, 16);
   const cached = path.join(CACHE, `${hash}.json`);
   if (fs.existsSync(cached)) return JSON.parse(fs.readFileSync(cached, 'utf8'));
 
@@ -27,6 +37,7 @@ export function readApp(repo) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kong-sync-'));
   try {
     const files = Object.entries(sources).map(([name, text]) => { const f = path.join(dir, name); fs.writeFileSync(f, text); return f; });
+    for (const [name, text] of Object.entries(values)) fs.writeFileSync(path.join(dir, name), text);
     const ios = execFileSync('xcrun', ['--sdk', 'macosx', '--show-sdk-path'], { encoding: 'utf8' }).trim() + '/System/iOSSupport';
     const exe = path.join(dir, 'dump');
     // 언어 설정은 KeyKong.xcodeproj와 같다

@@ -3,12 +3,8 @@
    효과: 누른 키 한가운데에 총알 구멍이 뻥 뚫린다(날아오는 총알은 보이지 않는다).
          스페이스는 6발 연사이고, 이때 노란 탄피가 판 위쪽에서 비처럼 쏟아진다.
          리턴은 리볼버 장전: 실린더가 열리고 6발이 채워진 뒤 돌면서 철컥 닫힌다.
-         박자(SPACE, LOAD)는 효과와 소리가 같이 쓴다 */
+         박자는 bullet.json의 effects.space·send에 있고 sounds의 space·return과 맞춰져 있으니 같이 고친다 */
 (function () {
-const SPACE = { n: 6, gap: 48 };  // 스페이스 연사: 발 수, 발 사이 간격(ms)
-// 리턴 장전(ms): 실린더 열림 open~opened, 한 발씩 load + gap*i에 들어감, close~lock 동안 돌면서 닫힘, out부터 사라짐
-const LOAD = { open: 50, opened: 170, load: 215, gap: 45, close: 480, lock: 690, out: 820, end: 940 };
-
 // 관통한 구멍: 갈라진 금, 안쪽으로 말려 들어간 쇠 테두리, 뒤가 뚫린 검은 구멍
 const HOLE = `<svg viewBox="-16 -16 32 32"><path d="M0 0L-14-6M0 0L-8 13M0 0L13 9M0 0L14-7M0 0L-2-15" stroke="#07080a" stroke-width="2.4" stroke-linecap="round"/><path d="M0 0L-14-6M0 0L-8 13M0 0L13 9M0 0L14-7M0 0L-2-15" stroke="#dfe3ea" stroke-width=".9" stroke-linecap="round"/>
   <path d="M-10-2L-7-8-1-9 5-10 8-4 10 1 7 7 1 10-5 8-9 5Z" fill="#f4f6fa" stroke="#3a3d45" stroke-width=".8"/>
@@ -40,39 +36,13 @@ const FRAME = `<svg viewBox="-60 -75 120 170"><path d="M-20-62H-9V-70H-4V-64H4V-
 
 KKThemes.register({
   id: 'bullet',
-  name: 'Brass Rounds',
-  fxNames: ['Shell rain', 'Bullet holes'],
-  character: {
-    name: '총알콩', en: 'Slug', label: '황동 탄피', rarity: '일반', art: 'assets/bullet.png',
-    material: '솔질한 황동 탄피 한 덩어리, 포인트 소품은 구리빛 탄두',
-    prompt: 'A small cute creature whose whole body is a single brass cartridge casing, made of brushed polished brass with fine micro scratches. One-piece rounded silhouette, slightly asymmetric, body and face are the same shape, no separate head. Two tiny glossy black bead eyes, a tiny simple smile. Tiny stubby fin-like arms. One small accent: a smooth copper bullet tip. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, three-quarter view, full body, centered, isolated on a transparent background, no text, no logo, no border.',
-  },
 
   // 리볼버: 건메탈 블랙 판(그립의 마름모 체커링), 광택 블랙 글자 키, 솔질한 실버 기능키, 거울 같은 크롬 리턴
   style: {
-    '--kk-board': '#111216',
     '--kk-board-image': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M0 0L12 12M12 0L0 12' stroke='%23000' stroke-opacity='.55' stroke-width='1.4'/%3E%3Cpath d='M0 1L6 7L12 1' fill='none' stroke='%23fff' stroke-opacity='.055' stroke-width='.8'/%3E%3C/svg%3E")`,
-    '--kk-key': 'linear-gradient(180deg, #5a5e67 0%, #31343b 16%, #1c1e23 50%, #0c0d10 52%, #1d1f25 100%)',
-    '--kk-key-fg': '#f1f3f7',
-    '--kk-key-edge': 'inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(196,202,214,.28), inset 0 -2px 0 #050608, 0 1px 3px rgba(0, 0, 0, 0.8)',
-    '--kk-mod': 'linear-gradient(180deg, #c9cdd5 0%, #9ba0aa 48%, #7f848f 52%, #a9aeb8 100%)',
-    '--kk-mod-fg': '#0e0f12',
-    '--kk-mod-edge': 'inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 0 #565a64, 0 1px 3px rgba(0, 0, 0, 0.8)',
-    '--kk-ret': 'linear-gradient(180deg, #ffffff 0%, #d9dde4 40%, #a3a8b3 52%, #eef0f4 100%)',
-    '--kk-ret-fg': '#0e0f12',
-    '--kk-ret-edge': 'inset 0 1px 0 #ffffff, inset 0 -2px 0 #6c717c, 0 1px 3px rgba(0, 0, 0, 0.8)',
-    '--kk-radius': '7px',
-    '--kk-pop': '#2a2d34',
-    '--kk-bar-fg': '#e6e9ef',
-    '--kk-bar-div': 'rgba(230, 233, 239, 0.2)',
-    '--kk-icon': '#b9bec9',
-    '--kk-accent': '#d9794c',
   },
-  press: '#e8a24a',
-  pal: { a: '#c0673f', brass: '#ffd02e' },
-  svg: {},
 
-  fx: ({ spawn, R, kk, nudgeKey }) => {
+  fx: ({ spawn, R, kk, nudgeKey, n: { tap, space, word, send } }) => {
     const side = () => (Math.random() < 0.5 ? -1 : 1);
     // 탄피 비: 판 위쪽 밖에서 x0~x1 사이로 n개가 돌면서 판 아래 밖까지 떨어진다. from~to(ms) 사이에 차례로 출발하고 end 전에 끝난다
     const rain = (n, x0, x1, from, to, end) => {
@@ -90,14 +60,14 @@ KKThemes.register({
     // 한 발: delay에 (x,y)가 불똥과 함께 바로 뚫리고, 구멍이 end(ms)까지 남는다
     const hit = (x, y, delay, end) => {
       const T = end - delay, at = (ms) => ms / T;
-      spawn(x, y, { cls: 'ico', w: 28, h: 28, html: HOLE, style: `rotate:${R(0, 360)}deg;` }, [
+      spawn(x, y, { cls: 'ico', w: tap.holeSize, h: tap.holeSize, html: HOLE, style: `rotate:${R(0, 360)}deg;` }, [
         { transform: 'scale(.4)', opacity: 0, offset: 0 },
         { transform: 'scale(1.3)', opacity: 1, offset: at(16) },
         { transform: 'scale(1)', opacity: 1, offset: at(65) },
         { transform: 'scale(1)', opacity: 1, offset: 0.8 },
         { transform: 'scale(1)', opacity: 0, offset: 1 },
       ], { duration: T, delay, easing: 'linear' });
-      spark(x, y, delay, 34);
+      spark(x, y, delay, tap.sparkSize);
     };
     const spark = (x, y, delay, size) => spawn(x, y, { cls: 'ico', w: size, h: size, html: SPARK, style: `rotate:${R(0, 90)}deg;` },
       [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.2 }, { transform: 'scale(1.25)', opacity: 0 }], { duration: 110, delay, easing: 'linear' });
@@ -108,22 +78,22 @@ KKThemes.register({
         const k = node && node.dataset.k;
         if (k === 'return') return; // 리턴은 send가 맡는다
         if (k === 'space') {        // 단어 뒤가 아니어도 스페이스는 항상 연사
-          const step = (r.w - 36) / (SPACE.n - 1);
-          for (let i = 0; i < SPACE.n; i++) {
-            const x = r.x + 18 + step * i + R(-5, 5), y = r.cy + (i % 2 ? 1 : -1) * R(3, 9), t = i * SPACE.gap;
-            hit(x, y, t, 545);
+          const step = (r.w - 36) / (space.shots - 1);
+          for (let i = 0; i < space.shots; i++) {
+            const x = r.x + 18 + step * i + R(-5, 5), y = r.cy + (i % 2 ? 1 : -1) * R(3, 9), t = i * space.gap;
+            hit(x, y, t, space.end);
           }
-          rain(8, 10, kk.offsetWidth - 10, 0, 130, 545);
+          rain(space.shells, 10, kk.offsetWidth - 10, space.shellsFrom, space.shellsTo, space.end);
           return;
         }
         nudgeKey(node);
-        hit(r.cx, r.cy, 0, 530);
+        hit(r.cx, r.cy, 0, tap.dur);
       },
       // Word: 스페이스의 탄피 비가 조금 더 이어진다
-      word() { rain(5, 10, kk.offsetWidth - 10, 130, 210, 695); },
+      word() { rain(word.shells, 10, kk.offsetWidth - 10, word.shellsFrom, word.shellsTo, word.end); },
       // Send: 리볼버 장전. 실린더와 총알 6발은 같은 자리·같은 크기의 조각이라 움직임(pose)을 똑같이 준다
       send(b) {
-        const L = LOAD, T = L.end, at = (ms) => ms / T, D = 150, cx = b.w / 2, cy = b.h * 0.46, X = -(cx - D / 2 - 6);
+        const L = send, T = L.end, at = (ms) => ms / T, D = L.size, cx = b.w / 2, cy = b.h * 0.46, X = -(cx - D / 2 - 6);
         const pose = (x, rot, k) => `translate(${x}px,0px) rotate(${rot}deg) scale(${k})`;
         const o = { duration: T, easing: 'linear' };
         // 닫히고 멈출 때까지의 공통 움직임: 한 바퀴 돌며 제자리로 → 철컥 눌림 → 사라짐
@@ -156,40 +126,6 @@ KKThemes.register({
         }
         // 철컥 잠기는 순간의 불똥
         [-1, 1].forEach((d) => spark(cx + d * D * 0.5, cy - D * 0.12, L.lock, 40));
-      },
-    };
-  },
-
-  // 총성: 날카로운 '탁' + 낮은 '퍽'. 연사는 위의 박자를 그대로 따르고 끝에 탄피가 '짤랑'
-  sound: ({ tone, noise, jitter }) => {
-    const shot = (t = 0, v = 1, p = 1) => {
-      const k = jitter(p, 0.06);
-      noise({ filter: 'highpass', f: 2600 * k, t, dur: 0.022, vol: 0.4 * v });
-      noise({ filter: 'lowpass', f: 1700 * k, sweep: 320, t, dur: 0.075, vol: 0.6 * v });
-      tone({ type: 'triangle', f: 210 * k, glide: 62, t, dur: 0.08, vol: 0.5 * v, attack: 0.001 });
-    };
-    const tink = (t, v = 1) => { const f = jitter(3900, 0.12); tone({ f, t, dur: 0.09, vol: 0.09 * v }); tone({ f: f * 1.52, t, dur: 0.05, vol: 0.05 * v }); };
-    // 쇠가 맞물리는 '찰칵'. ms: 시작 시각, p: 음높이 배율
-    const click = (ms, v, p) => {
-      const t = ms / 1000, k = jitter(p, 0.04);
-      noise({ f: 3200 * k, q: 2.4, t, dur: 0.02, vol: 0.6 * v });
-      tone({ type: 'triangle', f: 1500 * k, glide: 900 * k, t, dur: 0.03, vol: 0.25 * v, attack: 0.001 });
-    };
-    const burst = ({ n, gap }, v) => { for (let i = 0; i < n; i++) shot((i * gap) / 1000, v * (i % 2 ? 0.88 : 1), 0.95); };
-    return {
-      letter: () => shot(0, 0.75),
-      space: () => { burst(SPACE, 0.8); [0.36, 0.43, 0.49].forEach((t) => tink(t)); },
-      delete: () => shot(0, 0.55, 0.8),
-      mod: () => shot(0, 0.5, 1.3),
-      // 장전음: 실린더 열림 '찰칵' → 총알 여섯 번 '틱' → 도는 '따르르' → '철컥'
-      return: () => {
-        const L = LOAD;
-        click(L.open, 0.8, 0.9); click(L.opened, 0.6, 0.75);
-        for (let i = 0; i < 6; i++) click(L.load + i * L.gap, 0.6, 1.25 + i * 0.05);
-        for (let i = 0; i < 7; i++) click(L.close + ((L.lock - L.close - 20) * i) / 7, 0.3, 1.9);
-        click(L.lock, 1, 0.7); click(L.lock + 28, 0.8, 0.5);
-        tone({ f: 170, glide: 70, t: L.lock / 1000, dur: 0.12, vol: 0.5 });
-        tink((L.lock + 30) / 1000, 0.8);
       },
     };
   },

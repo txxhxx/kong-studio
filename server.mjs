@@ -5,21 +5,12 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { denied } from './server/auth.mjs';
+import { listJs } from './server/themes.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* .env는 없어도 된다 */ }
 const PORT = Number(process.env.PORT) || 5173;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.md': 'text/plain' };
-
-// themes/*.js 목록이 곧 테마 목록 (_list.js는 요청 때마다 만든다)
-const listJs = () => {
-  const ids = fs.readdirSync(path.join(ROOT, 'themes')).filter((f) => f.endsWith('.js') && !f.startsWith('_')).map((f) => f.slice(0, -3)).sort();
-  return `(function () {
-  const THEMES = ${JSON.stringify(ids)};
-  const base = (document.currentScript && document.currentScript.src.replace(/_list\\.js.*$/, '')) || 'themes/';
-  for (const id of THEMES) document.write('<script src="' + base + id + '.js"><\\/script>');
-})();`;
-};
 
 // 배포판의 api/theme.mjs를 로컬에서도 그대로 부른다
 async function api(req, res) {
@@ -45,7 +36,7 @@ http.createServer((req, res) => {
     if (req.method !== 'POST') return send(405, 'POST only');
     return void api(req, res).catch((e) => { console.error(e); res.headersSent ? res.destroy() : send(500, 'server error'); });
   }
-  if (url === '/themes/_list.js') return send(200, listJs(), 'text/javascript');
+  if (url === '/themes/_list.js') return send(200, listJs(path.join(ROOT, 'themes')), 'text/javascript'); // 요청 때마다 만든다
   const rel = url === '/' ? 'index.html' : url.slice(1);
   // 외부에 공개할 수 있으니 이 폴더들 밖(.git 등)과 숨김 파일은 절대 내보내지 않는다 (%2f로 넣은 ../ 포함)
   const within = (dir, p) => { const f = path.join(ROOT, dir, p); return f.startsWith(path.join(ROOT, dir) + path.sep) ? [f] : []; };

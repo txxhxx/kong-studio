@@ -1,0 +1,100 @@
+{
+  "id": "lego",
+  "name": "Brick Party",
+  "fxNames": ["Snap", "Build up"],
+  "character": {
+    "name": "블록콩",
+    "en": "Brick",
+    "label": "조립 블록",
+    "rarity": "일반",
+    "art": "assets/lego.png",
+    "material": "매끈한 ABS 조립 블록(빨강·파랑·노랑·흰색), 포인트 소품 없음",
+    "prompt": "A small cute creature whose whole body is a single cube built from interlocking toy bricks in red, blue, yellow and white, made of smooth satin ABS plastic with crisp edges. One-piece cube silhouette, slightly asymmetric, a white brick plate as the face, no limbs. Two tiny glossy dark brown bead eyes, a tiny simple smile. Plain studs with no lettering. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, three-quarter view, full body, centered, isolated on a transparent background, no text, no logo, no border."
+  },
+  "pattern": "glass",
+  "radius": 3,
+  "legendShift": 10,
+  "bricks": {
+    "red": { "hi": "#ff5a49", "top": "#da1f12", "side": "#ab130a", "shade": "#780a04", "rim": 0.25, "text": "#ffffff" },
+    "yellow": { "hi": "#ffe45c", "top": "#fccb0a", "side": "#dba600", "shade": "#a87900", "rim": 0.45, "text": "#1b1400" },
+    "blue": { "hi": "#3d8be6", "top": "#0a5fc4", "side": "#064a9e", "shade": "#033270", "rim": 0.25, "text": "#ffffff" },
+    "white": { "hi": "#ffffff", "top": "#f4f4f1", "side": "#d3d5d4", "shade": "#9ba0a2", "rim": 0.45, "text": "#1b1400" },
+    "green": { "hi": "#35ab58", "top": "#00812a", "side": "#00641f", "shade": "#004314", "rim": 0.25, "text": "#ffffff" },
+    "black": { "hi": "#565c61", "top": "#2a2e32", "side": "#1b1e21", "shade": "#0a0b0c", "rim": 0.2, "text": "#ffffff" }
+  },
+  "colors": { "board": "#ffffff0d", "pop": "#fccb0a", "bar": "#05131d", "barDivider": "#05131d40", "icon": "#05131d", "accent": "#da1f12", "press": "#ffffff" },
+  "keys": { "key": { "brick": "yellow" }, "mod": { "brick": "black" }, "ret": { "brick": "red" } },
+  "letters": [
+    ["red", "yellow", "blue", "white", "green", "red", "yellow", "blue", "white", "red"],
+    ["blue", "green", "red", "yellow", "white", "blue", "green", "red", "yellow"],
+    ["white", "blue", "green", "red", "yellow", "white", "blue"]
+  ],
+  "palette": { "red": "#da1f12", "blue": "#0a5fc4", "yellow": "#fccb0a", "white": "#ffffff", "green": "#00812a" },
+  "effects": {
+    "tap": {
+      "bricks": 3,
+      "size": 10,
+      "lift": 4,
+      "reachX": 26,
+      "jitterX": [-6, 6],
+      "rise": [-36, -22],
+      "fall": 24,
+      "spin": 140,
+      "dur": [440, 500],
+      "stagger": 20
+    },
+    "word": { "gap": 26, "size": 16, "fallFrom": 34, "sink": 6, "dur": 640, "stagger": 30 },
+    "send": {
+      "dur": 900,
+      "land": 70,
+      "rowStep": 70,
+      "brickStep": 12,
+      "fallTime": 170,
+      "hold": 450,
+      "press": 470,
+      "burst": 530,
+      "apex": 680,
+      "spreadX": 150,
+      "jitterX": [-20, 20],
+      "spin": 70,
+      "jitterSpin": [-18, 18],
+      "apexY": [-34, -14],
+      "drop": [90, 150]
+    }
+  },
+  "sounds": {
+    "parts": {
+      "snap": [
+        { "noise": "highpass", "f": 5200, "dur": 8, "vol": 0.22, "fixed": ["f"] },
+        { "noise": "bandpass", "f": 3100, "q": 2.2, "t": 14, "dur": 18, "vol": 0.6 },
+        { "wave": "triangle", "f": 1240, "to": 980, "t": 14, "dur": 26, "vol": 0.26, "attack": 1 },
+        { "wave": "sine", "f": 520, "to": 330, "t": 15, "dur": 42, "vol": 0.32, "attack": 1 }
+      ]
+    },
+    "letter": [{ "use": "snap", "jitter": 0.06 }],
+    "space": [{ "use": "snap", "pitch": 0.66, "jitter": 0.06 }, { "use": "snap", "t": 38, "pitch": 0.78, "jitter": 0.06, "gain": 0.6 }],
+    "delete": [
+      { "wave": "sine", "f": 300, "jitter": 0.04, "to": 760, "dur": 34, "vol": 0.28 },
+      { "noise": "bandpass", "f": 2300, "jitter": 0.04, "q": 1.8, "t": 28, "dur": 20, "vol": 0.5 }
+    ],
+    "mod": [{ "use": "snap", "pitch": 1.35, "jitter": 0.06, "gain": 0.7 }],
+    "return": [
+      { "use": "snap", "t": 56, "pitch": 0.72, "jitter": 0.06, "gain": 0.8 },
+      { "use": "snap", "t": 126, "pitch": 0.82, "jitter": 0.06, "gain": 0.8 },
+      { "use": "snap", "t": 196, "pitch": 0.92, "jitter": 0.06, "gain": 0.8 },
+      { "use": "snap", "t": 266, "pitch": 1.02, "jitter": 0.06, "gain": 0.8 },
+      { "use": "snap", "t": 336, "pitch": 1.12, "jitter": 0.06, "gain": 0.8 },
+      { "use": "snap", "t": 456, "pitch": 0.62, "jitter": 0.06 },
+      { "use": "snap", "t": 478, "pitch": 0.8, "jitter": 0.06, "gain": 0.6 },
+      { "wave": "sine", "f": 190, "to": 95, "t": 468, "dur": 110, "vol": 0.55 },
+      { "noise": "lowpass", "f": 900, "t": 468, "dur": 50, "vol": 0.4 },
+      { "use": "snap", "t": [560, 580], "pitch": [0.9, 1.7], "jitter": 0.06, "gain": 0.34 },
+      { "use": "snap", "t": [597.1, 617.1], "pitch": [0.9, 1.7], "jitter": 0.06, "gain": 0.3096 },
+      { "use": "snap", "t": [634.3, 654.3], "pitch": [0.9, 1.7], "jitter": 0.06, "gain": 0.2793 },
+      { "use": "snap", "t": [671.4, 691.4], "pitch": [0.9, 1.7], "jitter": 0.06, "gain": 0.2489 },
+      { "use": "snap", "t": [708.6, 728.6], "pitch": [0.9, 1.7], "jitter": 0.06, "gain": 0.2186 },
+      { "use": "snap", "t": [745.7, 765.7], "pitch": [0.9, 1.7], "jitter": 0.06, "gain": 0.1882 },
+      { "use": "snap", "t": [782.9, 802.9], "pitch": [0.9, 1.7], "jitter": 0.06, "gain": 0.1579 }
+    ]
+  }
+}

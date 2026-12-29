@@ -1,0 +1,52 @@
+{
+  "id": "porcelain-vase",
+  "name": "Blue Willow",
+  "fxNames": ["Ink ripple", "Swallows"],
+  "character": { "name": "도자기콩", "en": "Ming", "label": "청자 화병", "rarity": "일반", "art": "assets/porcelain-vase.png" },
+  "pattern": "waves",
+  "radius": 8,
+  "colors": { "board": "#f2f5fb", "pop": "#ffffff", "bar": "#1f3f8f", "barDivider": "#1f3f8f26", "icon": "#4a64a8", "accent": "#1f3f8f", "press": "#3b64c8" },
+  "keys": {
+    "key": {
+      "fill": [{ "color": "#ffffff", "at": 0 }, { "color": "#ffffff", "at": 0.4 }, { "color": "#eef2fa", "at": 1 }],
+      "text": "#1f3f8f",
+      "stroke": "#dbe3f4",
+      "shadow": { "color": "#1f3f8f38", "y": 1, "blur": 1.5 }
+    },
+    "mod": { "fill": ["#e8edf8", "#dde5f5"], "text": "#1f3f8f", "stroke": "#cfd9ef", "shadow": { "color": "#1f3f8f38", "y": 1, "blur": 1.5 } },
+    "ret": { "fill": ["#2a4fa6", "#1f3f8f"], "text": "#ffffff", "shine": "#ffffff40", "shadow": { "color": "#1f3f8f59", "y": 1, "blur": 1.5 } }
+  },
+  "palette": { "a": "#1f3f8f", "soft": "#1f3f8f8c" },
+  "effects": {
+    "tap": { "size": 34, "from": 0.3, "firstTo": 1.6, "firstDur": 520, "secondTo": 2.3, "secondDur": 480, "secondDelay": 50 },
+    "word": { "gap": 10, "w": 26, "h": 16, "flyX": 70, "flyY": 60, "dur": 600, "delay": 70 },
+    "send": { "x": -200, "y": 0.55, "w": 200, "h": 60, "travel": 790, "dur": 820 }
+  },
+  "sounds": {
+    "parts": { "ting": [{ "wave": "sine", "f": 2400, "dur": 90, "vol": 0.4 }, { "wave": "sine", "f": 6624, "dur": 50, "vol": 0.06 }] },
+    "letter": [{ "use": "ting", "jitter": 0.06 }],
+    "space": [{ "wave": "sine", "f": 1600, "dur": 120, "vol": 0.22 }, { "wave": "sine", "f": 4416, "dur": 60, "vol": 0.05 }],
+    "delete": [{ "wave": "sine", "f": 1800, "jitter": 0.04, "dur": 60, "vol": 0.18 }],
+    "mod": [{ "wave": "sine", "f": 2000, "jitter": 0.04, "dur": 60, "vol": 0.18 }],
+    "return": [
+      { "wave": "sine", "f": 1568, "t": 0, "dur": 500, "vol": 0.16 },
+      { "wave": "sine", "f": 4327.68, "t": 0, "dur": 150, "vol": 0.04 },
+      { "wave": "sine", "f": 2093, "t": 60, "dur": 500, "vol": 0.16 },
+      { "wave": "sine", "f": 5776.68, "t": 60, "dur": 150, "vol": 0.04 },
+      { "wave": "sine", "f": 2637, "t": 120, "dur": 500, "vol": 0.16 },
+      { "wave": "sine", "f": 7278.12, "t": 120, "dur": 150, "vol": 0.04 }
+    ]
+  },
+  "overrides": {
+    "ios": {
+      "effects": { "tap": { "secondDur": 460, "secondDelay": 90 }, "word": { "dur": 650, "delay": 50 }, "send": { "x": -110, "y": 0.5, "travel": 620 } },
+      "sounds": {
+        "return": [
+          { "wave": "sine", "f": 1568, "t": 0, "dur": 500, "vol": 0.16 },
+          { "wave": "sine", "f": 2093, "t": 60, "dur": 500, "vol": 0.16 },
+          { "wave": "sine", "f": 2637, "t": 120, "dur": 500, "vol": 0.16 }
+        ]
+      }
+    }
+  }
+}

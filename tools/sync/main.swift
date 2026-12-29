@@ -65,7 +65,7 @@ for kong in Kong.all {
     let sounds: [(String, KeySound, Int)] = [("letter", .letter, 0), ("letterHigh", .letter, 5), ("space", .space, 0), ("delete", .delete, 0), ("mod", .mod, 0), ("return", .ret, 0)]
     themes[id] = [
         "style": [
-            "board": rgba(t.board), "pattern": t.pattern != .none, "key": dump(t.key), "mod": dump(t.mod), "ret": dump(t.ret),
+            "board": rgba(t.board), "pattern": t.pattern.rawValue, "key": dump(t.key), "mod": dump(t.mod), "ret": dump(t.ret),
             "letters": t.letters.map { $0.map(dump) }, "radius": t.radius, "shift": t.legendShift,
             "pop": rgba(t.pop), "bar": rgba(t.bar), "icon": rgba(t.icon), "accent": rgba(t.accent), "press": rgba(t.press),
         ],

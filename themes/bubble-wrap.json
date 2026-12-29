@@ -1,0 +1,98 @@
+{
+  "id": "bubble-wrap",
+  "name": "Pop Pop",
+  "fxNames": ["Pop pop", "Bubble burst"],
+  "character": {
+    "name": "뽁뽁이콩",
+    "en": "Pop",
+    "label": "에어캡 곰",
+    "rarity": "일반",
+    "art": "assets/bubble-wrap.png",
+    "material": "투명한 푸른빛 에어캡 비닐(방울 질감), 포인트 소품은 볼의 연한 분홍 홍조",
+    "prompt": "A small cute creature whose whole body is a single bubble-wrap shaped bear figure, made of translucent pale blue air-cushion packing film with visible round bubbles. One-piece rounded silhouette, slightly asymmetric, short stubby arms and legs. Two tiny glossy black bead eyes, a tiny simple smile. One small accent: soft pink blush cheeks. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, front view, full body, centered, isolated on a transparent background, no text, no logo, no border."
+  },
+  "pattern": "bubbles",
+  "radius": 15,
+  "colors": { "board": "#e4eff8", "pop": "#fbfeff", "bar": "#2d5675", "barDivider": "#2d567529", "icon": "#5f86a3", "accent": "#4aa3de", "press": "#a9d6f1" },
+  "keys": {
+    "key": { "dome": { "mid": "#f4fbff", "rim": "#c3ddef", "line": "#689ac0" }, "text": "#2d5675" },
+    "mod": { "dome": { "mid": "#d3e7f5", "rim": "#9fc3de", "line": "#4e82ac" }, "text": "#2d5675" },
+    "ret": { "dome": { "mid": "#ffd3dc", "rim": "#f093a9", "line": "#c45472" }, "text": "#5a1f30" }
+  },
+  "palette": { "a": "#6bb8ea", "soft": "#6bb8eabf", "pink": "#f7a3b5" },
+  "effects": {
+    "tap": { "dur": 550, "squash": 45, "pop": 70, "refill": 360, "full": 487 },
+    "word": { "bubbles": 4, "size": [10, 20], "spreadX": [-60, 60], "rise": [-70, -40], "grow": 1.1, "dur": [560, 680], "delay": [0, 20] },
+    "send": { "dur": 940, "cols": 7, "rows": 4, "popFrom": 210, "popTo": 650, "popJitter": [-28, 28], "clear": 740 }
+  },
+  "sounds": {
+    "parts": {
+      "pop": [
+        { "wave": "sine", "f": 620, "to": 186, "dur": 45, "vol": [0.26, 0.42] },
+        { "noise": "bandpass", "f": [3600, 5000], "q": 1.5, "dur": 12, "vol": 0.16, "fixed": ["f"] }
+      ]
+    },
+    "letter": [
+      { "wave": "sine", "f": 900, "jitter": 0.1, "to": 260, "dur": 45, "vol": 0.5 },
+      { "noise": "bandpass", "f": 4000, "q": 1.5, "dur": 12, "vol": 0.18 }
+    ],
+    "space": [{ "wave": "sine", "f": 620, "jitter": 0.04, "to": 200, "dur": 70, "vol": 0.5 }],
+    "delete": [{ "wave": "sine", "f": 500, "jitter": 0.04, "to": 180, "dur": 50, "vol": 0.4 }],
+    "mod": [{ "wave": "sine", "f": 560, "jitter": 0.04, "to": 220, "dur": 50, "vol": 0.4 }],
+    "return": [
+      { "use": "pop", "t": [198, 222], "pitch": [1, 2] },
+      { "use": "pop", "t": [234.7, 258.7], "pitch": [1, 2] },
+      { "use": "pop", "t": [271.3, 295.3], "pitch": [1, 2] },
+      { "use": "pop", "t": [308, 332], "pitch": [1, 2] },
+      { "use": "pop", "t": [344.7, 368.7], "pitch": [1, 2] },
+      { "use": "pop", "t": [381.3, 405.3], "pitch": [1, 2] },
+      { "use": "pop", "t": [418, 442], "pitch": [1, 2] },
+      { "use": "pop", "t": [454.7, 478.7], "pitch": [1, 2] },
+      { "use": "pop", "t": [491.3, 515.3], "pitch": [1, 2] },
+      { "use": "pop", "t": [528, 552], "pitch": [1, 2] },
+      { "use": "pop", "t": [564.7, 588.7], "pitch": [1, 2] },
+      { "use": "pop", "t": [601.3, 625.3], "pitch": [1, 2] },
+      { "use": "pop", "t": [638, 662], "pitch": [1, 2] }
+    ]
+  },
+  "overrides": {
+    "ios": {
+      "radius": 12,
+      "legendShift": 2,
+      "colors": { "press": "#6bb8ea" },
+      "keys": {
+        "key": {
+          "dome": null,
+          "fill": ["#fbfeff", "#eaf4fb"],
+          "shine": "#ffffff",
+          "stroke": "#cfe2f1",
+          "lip": { "color": "#c3dcee", "height": 3 },
+          "shadow": { "color": "#2d567540", "y": 1, "blur": 2 }
+        },
+        "mod": {
+          "dome": null,
+          "fill": ["#d5e7f4", "#c8def0"],
+          "stroke": "#b9d3e8",
+          "lip": { "color": "#aac8e0", "height": 3 },
+          "shadow": { "color": "#2d567540", "y": 1, "blur": 2 }
+        },
+        "ret": {
+          "dome": null,
+          "fill": ["#ffc5d0", "#f7a3b5"],
+          "shine": "#ffffff99",
+          "lip": { "color": "#e1809a", "height": 3 },
+          "shadow": { "color": "#9632504d", "y": 1, "blur": 2 }
+        }
+      },
+      "effects": null,
+      "sounds": {
+        "return": [
+          { "wave": "sine", "f": 700, "to": 300, "t": 0, "dur": 70, "vol": 0.4 },
+          { "wave": "sine", "f": 882, "to": 378, "t": 50, "dur": 70, "vol": 0.4 },
+          { "wave": "sine", "f": 1050, "to": 450, "t": 100, "dur": 70, "vol": 0.4 },
+          { "wave": "sine", "f": 1400, "to": 600, "t": 150, "dur": 70, "vol": 0.4 }
+        ]
+      }
+    }
+  }
+}

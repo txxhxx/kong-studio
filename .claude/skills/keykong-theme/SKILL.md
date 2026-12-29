@@ -5,12 +5,12 @@ description: 키콩(KeyKong) 키보드 테마와 마스코트를 새로 만들�
 
 # 키콩 테마 만들기
 
-테마 하나 = 파일 하나(`themes/<id>.js`) + 마스코트 그림 한 장(`assets/<id>.png`). 여기서 확정한 뒤 KeyKong 앱의 SwiftUI 코드로 옮긴다. Lottie는 선택 사항이다.
+테마 하나 = 값(`themes/<id>.json`) + 웹 동작 코드(`themes/<id>.js`) + 마스코트 그림 한 장(`assets/<id>.png`). JSON은 앱도 그대로 읽는다. 여기서 확정한 뒤 KeyKong 앱의 SwiftUI 코드로 옮긴다. Lottie는 선택 사항이다.
 `<id>`는 영문 소문자·숫자·하이픈. 시리즈로 묶을 때는 폴더를 나누지 않고 `character.series` 필드를 쓴다.
 
 ## 순서 (항상 이 순서)
 
-1. `theme.template.js`를 `themes/<id>.js`로 복사한다. 파일 맨 위 주석에 컨셉·재질·포인트 소품을 3~5줄로 적는다.
+1. `theme.template.json`과 `theme.template.js`를 `themes/<id>.json`, `themes/<id>.js`로 복사한다. JS 파일 맨 위 주석에 컨셉·재질·포인트 소품을 3~5줄로 적는다.
 2. 마스코트 그림을 `assets/<id>.png`로 둔다 (아래 "마스코트 기준").
 3. 검사한다: `node server.mjs`로 "콩 스튜디오"를 열고(http://localhost:5173) `?theme=<id>`에서 "이 테마 자동 검사"를 누른다. 테마 목록은 `themes/*.js`에서 자동으로 만들어진다. **위반이 없어야 완료.** 단, 뽁뽁이콩의 탭 효과 800ms는 의도한 예외라 "위반"으로 나와도 줄이지 않는다.
 4. 효과가 확정되면 앱으로 옮긴다 (아래 "SwiftUI로 옮기기").
@@ -39,25 +39,36 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 
 ## 테마 파일 형식
 
-`KKThemes.register({...})`를 한 번만 부른다. 필수 항목: `id, name, fxNames, style, press, fx, sound, character`.
+이름·색·소리·효과 수치는 `themes/<id>.json`에, 웹에서만 쓰는 그림과 동작은 `themes/<id>.js`에 적는다. 수치를 JS에 다시 적지 않는다.
 
-- `fxNames`: `[tap2 이름, tap3 이름]`. 화면과 Key Visual에는 `tap3` 이름만 나온다
+**`<id>.json`** (앱과 공용. 시간은 ms, 거리는 pt, 색은 `#rrggbb` 또는 `#rrggbbaa`, 수치 자리에 `[최소, 최대]`를 적으면 쓸 때마다 난수)
+
+- `id, name`, `fxNames`: `[작은 효과 이름, 탭 효과 이름]`. 화면과 Key Visual에는 두 번째 이름만 나온다
 - `character`: `name, en, label, rarity, art('assets/<id>.png'), material, prompt` (`material`·`prompt`는 마스코트 재현용)
-- `style`: 색 토큰 `--kk-board, --kk-key(-fg,-edge), --kk-mod(-fg,-edge), --kk-ret(-fg,-edge), --kk-radius, --kk-pop, --kk-accent` 등. 키보드는 마스코트의 색과 재질을 이어받는다 (판=주변 세계, 키=몸 재질, 리턴·accent=포인트 소품)
-- `press`: 누른 키 빛 색 (문자열 또는 `(row)=>색`), `pal`/`svg`: 효과용 색·그림 묶음
-- `fx(kit)`: `{ tap3(r, prev, node, ch), word(r), send(b) }`. 레벨은 없고 탭은 항상 `tap3`다. `tap2`는 `tap3`가 `this.tap2(r)`로 불러 쓰는 작은 효과이며 선택 사항이다. kit: `spawn, arc, lightKey, nudgeKey, R, pick, rectOf, rowIndex, keys, streak, pal, svg`
-  - `r`={x,y,w,h,cx,cy}, `b`={w,h,keysTop,keysBottom}. 조각 모양(`cls`): ico, petal, dot, bar, glyph, eye, confetti, ribbon, px, coin, scan, ring, wave, chip, splat, tag, underglow
-- `sound(s)`: `{ letter, space, delete, mod, return }`. `s`: `tone, noise, jitter, noteOf` (WebAudio 합성, 파일 없음)
+- `pattern`: 앱의 판 무늬 이름(`BoardPattern`). `radius`: 키 모서리. `legendShift`: 글자를 올리는 정도(없으면 0)
+- `colors`: `board, pop, bar, barDivider, icon, accent, press`. 키보드는 마스코트의 색과 재질을 이어받는다 (판=주변 세계, 키=몸 재질, 리턴·accent=포인트 소품). `press`는 누른 키 빛 색
+- `keys`: `key`, `mod`, `ret`마다 `fill`(위→아래 색 목록 또는 `[{color, at}]`), `text`, `shine`(윗면 빛), `stroke`(1px 테두리), `lip {color, height}`(아래 두께), `glow {color, blur}`, `shadow {color, y, blur}`
+- `palette`: 효과용 색 묶음. `effects`: `tap, word, send`의 개수·크기·거리·시간. 항목 이름은 테마마다 자유롭게 짓고, 양쪽 코드가 같은 이름으로 읽는다
+- `sounds`: `letter, space, delete, mod, return`마다 음의 목록. 음 하나는 `wave`(sine, triangle, square, sawtooth) 또는 `noise`(bandpass, lowpass, highpass)에 `f, dur, vol`과 선택 항목 `to`(끝 음높이), `t`(지연), `q`, `attack`, `jitter`(음높이를 ±비율만큼 흔듦). 여러 번 쓰는 음은 `parts`에 이름을 붙여 두고 `{ "use": 이름, t, pitch, jitter, gain, note }`로 부른다. `note: true`는 키마다 다른 음, 음의 `fixed: ["f"]`는 `pitch`를 받지 않는 값
+- `overrides.ios`: 앱만 다르게 쓰는 값. 같은 구조로 다른 것만 적고, 목록은 통째로 바뀌고 `null`은 지운다
 
-완성된 예시: `themes/daisy.js`, `themes/porcelain-vase.js`.
+**`<id>.js`** — `KKThemes.register({...})`를 한 번만 부른다. 필수 항목은 `id`와 `fx`. JSON의 값은 엔진이 합쳐 준다.
+
+- `style`: JSON으로 적을 수 없는 토큰만 (판 무늬 `--kk-board-image`, 특수한 키 바탕). `svg`: 효과용 그림
+- `fx(kit)`: `{ tap3(r, prev, node, ch), word(r), send(b) }`. 레벨은 없고 탭은 항상 `tap3`다. `tap2`는 `tap3`가 `this.tap2(r)`로 불러 쓰는 작은 효과이며 선택 사항이다. kit: `spawn, arc, lightKey, nudgeKey, R, pick, rectOf, rowIndex, keys, streak, pal, svg, n`
+  - `n`은 JSON의 `effects`. 범위 수치는 읽을 때마다 새로 뽑히므로 두 번 쓸 값은 변수에 담는다
+  - `r`={x,y,w,h,cx,cy}, `b`={w,h,keysTop,keysBottom}. 조각 모양(`cls`): ico, petal, dot, bar, glyph, eye, confetti, ribbon, px, coin, scan, ring, wave, chip, splat, tag, underglow
+- 맨 위 상수에서 JSON의 값이 필요하면 `KKThemes.valuesOf('<id>')`
+
+완성된 예시: `themes/daisy.json`+`daisy.js`, `themes/porcelain-vase.json`+`porcelain-vase.js`.
 
 ## SwiftUI로 옮기기
 
-앱 저장소는 `/Users/abx/Developer/KeyKong`. **`themes/<id>.js`가 원본**이고, 수치를 그대로 옮긴다. 효과를 고칠 때도 JS를 먼저 고치고 앱에 반영한다. **커밋한 버전만** 앱으로 옮긴다.
+앱 저장소는 `/Users/abx/Developer/KeyKong`. **`themes/<id>.json`이 원본**이고, 앱의 `Shared/Themes/<id>.json`은 똑같은 사본이다. 값은 스튜디오에서만 고치고 `node tools/sync.mjs --push <id>`로 보낸다. 앱만 달라야 하는 값은 `overrides.ios`에 적는다. 효과가 움직이는 방식은 JS와 Swift에 따로 있으므로 JS를 먼저 고치고 앱에 반영한다. **커밋한 버전만** 앱으로 옮긴다.
 
 **예외: 폭탄콩(`bomb`)은 앱이 원본이다.** 앱의 폭탄콩은 다른 원본("KeyKong Theme"의 붐 테마)에서 옮겨 `themes/bomb.js`와 효과·소리가 다르다. `themes/bomb.js`로 앱을 덮어쓰지 않는다.
 
-**스튜디오에 없는 테마**도 앱이 원본이다: 키캡콩, 벽돌콩, 테이프콩, 블랙캣콩, 컴퓨터콩, 무지개캣콩.
+**스튜디오에 없는 테마**도 앱이 원본이다: 키캡콩, 벽돌콩, 테이프콩, 블랙캣콩, 컴퓨터콩, 무지개캣콩. 앱이 원본인 7종은 JSON을 만들지 않고, 값은 앱의 Swift 코드에 있다. `app-map.json`에 `"source": "app"`으로 표시한다.
 
 ### id 연결표
 
@@ -74,23 +85,26 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 
 ### 싱크 비교
 
-`node tools/sync.mjs`가 스튜디오와 앱의 값을 비교한다. 앱으로 옮기기 전에 무엇이 다른지 보고, 옮긴 뒤 다시 돌려 확인한다. 앱 저장소는 읽기만 한다.
+`node tools/sync.mjs`가 앱이 JSON대로 움직이는지 확인한다. 기준은 `themes/<id>.json`(+ `overrides.ios`)이고, 실제 값은 앱 코드를 컴파일해 얻는다.
 
-- `node tools/sync.mjs`: 16종 요약. `node tools/sync.mjs <id>`: 다른 점을 "스튜디오 → 앱" 순서로. `--json`: 전체 결과
-- 비교하는 것: 이름·설명·등급, 키 색과 모양, 소리의 음, 효과 조각의 개수·크기·시작점·이동·시간, id 연결표
+- `node tools/sync.mjs`: 16종 요약. `node tools/sync.mjs <id>`: 다른 점을 "JSON → 앱" 순서로. `--json`: 전체 결과
+- `node tools/sync.mjs --push [id]`: JSON을 앱으로 복사한 뒤 비교. 앱 저장소에 쓰는 것은 이때뿐이다
+- 비교하는 것: JSON 사본, 이름·설명·등급, 키 색과 모양, 소리의 음, 효과 조각의 개수·크기·시작점·이동·시간, id 연결표
 - **비교하지 않는 것**: 효과 조각의 그림·색·회전·투명도와 중간 장면, 판 무늬의 모양, 스티커 그림, 진동. "같음"이 나와도 이것들은 눈으로 확인한다
+- "일부러 다름"은 `overrides.ios`의 항목 수다. 총알콩과 뽁뽁이콩은 `effects: null`이라 효과를 비교하지 않는다 (앱 코드의 전용 효과)
 - 커밋하지 않은 변경도 비교에 들어간다. 결과 맨 위의 "커밋 안 됨"을 확인한다
-- 앱이 일부러 다르게 둔 값도 "다름"으로 나온다. 고치기 전에 사용자에게 확인한다
+- "빠르기 곡선이 다름"은 양쪽 코드의 이징 차이다. 고치기 전에 사용자에게 확인한다
 
 ### 고칠 곳
 
 | 파일 | 할 일 |
 |---|---|
 | `Shared/Kong.swift` | `Kong.all`에 한 줄 추가. `art`는 테마 `<id>`와 같게. 이미 있는 키콩의 `id`는 상품과 이어져 있으니 바꾸지 않는다. `themes/app-map.json`에도 한 줄 추가 |
-| `Shared/Keyboard/KeyTheme.swift` | `themes`에 `t["<id>"]`, `tint`에 대표색 추가. 판 무늬가 새로우면 `BoardPattern`에 추가하고 `KeyboardView.swift`에서 그린다 |
-| `Shared/Keyboard/KongEffects.swift` | `tap`, `word`, `send`에 `case "<id>"` 추가. `burst`(홈에서 고를 때)는 JS에 없으니 `send`의 모양과 색으로 새로 만든다 |
+| `Shared/Themes/<id>.json` | `--push`로 복사한다. 색·모양과 소리는 이것만으로 적용된다 |
+| `Shared/Keyboard/KeyTheme.swift` | `tint`에 대표색 추가. 판 무늬가 새로우면 `BoardPattern`에 추가하고 `KeyboardView.swift`에서 그린다 |
+| `Shared/Keyboard/KongEffects.swift` | `tap`, `word`, `send`에 `case "<id>"` 추가. 수치는 JSON의 값을 `n.dur.ms`처럼 읽는다. `burst`(홈에서 고를 때)는 JS에 없으니 `send`의 모양과 색으로 새로 만든다 |
 | `Shared/Keyboard/FXLayer.swift` | 새 모양이 필요할 때만 `FXShape`에 추가하고 `FXDraw`에서 그린다. 있는 모양을 먼저 쓴다 |
-| `Shared/Keyboard/SoundEngine.swift` | `voices`에 6종 추가. `return`은 `.ret`. `.intro`는 JS에 없으니 테마 소리에 맞춰 앱에서 새로 만든다 |
+| `Shared/Keyboard/SoundEngine.swift` | `voices`에 `.intro`만 추가. JSON에 없으니 테마 소리에 맞춰 앱에서 새로 만든다 |
 | `Shared/Keyboard/Haptics.swift` | 묵직하거나 단단한 재질이면 `feel`에 추가. 없으면 말랑한 진동 |
 | `KeyKong/Stickers.xcassets` | `<id>.imageset`에 스티커. `assets/<id>.png`를 앱의 `Tools/make-sticker.swift`로 바꿔 만든다 (여백 제거, 홀로그램 테두리, 긴 변 640px). 명령은 그 파일 맨 위 주석 |
 

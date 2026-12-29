@@ -8,7 +8,7 @@
     "api/theme.mjs": {
       "maxDuration": 300,
       "supportsCancellation": true,
-      "includeFiles": "{.claude/skills/**,studio/_core.js,studio/keyboard.css,studio/fx.js,studio/sound.js,themes/daisy.js,themes/porcelain-vase.js,themes/app-map.json}"
+      "includeFiles": "{.claude/skills/**,studio/_core.js,studio/keyboard.css,studio/fx.js,studio/sound.js,themes/daisy.json,themes/daisy.js,themes/porcelain-vase.json,themes/porcelain-vase.js,themes/app-map.json}"
     }
   }
 }

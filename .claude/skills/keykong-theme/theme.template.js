@@ -1,38 +1,20 @@
-/* <캐릭터 이름> · "<테마 이름>" — 컨셉 한 줄 / 재질 / 포인트 소품 (3~5줄 이내로) */
+/* <캐릭터 이름> · "<테마 이름>" — 컨셉 한 줄 / 재질 / 포인트 소품 (3~5줄 이내로)
+   이름·색·소리·효과 수치는 my-theme.json에 있다. 여기에는 웹에서만 쓰는 그림과 효과 동작만 둔다 */
 KKThemes.register({
-  id: 'my-theme',                         // 영문 소문자·숫자·하이픈. 파일명, assets/<id>.png와 같아야 함
-  name: 'Theme Name',
-  fxNames: ['Small tap', 'Tap effect'],
-  character: {
-    name: '이름콩', en: 'Name', label: '한 줄 설명', rarity: '일반', art: 'assets/my-theme.png',
-    material: '몸 재질, 포인트 소품 한 개',
-    prompt: 'A small cute creature whose whole body is a single ...',
-  },
-
+  id: 'my-theme',                         // 영문 소문자·숫자·하이픈. 두 파일 이름, assets/<id>.png와 같아야 함
   style: {
-    '--kk-board': '#f4f4f6',
-    '--kk-key': '#ffffff', '--kk-key-fg': '#1c1c1e', '--kk-key-edge': 'inset 0 -2px 0 #d0d0d4',
-    '--kk-mod': '#d9d9de', '--kk-mod-fg': '#1c1c1e', '--kk-mod-edge': 'inset 0 -2px 0 #b8b8be',
-    '--kk-ret': '#2f8ae6', '--kk-ret-fg': '#ffffff', '--kk-ret-edge': 'inset 0 -2px 0 #1f6bb8',
-    '--kk-radius': '8px',
-    '--kk-accent': '#2f8ae6',
+    '--kk-board-image': 'none',           // 판 무늬 (SVG나 그라데이션). JSON으로 못 적는 토큰만 여기에
   },
-  press: '#2f8ae6',
-  pal: { a: '#2f8ae6' },
   svg: {},
 
-  fx: ({ spawn, arc, R }) => ({
-    tap2(r) { spawn(r.cx, r.y + 4, { cls: 'dot', w: 8, h: 8, style: 'background:#2f8ae6' }, arc(R(-20, 20), -20, 20, 0), { duration: 450 }); },
-    tap3(r) { this.tap2(r); },
-    word(r) { spawn(r.cx, r.cy, { cls: 'ring', w: 40, h: 40 }, [{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.2)', opacity: 0 }], { duration: 600 }); },
-    send(b) { spawn(b.w / 2, b.keysTop, { cls: 'ring', w: 80, h: 80 }, [{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(2)', opacity: 0 }], { duration: 900 }); },
-  }),
-
-  sound: ({ tone, jitter }) => ({
-    letter: () => tone({ f: jitter(900), dur: 0.05, vol: 0.4 }),
-    space: () => tone({ f: jitter(600), dur: 0.07, vol: 0.4 }),
-    delete: () => tone({ f: jitter(500), dur: 0.05, vol: 0.4 }),
-    mod: () => tone({ f: jitter(600), dur: 0.05, vol: 0.4 }),
-    return: () => tone({ f: 1318, dur: 0.3, vol: 0.28 }),
+  // n = JSON의 effects. [최소, 최대]로 적은 수치는 읽을 때마다 새 난수가 나온다 (두 번 쓸 값은 변수에 담는다)
+  fx: ({ spawn, arc, pal, n: { tap, word, send } }) => ({
+    tap3(r) {
+      for (let i = 0; i < tap.dots; i++) {
+        spawn(r.cx, r.y + tap.lift, { cls: 'dot', w: tap.size, h: tap.size, style: `background:${pal.a}` }, arc(tap.reachX, tap.rise, tap.fall, 0), { duration: tap.dur });
+      }
+    },
+    word(r) { spawn(r.cx, r.cy, { cls: 'ring', w: word.size, h: word.size }, [{ transform: 'scale(.3)', opacity: 1 }, { transform: `scale(${word.grow})`, opacity: 0 }], { duration: word.dur }); },
+    send(b) { spawn(b.w / 2, b.keysTop, { cls: 'ring', w: send.size, h: send.size }, [{ transform: 'scale(.3)', opacity: 1 }, { transform: `scale(${send.grow})`, opacity: 0 }], { duration: send.dur }); },
   }),
 });

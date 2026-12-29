@@ -13,7 +13,7 @@
    transform/opacity animate, taps live ≤ 550ms, word ≤ 700ms, send ≤ 950ms. With reduced motion every
    effect becomes a short opacity glow in place: no travel, no scale.
 
-   This file is the engine only. Each theme's effects, colours and SVGs live in themes/<id>.js
+   This file is the engine only. Each theme's effect code and SVGs live in themes/<id>.js, its colours and numbers in themes/<id>.json
    (see themes/README.md); the limits above live in KKThemes.RULES (themes/_core.js).
    KKFX.create(kk, { onEvent }) — onEvent({ kind, theme, ms, nodes, dropped, props })
    reports every effect as it is spawned, which is how qa.html measures a theme.
@@ -112,6 +112,7 @@
         keys: () => kk.querySelectorAll('.kk-key'),
         streak: () => streak,
         pal: t.pal || {}, svg: t.svg || {},
+        n: KKThemes.numbers(t.effects),   // sizes and times from themes/<id>.json
       };
       return (sets[id] = t.fx(kit));
     }

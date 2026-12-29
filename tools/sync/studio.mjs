@@ -1,78 +1,56 @@
-// 스튜디오 테마(themes/<id>.js)를 실제로 실행해 앱(main.swift)과 같은 모양의 값으로 만든다.
+// 앱이 가져야 할 값을 공통 JSON(themes/<id>.json)에서 만든다. 앱(main.swift)과 같은 모양이다.
+// 색·모양은 JSON 그대로이고, 소리와 효과는 스튜디오의 엔진과 테마 코드를 JSON 값으로 실행해 얻는다.
+// 앱이 일부러 다르게 쓰는 값(overrides.ios)은 먼저 덮어쓰므로 "다름"으로 나오지 않는다.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { readValues, themeIds } from '../../server/themes.mjs';
 
 const G = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'geometry.json'), 'utf8'));
 
+// 묶음은 안쪽까지 합치고, 목록과 값은 통째로 바꾼다. null은 지운다 (앱의 ThemeValues.merge와 같다)
+const isGroup = (v) => v && typeof v === 'object' && !Array.isArray(v);
+export function merge(base, over = {}) {
+  const out = { ...base };
+  for (const [k, v] of Object.entries(over)) if (v === null) delete out[k]; else out[k] = isGroup(v) ? merge(isGroup(out[k]) ? out[k] : {}, v) : v;
+  return out;
+}
+
+/** 공통 JSON이 있는 테마: { id: { values, style, sound, fx } }. 앱 전용 효과를 쓰는 테마는 fx가 null */
 export function readStudio(root) {
-  const css = fs.readFileSync(path.join(root, 'studio/keyboard.css'), 'utf8');
-  const defaults = {};
-  for (const [, k, v] of css.matchAll(/^\s+(--kk-[a-z-]+):\s*([^;]+);/gm)) defaults[k] ??= v;
+  const dir = path.join(root, 'themes'), core = fs.readFileSync(path.join(root, 'studio/_core.js'), 'utf8');
   const themes = {};
-  for (const f of fs.readdirSync(path.join(root, 'themes')).filter((f) => f.endsWith('.js')).sort()) {
-    let t;
-    const KKThemes = { register: (x) => { t = x; } };
-    vm.runInNewContext(fs.readFileSync(path.join(root, 'themes', f), 'utf8'), { KKThemes, queueMicrotask: () => {}, CSS: { escape: String } }, { filename: f });
-    const s = { ...defaults, ...t.style };
-    themes[t.id] = { character: t.character, style: styleOf(t, s), fx: fxOf(t), sound: soundOf(t) };
+  for (const id of themeIds(dir)) {
+    const values = readValues(dir, id);
+    if (!values) continue;
+    const ios = merge(values, values.overrides?.ios);
+    // 색은 웹의 테마 코드가 원래 값을 읽으므로 소리와 효과만 앱의 값으로 바꿔 실행한다
+    const sandbox = vm.createContext({ console, queueMicrotask: () => {}, CSS: { escape: String }, document: { createElement: () => ({}), head: { appendChild() {} } } });
+    sandbox.window = sandbox;
+    vm.runInContext(core, sandbox, { filename: '_core.js' });
+    sandbox.KKThemes.define({ ...values, sounds: ios.sounds, effects: ios.effects ?? values.effects });
+    vm.runInContext(fs.readFileSync(path.join(dir, `${id}.js`), 'utf8'), sandbox, { filename: `${id}.js` });
+    const t = sandbox.KKThemes.get(id);
+    themes[id] = { values, style: styleOf(ios), sound: soundOf(t), fx: ios.effects ? fxOf(t, sandbox.KKThemes.numbers(t.effects)) : null };
   }
   return themes;
 }
 
 /* ---------- 색 ---------- */
-// 괄호 밖의 쉼표에서만 나눈다
-const split = (v) => v.split(/,(?![^(]*\))/).map((x) => x.trim());
-export function color(v) {
-  v = v.trim();
-  if (v === 'transparent') return [0, 0, 0, 0];
-  let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);
-  if (m) { const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1]; return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).concat(1); }
-  m = /^rgba?\(([^)]+)\)$/.exec(v);
-  if (m) { const n = m[1].split(',').map(Number); return [n[0], n[1], n[2], n[3] ?? 1]; }
-  return null;
+const NONE = [0, 0, 0, 0];
+const color = (v) => v ? [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)).concat(v.length > 7 ? parseInt(v.slice(7), 16) / 255 : 1) : NONE;
+function face(k, bricks) {
+  const b = bricks?.[k.brick];
+  // 블록 키의 두께와 그림자는 양쪽의 그리기 코드에 있다 (lego.js, BrickDrawing.swift)
+  if (b) k = { fill: [b.top, b.top], text: b.text, shine: b.hi, lip: { color: b.shade, height: 4 }, shadow: { color: '#00000061' } };
+  const fill = k.fill.map((x, i, all) => (typeof x === 'string' ? { at: i / Math.max(1, all.length - 1), color: color(x) } : { at: x.at, color: color(x.color) }));
+  return { fill, text: color(k.text), lip: color(k.lip?.color), lipHeight: k.lip?.height ?? 0, shine: color(k.shine), stroke: color(k.stroke), outer: [k.shadow, k.glow].filter(Boolean).map((x) => color(x.color)) };
 }
-// 한 색 또는 위에서 아래로 가는 그라데이션. 둥근 그라데이션처럼 이 모양이 아니면 null
-function fill(v) {
-  if (v.includes('radial-gradient')) return null;
-  const flat = color(v);
-  if (flat) return [{ at: 0, color: flat }, { at: 1, color: flat }];
-  const m = /linear-gradient\(180deg, *(.+)\)$/.exec(v);   // 그림이 위에 얹혀 있으면 맨 아래 층
-  if (!m) return null;
-  const stops = split(m[1]).map((x) => { const p = / ([\d.]+)%$/.exec(x); return { at: p ? p[1] / 100 : null, color: color(p ? x.slice(0, p.index) : x) }; });
-  if (stops.some((x) => !x.color)) return null;
-  stops.forEach((x, i) => { x.at ??= i / (stops.length - 1); });
-  return stops;
-}
-// box-shadow를 앱의 KeyFace가 나누는 대로 나눈다
-function edge(v) {
-  const out = { lip: [0, 0, 0, 0], lipHeight: 0, shine: [0, 0, 0, 0], stroke: [0, 0, 0, 0], outer: [], extra: 0 };
-  for (const part of split(v)) {
-    const c = color(/(#[0-9a-f]+|rgba?\([^)]+\))/i.exec(part)?.[0] ?? '');
-    const [x = 0, y = 0, blur = 0, spread = 0] = part.replace(/#[0-9a-f]+|rgba?\([^)]+\)/gi, '').match(/-?[\d.]+/g)?.map(Number) ?? [];
-    if (!c) out.extra++;
-    else if (!part.startsWith('inset')) out.outer.push(c);
-    else if (y < 0 && !blur && !x) { out.lip = c; out.lipHeight = -y; }
-    else if (y > 0 && !blur && !x) out.shine = c;
-    else if (!x && !y && !blur && spread) out.stroke = c;
-    else if (!x) out.extra++;   // 앱에 자리가 없는 안쪽 그림자. 옆면의 옅은 빛은 넘어간다
-  }
-  return out;
-}
-const face = (s, k) => {
-  const get = (part) => s[`--kk-${k}${part}`].replace(/var\((--kk-[a-z-]+)\)/g, (_, n) => s[n]);
-  return { fill: fill(get('')), text: color(get('-fg')), ...edge(get('-edge')) };
-};
-function styleOf(t, s) {
-  const get = (k) => color(s[k].replace(/^var\((--kk-[a-z-]+)\)$/, (_, n) => s[n]));
-  return {
-    board: get('--kk-board'), pattern: !!t.style['--kk-board-image'], key: face(s, 'key'), mod: face(s, 'mod'), ret: face(s, 'ret'),
-    letters: t.keyStyle ? [10, 9, 7].map((n, row) => Array.from({ length: n }, (_, i) => face({ ...s, ...t.keyStyle(row, i) }, 'key'))) : [],
-    radius: parseFloat(s['--kk-radius']), shift: parseFloat(s['--kk-legend-shift'] ?? 0),
-    pop: get('--kk-pop'), bar: get('--kk-bar-fg'), icon: get('--kk-icon'), accent: get('--kk-accent'),
-    press: color(typeof t.press === 'function' ? t.press(1) : t.press),
-  };
-}
+const styleOf = ({ colors: c, keys, bricks, letters = [], pattern, radius = 0, legendShift = 0 }) => ({
+  pattern, radius, shift: legendShift, letters: letters.map((row) => row.map((name) => face({ brick: name }, bricks))),
+  ...Object.fromEntries(['key', 'mod', 'ret'].map((k) => [k, face(keys[k], bricks)])),
+  ...Object.fromEntries(['board', 'pop', 'bar', 'icon', 'accent', 'press'].map((k) => [k, color(c[k])])),
+});
 
 /* ---------- 난수가 섞인 값은 여러 번 뽑아 최솟값과 최댓값으로 적는다 ---------- */
 function sample(make) {
@@ -111,12 +89,12 @@ function pose(frame) {
   p.grow = scaled ?? 1;
   return p;
 }
-function fxOf(t) {
+function fxOf(t, n) {
   let made = [];
   const OUT = 'cubic-bezier(0.2, 0, 0, 1)';
   const node = (k) => ({ dataset: { k }, classList: { contains: (c) => c === (k === 'return' ? 'ret' : k === 'g' ? 'letter' : '') }, cloneNode: () => ({ querySelectorAll: () => [], innerHTML: '' }) });
   const kit = {
-    R, OUT, pick: (a) => a[Math.floor(Math.random() * a.length)], pal: t.pal ?? {}, svg: t.svg ?? {}, streak: () => 0, rowIndex: () => 1, keys: () => [],
+    R, OUT, pick: (a) => a[Math.floor(Math.random() * a.length)], pal: t.pal ?? {}, svg: t.svg ?? {}, n, streak: () => 0, rowIndex: () => 1, keys: () => [],
     kk: { offsetWidth: G.width, offsetHeight: G.height, querySelector: () => null, querySelectorAll: () => [] },
     nudgeKey: () => {}, lightKey: () => {}, rectOf: () => rect(G.letter),
     // studio/fx.js의 arc와 같다

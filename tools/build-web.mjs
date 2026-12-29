@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { systemPrompt } from '../server/prompt.mjs';
+import { listJs, readValues, themeIds } from '../server/themes.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist');
@@ -16,7 +17,8 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(path.join(ROOT, 'studio'), OUT, { recursive: true, filter });
 for (const dir of ['themes', 'assets', 'lottie']) fs.cpSync(path.join(ROOT, dir), path.join(OUT, dir), { recursive: true, filter });
 
-// server.mjs가 요청 때마다 만드는 _list.js를 파일로 남긴다
-const ids = fs.readdirSync(path.join(OUT, 'themes')).filter((f) => f.endsWith('.js') && !f.startsWith('_')).map((f) => f.slice(0, -3)).sort();
-fs.writeFileSync(path.join(OUT, 'themes', '_list.js'), ids.map((id) => `document.write('<script src="themes/${id}.js"><\\/script>');\n`).join(''));
+// server.mjs가 요청 때마다 만드는 _list.js를 파일로 남긴다. 깨진 JSON이 있으면 여기서 멈춘다
+const themes = path.join(ROOT, 'themes'), ids = themeIds(themes);
+ids.forEach((id) => readValues(themes, id));
+fs.writeFileSync(path.join(OUT, 'themes', '_list.js'), listJs(themes));
 console.log(`dist: 테마 ${ids.length}종`);
