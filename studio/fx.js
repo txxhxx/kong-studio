@@ -49,8 +49,8 @@
     const rowIndex = (node) => [...node.closest('.kk-keys').children].indexOf(node.closest('.kk-row'));
 
     // One node, one animation, removed when done. Positions are the node's centre.
-    function spawn(x, y, { cls = '', html = '', w, h, style = '' }, frames, o) {
-      if (layer.childElementCount > MAX_NODES) { if (cur) cur.dropped++; return null; }
+    function spawn(x, y, { cls = '', html = '', w, h, style = '', uncapped = false }, frames, o) {
+      if (!uncapped && layer.childElementCount > MAX_NODES) { if (cur) cur.dropped++; return null; }
       const n = document.createElement('i');
       n.className = 'fx ' + cls;
       n.style.cssText = `left:${x}px;top:${y}px;${w ? `width:${w}px;` : ''}${h ? `height:${h}px;` : ''}${style}`;
@@ -150,7 +150,7 @@
     return {
       press(k) {
         const node = keyNode(k);
-        if (!node) return;
+        if (!node || (T() && T().noPress)) return; // 누른 키의 빛을 직접 그리는 테마
         const r = rectOf(node);
         // Drawn a little larger than the key so the glow shows around the letter callout too.
         spawn(r.cx, r.cy, { cls: 'press', w: r.w + 6, h: r.h + 6, style: `--c:${pressColor(node)}` },

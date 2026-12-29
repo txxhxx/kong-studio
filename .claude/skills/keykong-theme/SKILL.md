@@ -67,7 +67,7 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 
 앱 저장소는 `/Users/abx/Developer/KeyKong`. **`themes/<id>.json`이 원본**이고, 앱의 `Shared/Themes/<id>.json`은 똑같은 사본이다. 값은 스튜디오에서만 고치고 `node tools/sync.mjs --push <id>`로 보낸다. 앱만 달라야 하는 값은 `overrides.ios`에 적는다. 효과가 움직이는 방식은 JS와 Swift에 따로 있으므로 JS를 먼저 고치고 앱에 반영한다. **커밋한 버전만** 앱으로 옮긴다.
 
-**예외: 폭탄콩(`bomb`)은 앱이 원본이다.** 앱의 폭탄콩은 다른 원본("KeyKong Theme"의 붐 테마)에서 옮겨 `themes/bomb.js`와 효과·소리가 다르다. `themes/bomb.js`로 앱을 덮어쓰지 않는다.
+**예외: 폭탄콩(`bomb`)은 앱이 원본이다.** `themes/bomb.js`는 앱의 색·효과·소리를 옮긴 것이라 스튜디오의 시간 한도를 넘는다. 고칠 때는 앱을 먼저 고치고 스튜디오에 반영하며, `themes/bomb.js`로 앱을 덮어쓰지 않는다.
 
 **스튜디오에 없는 테마**도 앱이 원본이다: 키캡콩, 벽돌콩, 테이프콩, 블랙캣콩, 컴퓨터콩, 무지개캣콩. 앱이 원본인 7종은 JSON을 만들지 않고, 값은 앱의 Swift 코드에 있다. `app-map.json`에 `"source": "app"`으로 표시한다.
 
