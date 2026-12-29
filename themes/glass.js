@@ -1,4 +1,4 @@
-/* 유리콩 · "Dew Drop" — clear aqua glass keys on a misty board, blossom-pink return
+/* 글라스 · "Dew Drop" — clear aqua glass keys on a misty board, blossom-pink return
    몸: 맑은 유리 물방울(무지갯빛 반사) / 포인트 소품: 머리 위에서 피어난 분홍 꽃 한 송이
    효과: 물방울이 번지고 꽃잎이 흩날린다 */
 KKThemes.register({

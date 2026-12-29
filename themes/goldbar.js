@@ -1,4 +1,4 @@
-/* 금괴콩 · "Fine Gold" — satin gold keys on a deep green felt board, bar-top shine on return
+/* 골드 · "Fine Gold" — satin gold keys on a deep green felt board, bar-top shine on return
    몸: 살짝 긁힌 새틴 순금 한 덩어리 / 포인트 소품: 없음 (눈과 입만)
    효과: 금화가 튀고, 금빛 반짝임이 스친다 */
 KKThemes.register({

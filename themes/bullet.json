@@ -1,148 +1,162 @@
 {
   "id": "bullet",
-  "name": "Brass Rounds",
-  "fxNames": ["Shell rain", "Bullet holes"],
+  "name": "Heavy Metal",
+  "fxNames": ["Impact", "One tap"],
   "character": {
-    "name": "총알콩",
+    "name": "불릿",
     "en": "Slug",
-    "label": "황동 탄피",
+    "label": "실버 라이플",
     "rarity": "일반",
     "art": "assets/bullet.png",
-    "material": "솔질한 황동 탄피 한 덩어리, 포인트 소품은 구리빛 탄두",
-    "prompt": "A small cute creature whose whole body is a single brass cartridge casing, made of brushed polished brass with fine micro scratches. One-piece rounded silhouette, slightly asymmetric, body and face are the same shape, no separate head. Two tiny glossy black bead eyes, a tiny simple smile. Tiny stubby fin-like arms. One small accent: a smooth copper bullet tip. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, three-quarter view, full body, centered, isolated on a transparent background, no text, no logo, no border."
+    "material": "가로로 솔질한 묵직한 은빛 금속 몸통에 건메탈 총열·손잡이·탄창, 포인트 소품은 탄창 바닥의 붉은 받침 하나",
+    "prompt": "A heavy, compact creature whose whole body is a single futuristic tactical rifle, long and low, machined from solid brushed silver metal with crisp chamfered edges, thin panel seams, hex bolts, an ejection port and slanted barrel-shroud vents, plus blasted gunmetal stock, grip, thick barrel and curved magazine. Body and face are the same shape, no separate head, no limbs. Two small glossy black bead eyes and one tiny nearly straight mouth line, calm and stoic, placed on the smooth empty side of the receiver. Mostly silver and gunmetal with a single accent color, deep red. One small accent: a red magazine base plate. Original design, not based on any existing game weapon. High-end 3D character, physically based metal, visible brushing, strong softbox reflections and rim light, three-quarter view, full body, centered, isolated on a transparent background, no text, no logo, no border."
   },
-  "pattern": "stripes",
-  "radius": 7,
-  "colors": { "board": "#111216", "pop": "#2a2d34", "bar": "#e6e9ef", "barDivider": "#e6e9ef33", "icon": "#b9bec9", "accent": "#d9794c", "press": "#e8a24a" },
+  "pattern": "panels",
+  "radius": 4,
+  "colors": { "board": "#101215", "pop": "#dfe3e8", "bar": "#e4e7eb", "barDivider": "#e4e7eb2e", "icon": "#9aa1ab", "accent": "#ff3b3b", "press": "#ffffff" },
   "keys": {
     "key": {
-      "fill": [
-        { "color": "#5a5e67", "at": 0 },
-        { "color": "#31343b", "at": 0.16 },
-        { "color": "#1c1e23", "at": 0.5 },
-        { "color": "#0c0d10", "at": 0.52 },
-        { "color": "#1d1f25", "at": 1 }
-      ],
-      "text": "#f1f3f7",
-      "shine": "#ffffff80",
-      "stroke": "#c4cad647",
-      "lip": { "color": "#050608", "height": 2 },
-      "shadow": { "color": "#000000cc", "y": 1, "blur": 3 }
+      "fill": ["#eceff2", "#a4abb5"],
+      "text": "#0e1013",
+      "shine": "#ffffff",
+      "lip": { "color": "#5d646e", "height": 3 },
+      "shadow": { "color": "#05080c99", "y": 1, "blur": 3 }
     },
     "mod": {
-      "fill": [{ "color": "#c9cdd5", "at": 0 }, { "color": "#9ba0aa", "at": 0.48 }, { "color": "#7f848f", "at": 0.52 }, { "color": "#a9aeb8", "at": 1 }],
-      "text": "#0e0f12",
-      "shine": "#ffffffbf",
-      "lip": { "color": "#565a64", "height": 2 },
-      "shadow": { "color": "#000000cc", "y": 1, "blur": 3 }
+      "fill": ["#4d535c", "#2a2e34"],
+      "text": "#eef0f3",
+      "shine": "#ffffff2e",
+      "lip": { "color": "#17191d", "height": 3 },
+      "shadow": { "color": "#05080c99", "y": 1, "blur": 3 }
     },
     "ret": {
-      "fill": [{ "color": "#ffffff", "at": 0 }, { "color": "#d9dde4", "at": 0.4 }, { "color": "#a3a8b3", "at": 0.52 }, { "color": "#eef0f4", "at": 1 }],
-      "text": "#0e0f12",
-      "shine": "#ffffff",
-      "lip": { "color": "#6c717c", "height": 2 },
-      "shadow": { "color": "#000000cc", "y": 1, "blur": 3 }
+      "fill": ["#b81f28", "#8a121a"],
+      "text": "#ffffff",
+      "shine": "#ff9a9480",
+      "lip": { "color": "#4c070c", "height": 3 },
+      "shadow": { "color": "#05080c99", "y": 1, "blur": 3 }
     }
   },
-  "palette": { "a": "#c0673f", "brass": "#ffd02e" },
+  "palette": { "fire": "#ff8a1f", "red": "#ff3b3b", "hot": "#fff4d8", "silver": "#dfe3e8", "steel": "#6d747f", "ink": "#101215", "brass": "#d9a441", "brassDark": "#6b4a12" },
   "effects": {
-    "tap": { "holeSize": 28, "sparkSize": 34, "dur": 530 },
-    "space": { "shots": 6, "gap": 48, "end": 545, "shells": 8, "shellsFrom": 0, "shellsTo": 130 },
-    "word": { "shells": 5, "shellsFrom": 130, "shellsTo": 210, "end": 695 },
-    "send": { "size": 150, "open": 50, "opened": 170, "load": 215, "gap": 45, "close": 480, "lock": 690, "out": 820, "end": 940 }
+    "tap": {
+      "angle": [-26, 26],
+      "tracerFrom": 120,
+      "tracerW": 4.5,
+      "tracerH": 52,
+      "tracerDur": 80,
+      "impact": 30,
+      "flash": 58,
+      "flashDur": 160,
+      "shock": 40,
+      "shockDur": 260,
+      "lineW": 3,
+      "lineH": 9,
+      "gap": 9,
+      "bloom": 18,
+      "bloomStep": 1.2,
+      "bloomMax": 10,
+      "crossDur": 250,
+      "shards": 2,
+      "shardW": 9,
+      "shardH": 16,
+      "spread": [-60, 60],
+      "reach": [22, 40],
+      "shardDur": [180, 260],
+      "casingW": 7,
+      "casingH": 16,
+      "throwX": [24, 46],
+      "throwY": [26, 42],
+      "fall": 46,
+      "spin": [320, 640],
+      "casingDur": [380, 440]
+    },
+    "space": { "shots": 3, "gap": 82, "step": 44, "wobble": [-5, 5], "shards": 2, "shardDur": [200, 330], "casingDur": 380 },
+    "word": { "delay": 170, "dur": 520, "lift": 50, "size": 46, "from": 1.9, "wingW": 26, "wingH": 9, "wingGap": 14, "wingStep": 12, "wingFrom": 24, "wingTo": 44, "wingDelay": 230, "wingDur": 440 },
+    "send": {
+      "flash": 0.5,
+      "flashDur": 220,
+      "beamH": 22,
+      "beamDur": 420,
+      "smokeH": 5,
+      "smokeDur": 800,
+      "muzzle": 180,
+      "muzzleDur": 230,
+      "ring": 110,
+      "ringDur": 420,
+      "slashes": 3,
+      "slashW": 54,
+      "slashO": 0.34,
+      "slashGap": 55,
+      "slashDur": 480,
+      "shards": 14,
+      "shardW": 9,
+      "shardH": 17,
+      "reachX": [-250, -40],
+      "reachY": [-90, 40],
+      "shardDur": [380, 640],
+      "boltDelay": 410,
+      "casingW": 12,
+      "casingH": 30,
+      "throwX": [-70, -40],
+      "throwY": 74,
+      "fall": 96,
+      "spin": -500,
+      "casingDur": 530
+    }
   },
   "sounds": {
     "parts": {
-      "shot": [
-        { "noise": "highpass", "f": 2600, "dur": 22, "vol": 0.4 },
-        { "noise": "lowpass", "f": 1700, "to": 320, "dur": 75, "vol": 0.6, "fixed": ["to"] },
-        { "wave": "triangle", "f": 210, "to": 62, "dur": 80, "vol": 0.5, "attack": 1, "fixed": ["to"] }
+      "suppressed": [
+        { "noise": "bandpass", "f": 1700, "to": 420, "q": 0.8, "dur": 66, "vol": 0.95 },
+        { "wave": "triangle", "f": 270, "to": 68, "dur": 72, "vol": 0.42, "attack": 1 },
+        { "noise": "bandpass", "f": 4300, "q": 3, "t": 34, "dur": 9, "vol": 0.35 }
       ],
-      "tink": [{ "wave": "sine", "f": 3900, "dur": 90, "vol": 0.09 }, { "wave": "sine", "f": 5928, "dur": 50, "vol": 0.05 }],
-      "click": [
-        { "noise": "bandpass", "f": 3200, "q": 2.4, "dur": 20, "vol": 0.6 },
-        { "wave": "triangle", "f": 1500, "to": 900, "dur": 30, "vol": 0.25, "attack": 1 }
-      ]
+      "clack": [
+        { "noise": "highpass", "f": 4200, "dur": 7, "vol": 0.45 },
+        { "noise": "bandpass", "f": 1750, "q": 3.5, "dur": 32, "vol": 0.95 },
+        { "wave": "triangle", "f": 430, "to": 210, "dur": 38, "vol": 0.32, "attack": 1 },
+        { "wave": "sine", "f": 1480, "dur": 55, "vol": 0.07 }
+      ],
+      "tink": [{ "wave": "sine", "f": 4100, "dur": 90, "vol": 0.07 }, { "wave": "sine", "f": 6230, "dur": 50, "vol": 0.04 }]
     },
-    "letter": [{ "use": "shot", "jitter": 0.06, "gain": 0.75 }],
-    "space": [
-      { "use": "shot", "pitch": 0.95, "jitter": 0.06, "gain": 0.8 },
-      { "use": "shot", "t": 48, "pitch": 0.95, "jitter": 0.06, "gain": 0.704 },
-      { "use": "shot", "t": 96, "pitch": 0.95, "jitter": 0.06, "gain": 0.8 },
-      { "use": "shot", "t": 144, "pitch": 0.95, "jitter": 0.06, "gain": 0.704 },
-      { "use": "shot", "t": 192, "pitch": 0.95, "jitter": 0.06, "gain": 0.8 },
-      { "use": "shot", "t": 240, "pitch": 0.95, "jitter": 0.06, "gain": 0.704 },
-      { "use": "tink", "t": 360, "jitter": 0.12 },
-      { "use": "tink", "t": 430, "jitter": 0.12 },
-      { "use": "tink", "t": 490, "jitter": 0.12 }
+    "letter": [
+      { "noise": "highpass", "f": 3000, "q": 0.7, "dur": 11, "vol": 0.5 },
+      { "noise": "bandpass", "f": 1150, "jitter": 0.05, "to": 330, "q": 0.7, "dur": 78, "vol": 1.05 },
+      { "wave": "triangle", "f": 310, "jitter": 0.04, "to": 58, "dur": 84, "vol": 0.5, "attack": 1 },
+      { "noise": "lowpass", "f": 1000, "to": 240, "q": 0.7, "t": 14, "dur": 74, "vol": 0.4, "attack": 5 },
+      { "noise": "bandpass", "f": 2300, "jitter": 0.06, "q": 4, "t": 48, "dur": 20, "vol": 0.55 },
+      { "wave": "sine", "f": 1840, "jitter": 0.03, "t": 48, "dur": 40, "vol": 0.07 }
     ],
-    "delete": [{ "use": "shot", "pitch": 0.8, "jitter": 0.06, "gain": 0.55 }],
-    "mod": [{ "use": "shot", "pitch": 1.3, "jitter": 0.06, "gain": 0.5 }],
+    "space": [
+      { "use": "suppressed", "jitter": 0.04 },
+      { "use": "suppressed", "t": 82, "jitter": 0.04, "gain": 0.92 },
+      { "use": "suppressed", "t": 164, "jitter": 0.04 },
+      { "use": "tink", "t": [310, 340], "jitter": 0.1 },
+      { "use": "tink", "t": [390, 430], "jitter": 0.1, "gain": 0.7 }
+    ],
+    "delete": [
+      { "use": "clack", "pitch": 0.85, "jitter": 0.05, "gain": 0.75 },
+      { "noise": "bandpass", "f": 1500, "to": 2900, "q": 1.6, "t": 12, "dur": 48, "vol": 0.3, "attack": 8 },
+      { "wave": "triangle", "f": 200, "to": 120, "t": 4, "dur": 50, "vol": 0.32 }
+    ],
+    "mod": [
+      { "use": "clack", "pitch": 1.1, "jitter": 0.04, "gain": 0.7 },
+      { "use": "clack", "t": 52, "pitch": 0.82, "jitter": 0.04, "gain": 0.85 }
+    ],
     "return": [
-      { "use": "click", "t": 50, "pitch": 0.9, "jitter": 0.04, "gain": 0.8 },
-      { "use": "click", "t": 170, "pitch": 0.75, "jitter": 0.04, "gain": 0.6 },
-      { "use": "click", "t": 215, "pitch": 1.25, "jitter": 0.04, "gain": 0.6 },
-      { "use": "click", "t": 260, "pitch": 1.3, "jitter": 0.04, "gain": 0.6 },
-      { "use": "click", "t": 305, "pitch": 1.35, "jitter": 0.04, "gain": 0.6 },
-      { "use": "click", "t": 350, "pitch": 1.4, "jitter": 0.04, "gain": 0.6 },
-      { "use": "click", "t": 395, "pitch": 1.45, "jitter": 0.04, "gain": 0.6 },
-      { "use": "click", "t": 440, "pitch": 1.5, "jitter": 0.04, "gain": 0.6 },
-      { "use": "click", "t": 480, "pitch": 1.9, "jitter": 0.04, "gain": 0.3 },
-      { "use": "click", "t": 507.1, "pitch": 1.9, "jitter": 0.04, "gain": 0.3 },
-      { "use": "click", "t": 534.3, "pitch": 1.9, "jitter": 0.04, "gain": 0.3 },
-      { "use": "click", "t": 561.4, "pitch": 1.9, "jitter": 0.04, "gain": 0.3 },
-      { "use": "click", "t": 588.6, "pitch": 1.9, "jitter": 0.04, "gain": 0.3 },
-      { "use": "click", "t": 615.7, "pitch": 1.9, "jitter": 0.04, "gain": 0.3 },
-      { "use": "click", "t": 642.9, "pitch": 1.9, "jitter": 0.04, "gain": 0.3 },
-      { "use": "click", "t": 690, "pitch": 0.7, "jitter": 0.04 },
-      { "use": "click", "t": 718, "pitch": 0.5, "jitter": 0.04, "gain": 0.8 },
-      { "wave": "sine", "f": 170, "to": 70, "t": 690, "dur": 120, "vol": 0.5 },
-      { "use": "tink", "t": 720, "jitter": 0.12, "gain": 0.8 }
+      { "noise": "highpass", "f": 2300, "q": 0.7, "dur": 28, "vol": 1 },
+      { "noise": "bandpass", "f": 1050, "to": 120, "q": 0.6, "dur": 380, "vol": 1.5 },
+      { "wave": "triangle", "f": 340, "to": 54, "dur": 210, "vol": 0.6, "attack": 1 },
+      { "wave": "sine", "f": 118, "to": 36, "dur": 360, "vol": 0.6, "attack": 2 },
+      { "noise": "lowpass", "f": 800, "to": 120, "q": 0.7, "t": 30, "dur": 620, "vol": 0.5, "attack": 20 },
+      { "noise": "bandpass", "f": 1100, "to": 320, "q": 0.8, "t": 135, "dur": 220, "vol": 0.28, "attack": 6 },
+      { "use": "clack", "t": 410, "pitch": 0.9, "jitter": 0.03, "gain": 0.8 },
+      { "use": "clack", "t": 468, "pitch": 0.72, "jitter": 0.03, "gain": 0.9 },
+      { "use": "clack", "t": 610, "pitch": 1.05, "jitter": 0.03, "gain": 0.8 },
+      { "use": "clack", "t": 652, "pitch": 0.66, "jitter": 0.03 },
+      { "use": "tink", "t": 760, "pitch": 0.72, "jitter": 0.06, "gain": 1.3 }
     ]
   },
-  "overrides": {
-    "ios": {
-      "legendShift": 2,
-      "colors": { "board": "#d8d3c8", "pop": "#f1d67f", "bar": "#3b2a06", "barDivider": "#3b2a0633", "icon": "#7a6431", "accent": "#c0673f" },
-      "keys": {
-        "key": {
-          "fill": ["#f1d67f", "#d7b24c"],
-          "text": "#3b2a06",
-          "shine": "#ffffff8c",
-          "stroke": null,
-          "lip": { "color": "#a9822a", "height": 3 },
-          "shadow": { "color": "#3c280066", "y": 1, "blur": 2 }
-        },
-        "mod": {
-          "fill": ["#b9b2a4", "#a39c8d"],
-          "text": "#2b2619",
-          "shine": "#ffffff66",
-          "lip": { "color": "#837c6d", "height": 3 },
-          "shadow": { "color": "#281e0a66", "y": 1, "blur": 2 }
-        },
-        "ret": {
-          "fill": ["#e09a7a", "#c0673f"],
-          "text": "#2d1206",
-          "shine": "#ffffff66",
-          "lip": { "color": "#8f4524", "height": 3 },
-          "shadow": { "color": "#3c140073", "y": 1, "blur": 2 }
-        }
-      },
-      "effects": null,
-      "sounds": {
-        "letter": [
-          { "noise": "bandpass", "f": 5200, "jitter": 0.04, "q": 2, "dur": 20, "vol": 0.4 },
-          { "wave": "sine", "f": 1500, "jitter": 0.04, "to": 1100, "dur": 50, "vol": 0.25 }
-        ],
-        "space": [{ "noise": "bandpass", "f": 3000, "dur": 40, "vol": 0.4 }, { "wave": "sine", "f": 900, "to": 700, "dur": 80, "vol": 0.3 }],
-        "delete": [{ "noise": "bandpass", "f": 2400, "jitter": 0.04, "q": 1.5, "dur": 30, "vol": 0.35 }],
-        "mod": [{ "noise": "bandpass", "f": 3400, "jitter": 0.04, "q": 1.5, "dur": 25, "vol": 0.3 }],
-        "return": [
-          { "noise": "bandpass", "f": 4500, "q": 1.2, "dur": 50, "vol": 0.5 },
-          { "wave": "sine", "f": 2640, "dur": 400, "vol": 0.2 },
-          { "wave": "sine", "f": 6336, "dur": 150, "vol": 0.06 }
-        ]
-      }
-    }
-  }
+  "overrides": { "ios": { "legendShift": 2 } }
 }

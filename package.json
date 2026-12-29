@@ -10,7 +10,6 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0",
-    "@vercel/functions": "^4.0.8"
+    "@anthropic-ai/sdk": "^1.25.0"
   }
 }

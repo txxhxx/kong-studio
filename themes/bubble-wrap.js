@@ -1,4 +1,4 @@
-/* 뽁뽁이콩 · "Pop Pop" — translucent ice-blue keys with bubble dimples on a pale packing-film board
+/* 팝팝 · "Pop Pop" — translucent ice-blue keys with bubble dimples on a pale packing-film board
    몸: 투명한 푸른빛 에어캡 / 포인트 소품: 볼의 연한 분홍 홍조
    키: 하나하나가 빵빵한 비닐 방울. 누르면 버티다 뽁 꺼져 흐물흐물한 비닐이 남고, 공기가 차오르며 다시 빵빵해진다
    효과: 엔터를 치면 판을 덮은 에어캡이 리턴 키부터 뽁뽁뽁 터진다 */

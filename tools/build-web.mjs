@@ -17,11 +17,6 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(path.join(ROOT, 'studio'), OUT, { recursive: true, filter });
 for (const dir of ['themes', 'assets', 'lottie']) fs.cpSync(path.join(ROOT, dir), path.join(OUT, dir), { recursive: true, filter });
 
-// 비밀번호 없이 링크 미리보기 크롤러에게 보여 줄 화면(middleware.js). index.html의 제목·설명·공유 태그만 옮긴다
-const tags = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8').split('</head>')[0].match(/^<title>.*<\/title>$|^<meta (?:name="(?:description|twitter:[^"]*)"|property="og:[^"]*") .*>$/gm) || [];
-for (const need of ['<title>', 'og:title', 'og:image"']) if (!tags.some((t) => t.includes(need))) throw new Error(`studio/index.html에 ${need} 태그가 없어요`);
-fs.writeFileSync(path.join(OUT, 'og.html'), `<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n${tags.join('\n')}\n</head>\n<body></body>\n</html>\n`);
-
 // server.mjs가 요청 때마다 만드는 _list.js를 파일로 남긴다. 깨진 JSON이 있으면 여기서 멈춘다
 const themes = path.join(ROOT, 'themes'), ids = themeIds(themes);
 ids.forEach((id) => readValues(themes, id));

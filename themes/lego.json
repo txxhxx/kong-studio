@@ -3,7 +3,7 @@
   "name": "Brick Party",
   "fxNames": ["Snap", "Build up"],
   "character": {
-    "name": "블록콩",
+    "name": "블록",
     "en": "Brick",
     "label": "조립 블록",
     "rarity": "일반",

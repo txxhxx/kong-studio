@@ -3,7 +3,7 @@
   "name": "Theme Name",
   "fxNames": ["Small tap", "Tap effect"],
   "character": {
-    "name": "이름콩",
+    "name": "이름",
     "en": "Name",
     "label": "한 줄 설명",
     "rarity": "일반",

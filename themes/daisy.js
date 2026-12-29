@@ -1,4 +1,4 @@
-/* 데이지콩 · "Sunny Meadow" — puffy white pillow keys, butter board, sunflower return */
+/* 데이지 · "Sunny Meadow" — puffy white pillow keys, butter board, sunflower return */
 KKThemes.register({
   id: 'daisy',
   released: '2026-12-24',

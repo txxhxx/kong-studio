@@ -12,7 +12,7 @@ description: 키콩(KeyKong) 키보드 테마와 마스코트를 새로 만들�
 
 1. `theme.template.json`과 `theme.template.js`를 `themes/<id>.json`, `themes/<id>.js`로 복사한다. JS 파일 맨 위 주석에 컨셉·재질·포인트 소품을 3~5줄로 적는다.
 2. 마스코트 그림을 `assets/<id>.png`로 둔다 (아래 "마스코트 기준").
-3. 검사한다: `node server.mjs`로 "콩 스튜디오"를 열고(http://localhost:5173) `?theme=<id>`에서 "이 테마 자동 검사"를 누른다. 테마 목록은 `themes/*.js`에서 자동으로 만들어진다. **위반이 없어야 완료.** 단, 뽁뽁이콩의 탭 효과 800ms는 의도한 예외라 "위반"으로 나와도 줄이지 않는다.
+3. 검사한다: `node server.mjs`로 "콩 스튜디오"를 열고(http://localhost:5173) `?theme=<id>`에서 "이 테마 자동 검사"를 누른다. 테마 목록은 `themes/*.js`에서 자동으로 만들어진다. **위반이 없어야 완료.** 단, 팝팝의 탭 효과 800ms는 의도한 예외라 "위반"으로 나와도 줄이지 않는다.
 4. 효과가 확정되면 앱으로 옮긴다 (아래 "SwiftUI로 옮기기").
 5. 실기기의 키보드 확장에서 확인한다 (아래 "앱에서 확인").
 
@@ -45,7 +45,7 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 **`<id>.json`** (앱과 공용. 시간은 ms, 거리는 pt, 색은 `#rrggbb` 또는 `#rrggbbaa`, 수치 자리에 `[최소, 최대]`를 적으면 쓸 때마다 난수)
 
 - `id, name`, `fxNames`: `[작은 효과 이름, 탭 효과 이름]`. 화면과 Key Visual에는 두 번째 이름만 나온다
-- `character`: `name, en, label, rarity, art('assets/<id>.png'), material, prompt` (`material`·`prompt`는 마스코트 재현용)
+- `character`: `name, en, label, rarity, art('assets/<id>.png'), material, prompt` (`material`·`prompt`는 마스코트 재현용). `name`은 한국어, `en`은 영어 이름이고 다른 언어는 선택 항목 `names`(`ja, zh-Hans, zh-Hant, es, fr, de, pt-BR`)에 적는다. 스튜디오의 "이름 편집"에서 고칠 수 있다
 - `pattern`: 앱의 판 무늬 이름(`BoardPattern`). `radius`: 키 모서리. `legendShift`: 글자를 올리는 정도(없으면 0)
 - `colors`: `board, pop, bar, barDivider, icon, accent, press`. 키보드는 마스코트의 색과 재질을 이어받는다 (판=주변 세계, 키=몸 재질, 리턴·accent=포인트 소품). `press`는 누른 키 빛 색
 - `keys`: `key`, `mod`, `ret`마다 `fill`(위→아래 색 목록 또는 `[{color, at}]`), `text`, `shine`(윗면 빛), `stroke`(1px 테두리), `lip {color, height}`(아래 두께), `glow {color, blur}`, `shadow {color, y, blur}`
@@ -68,9 +68,9 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 
 앱 저장소는 `/Users/abx/Developer/KeyKong`. **`themes/<id>.json`이 원본**이고, 앱의 `Shared/Themes/<id>.json`은 똑같은 사본이다. 값은 스튜디오에서만 고치고 `node tools/sync.mjs --push <id>`로 보낸다. 앱만 달라야 하는 값은 `overrides.ios`에 적는다. 효과가 움직이는 방식은 JS와 Swift에 따로 있으므로 JS를 먼저 고치고 앱에 반영한다. **커밋한 버전만** 앱으로 옮긴다.
 
-**예외: 폭탄콩(`bomb`)은 앱이 원본이다.** `themes/bomb.js`는 앱의 색·효과·소리를 옮긴 것이라 스튜디오의 시간 한도를 넘는다. 고칠 때는 앱을 먼저 고치고 스튜디오에 반영하며, `themes/bomb.js`로 앱을 덮어쓰지 않는다.
+**예외: 밤(`bomb`)은 앱이 원본이다.** `themes/bomb.js`는 앱의 색·효과·소리를 옮긴 것이라 스튜디오의 시간 한도를 넘는다. 고칠 때는 앱을 먼저 고치고 스튜디오에 반영하며, `themes/bomb.js`로 앱을 덮어쓰지 않는다.
 
-**스튜디오에 없는 테마**도 앱이 원본이다: 키캡콩, 벽돌콩, 테이프콩, 블랙캣콩, 컴퓨터콩, 무지개캣콩. 앱이 원본인 7종은 JSON을 만들지 않고, 값은 앱의 Swift 코드에 있다. `app-map.json`에 `"source": "app"`으로 표시한다.
+**스튜디오에 없는 테마**도 앱이 원본이다: 키캡, 브릭, 테이프, 블랙캣, 바이트, 프리즘. 앱이 원본인 7종은 JSON을 만들지 않고, 값은 앱의 Swift 코드에 있다. `app-map.json`에 `"source": "app"`으로 표시한다.
 
 ### id 연결표
 
@@ -83,7 +83,7 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 | `product` | RevenueCat 상품이자 entitlement ID (`kong_` + `kongId`, `-`는 `_`로). 무료면 `null` |
 | `source` | 원본이 있는 곳: `studio` 또는 `app` |
 
-`theme`과 `kongId`가 다른 것은 둘뿐이다: 블록콩 `lego` → `tulip`, 폭탄콩 `bomb` → `key-cat`. 이름이 비슷한 벽돌콩(`brick`)과 블록콩(`lego`)을 헷갈리지 않는다.
+`theme`과 `kongId`가 다른 것은 둘뿐이다: 블록 `lego` → `tulip`, 밤 `bomb` → `key-cat`. 이름이 비슷한 브릭(`brick`)과 블록(`lego`)을 헷갈리지 않는다.
 
 ### 싱크 비교
 
@@ -93,7 +93,7 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 - `node tools/sync.mjs --push [id]`: JSON을 앱으로 복사한 뒤 비교. 앱 저장소에 쓰는 것은 이때뿐이다
 - 비교하는 것: JSON 사본, 이름·설명·등급, 키 색과 모양, 소리의 음, 효과 조각의 개수·크기·시작점·이동·시간, id 연결표
 - **비교하지 않는 것**: 효과 조각의 그림·색·회전·투명도와 중간 장면, 판 무늬의 모양, 스티커 그림, 진동. "같음"이 나와도 이것들은 눈으로 확인한다
-- "일부러 다름"은 `overrides.ios`의 항목 수다. 총알콩과 뽁뽁이콩은 `effects: null`이라 효과를 비교하지 않는다 (앱 코드의 전용 효과)
+- "일부러 다름"은 `overrides.ios`의 항목 수다. 불릿과 팝팝은 `effects: null`이라 효과를 비교하지 않는다 (앱 코드의 전용 효과)
 - 커밋하지 않은 변경도 비교에 들어간다. 결과 맨 위의 "커밋 안 됨"을 확인한다
 - "빠르기 곡선이 다름"은 양쪽 코드의 이징 차이다. 고치기 전에 사용자에게 확인한다
 
