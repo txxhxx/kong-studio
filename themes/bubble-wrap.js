@@ -86,10 +86,9 @@ KKThemes.register({
       return c.innerHTML;
     };
     // 방울 하나가 꺼졌다 차오르는 과정. 진짜 키는 움직이지 않고, 똑같이 생긴 방울을 위에 그려 움직인다
-    // 버팀(0~45ms) → 뽁 꺼짐(70ms) → 늘어진 비닐이 출렁이고 머묾(~470ms) → 공기가 차오름(~800ms)
-    // ※ 의도한 예외: 탭 한도(550ms)를 이 테마만 넘긴다 (TH, 2026-12-24). 자동 검사의 '탭 효과' 위반은 정상이니 줄이지 않는다
+    // 버팀(0~45ms) → 뽁 꺼짐(70ms) → 늘어진 비닐이 출렁이고 머묾(~360ms) → 공기가 차오름(~550ms, 탭 한도)
     const squeeze = (r, node) => {
-      const T = 800, at = (ms) => ms / T, o = { duration: T, easing: 'linear' }, k = node.dataset.k;
+      const T = 550, at = (ms) => ms / T, o = { duration: T, easing: 'linear' }, k = node.dataset.k;
       const kind = node.classList.contains('ret') ? 'ret' : node.classList.contains('mod') && !node.classList.contains('is-on') ? 'mod' : 'key';
       const box = { w: r.w, h: r.h }, round = 'border-radius:var(--kk-radius);';
       drop(k);
@@ -101,23 +100,23 @@ KKThemes.register({
           { transform: 'scale(1.04)', opacity: 1, offset: at(95), easing: 'ease-in-out' },
           { transform: 'scale(.96)', opacity: 1, offset: at(150), easing: 'ease-in-out' },
           { transform: 'scale(1)', opacity: 1, offset: at(210) },
-          { transform: 'scale(1)', opacity: 1, offset: at(470) },
-          { transform: 'scale(1.03)', opacity: 0, offset: at(690) },
+          { transform: 'scale(1)', opacity: 1, offset: at(360) },
+          { transform: 'scale(1.03)', opacity: 0, offset: at(487) },
           { transform: 'scale(1.03)', opacity: 0 }], o),
         spawn(r.cx, r.cy, { ...box, style: `${round}background:var(--kk-${kind});box-shadow:var(--kk-${kind}-edge)` }, [
           { transform: 'none', opacity: 1, easing: 'ease-out' },
           { transform: 'scale(.97, .9)', opacity: 1, offset: at(45), easing: 'ease-in' },
           { transform: 'scale(.88, .66)', opacity: 0, offset: at(70) },
-          { transform: 'scale(.86, .74)', opacity: 0, offset: at(470), easing: 'ease-in-out' },
-          { transform: 'scale(.93, .86)', opacity: 0.6, offset: at(590), easing: 'ease-in-out' },
-          { transform: 'none', opacity: 1, offset: at(690), easing: 'ease-in-out' },
-          { transform: 'scale(.97, .955)', opacity: 1, offset: at(740), easing: 'ease-in-out' },
+          { transform: 'scale(.86, .74)', opacity: 0, offset: at(360), easing: 'ease-in-out' },
+          { transform: 'scale(.93, .86)', opacity: 0.6, offset: at(429), easing: 'ease-in-out' },
+          { transform: 'none', opacity: 1, offset: at(487), easing: 'ease-in-out' },
+          { transform: 'scale(.97, .955)', opacity: 1, offset: at(515), easing: 'ease-in-out' },
           { transform: 'none', opacity: 1 }], o),
         spawn(r.cx, r.cy, { ...box, html: `<span>${legendOf(node)}</span>`, style: `display:grid;place-items:center;font-style:normal;line-height:1;font-size:${node.classList.contains('letter') ? 22.5 : 16}px;color:var(--kk-${kind}-fg)` }, [
           { transform: 'none', easing: 'ease-in' },
           { transform: 'translateY(1.5px) scale(.92)', offset: at(70) },
-          { transform: 'translateY(1.5px) scale(.92)', offset: at(500), easing: 'ease-in-out' },
-          { transform: 'none', offset: at(720) },
+          { transform: 'translateY(1.5px) scale(.92)', offset: at(377), easing: 'ease-in-out' },
+          { transform: 'none', offset: at(504) },
           { transform: 'none' }], o),
       ]);
     };
