@@ -25,6 +25,8 @@
     sendMs: 950,         // send (return)
     maxNodes: 90,        // effect nodes alive at once on one keyboard; extra nodes are dropped
     soundLetterMs: 90,   // recommended: letter sounds stay this short so fast typing doesn't smear
+    // recommended: legend against its keycap (Apple HIG, WCAG AA). 18pt and up counts as large text.
+    contrast: { small: 4.5, large: 3, largePt: 18 },
   };
   const REQUIRED = ['id', 'name', 'fxNames', 'style', 'press', 'fx', 'sound', 'character'];
   const FX_KINDS = ['tap3', 'word', 'send']; // tap2 is optional: a smaller tap that tap3 may call
