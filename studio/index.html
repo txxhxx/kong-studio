@@ -167,6 +167,9 @@
   .hero h2 { font-size: clamp(1.75rem, 9cqw, 2.25rem); line-height: 1.1; font-weight: 900; letter-spacing: -.02em; text-wrap: balance; }
   .hero .sub { font-size: .9375rem; line-height: 1.4; }
   .hero .fx { font-size: .8125rem; line-height: 1.4; }
+  .hero .names-btn { justify-self: start; color: inherit; }
+  .names-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+  .names-grid input { font: inherit; font-size: 1rem; color: inherit; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--field-line); border-radius: var(--r-control); background: var(--surface); }
   .stage-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-top: 12px; }
   .stage-foot p { font-size: .8125rem; color: var(--label-2); }
   .stage-foot .seg { margin-inline-start: auto; }
@@ -277,6 +280,18 @@
       <button class="btn" id="api-off" type="button" hidden>내 키 지우기</button>
       <button class="btn" id="api-close" type="button">닫기</button>
       <button class="btn primary" id="api-go" type="submit">연결하기</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="api-dlg" id="names-dlg" aria-labelledby="h-names" closedby="any">
+  <form id="names-form">
+    <h2 id="h-names">테마 이름</h2>
+    <p class="lead">한국어와 영어는 꼭 적고, 나머지는 비워 둘 수 있어요. 앱에는 <code>node tools/sync.mjs --push</code>로 보내요.</p>
+    <div class="names-grid" id="names-grid"></div>
+    <p class="lead" id="names-err" role="alert"></p>
+    <div class="acts">
+      <button class="btn" id="names-close" type="button">닫기</button>
+      <button class="btn primary" id="names-go" type="submit">저장하기</button>
     </div>
   </form>
 </dialog>
@@ -922,6 +937,7 @@ function hero(swap) {
       <h2>${esc(ch.name || t.id)}</h2>
       <p class="sub">${esc([ch.en, t.name].filter(Boolean).join(' · '))}</p>
       <p class="fx">타이핑 효과: ${esc((t.fxNames || [])[1] || '–')}</p>
+      ${canName(t.id) ? '<button class="link names-btn" id="names-btn" type="button">이름 편집</button>' : ''}
     </div>`;
   if (swap) { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
   kvDraw();
@@ -963,6 +979,41 @@ function log(e) {
 }
 
 const t0 = (id) => KKThemes.get(id) || {};
+
+/* ---------- names per language: ko·en are character.name·en, the rest character.names (saved by server/names.mjs) ---------- */
+const LANGS = [['ko', '한국어'], ['en', '영어'], ['ja', '일본어'], ['zh-Hans', '중국어(간체)'], ['zh-Hant', '중국어(번체)'], ['es', '스페인어'], ['fr', '프랑스어'], ['de', '독일어'], ['pt-BR', '포르투갈어(브라질)']];
+const nameIn = (ch, k) => (k === 'ko' ? ch.name : k === 'en' ? ch.en : (ch.names || {})[k]) || '';
+// 파일을 고칠 수 있는 로컬 서버이고, 이름을 적을 JSON이 있는 테마만
+const canName = (id) => ['localhost', '127.0.0.1'].includes(location.hostname) && !!KKThemes.valuesOf(id);
+$('hero').addEventListener('click', (e) => {
+  if (!e.target.closest('#names-btn') || S.running) return;
+  const ch = t0(S.theme).character || {};
+  $('names-grid').innerHTML = LANGS.map(([k, label]) => `<label for="nm-${k}">${label}</label><input id="nm-${k}" name="${k}" lang="${k}" maxlength="30" autocomplete="off" value="${esc(nameIn(ch, k))}"${k === 'ko' || k === 'en' ? ' required' : ''}>`).join('');
+  $('names-err').textContent = '';
+  $('names-dlg').dataset.id = S.theme;
+  $('names-dlg').showModal();
+});
+$('names-close').addEventListener('click', () => $('names-dlg').close());
+$('names-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = $('names-dlg').dataset.id;
+  $('names-go').disabled = true; $('names-err').textContent = '';
+  try {
+    const res = await fetch('/api/names', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, names: Object.fromEntries(new FormData(e.target)) }) });
+    const r = await res.json().catch(() => ({}));
+    if (!res.ok || !r.character) throw new Error(r.message || '저장하지 못했어요. 스튜디오 서버를 다시 켜고 시도해 주세요.');
+    KKThemes.valuesOf(id).character = r.character;
+    KKThemes.get(id).character = r.character;
+    $('names-dlg').close();
+    report(); hero(); // report가 테마 목록도 다시 그린다
+    $('names-btn')?.focus();
+    $('status').textContent = `${r.character.name} 이름을 저장했어요`;
+  } catch (err) {
+    $('names-err').textContent = err instanceof TypeError ? '서버에 연결하지 못했어요. 스튜디오 서버가 켜져 있는지 확인해 주세요.' : err.message;
+  } finally {
+    $('names-go').disabled = false;
+  }
+});
 function select(id, rep = true) {
   S.theme = id;
   try { history.replaceState(null, '', '?theme=' + encodeURIComponent(id)); } catch (e) {}

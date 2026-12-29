@@ -45,7 +45,7 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 **`<id>.json`** (앱과 공용. 시간은 ms, 거리는 pt, 색은 `#rrggbb` 또는 `#rrggbbaa`, 수치 자리에 `[최소, 최대]`를 적으면 쓸 때마다 난수)
 
 - `id, name`, `fxNames`: `[작은 효과 이름, 탭 효과 이름]`. 화면과 Key Visual에는 두 번째 이름만 나온다
-- `character`: `name, en, label, rarity, art('assets/<id>.png'), material, prompt` (`material`·`prompt`는 마스코트 재현용)
+- `character`: `name, en, label, rarity, art('assets/<id>.png'), material, prompt` (`material`·`prompt`는 마스코트 재현용). `name`은 한국어, `en`은 영어 이름이고 다른 언어는 선택 항목 `names`(`ja, zh-Hans, zh-Hant, es, fr, de, pt-BR`)에 적는다. 스튜디오의 "이름 편집"에서 고칠 수 있다
 - `pattern`: 앱의 판 무늬 이름(`BoardPattern`). `radius`: 키 모서리. `legendShift`: 글자를 올리는 정도(없으면 0)
 - `colors`: `board, pop, bar, barDivider, icon, accent, press`. 키보드는 마스코트의 색과 재질을 이어받는다 (판=주변 세계, 키=몸 재질, 리턴·accent=포인트 소품). `press`는 누른 키 빛 색
 - `keys`: `key`, `mod`, `ret`마다 `fill`(위→아래 색 목록 또는 `[{color, at}]`), `text`, `shine`(윗면 빛), `stroke`(1px 테두리), `lip {color, height}`(아래 두께), `glow {color, blur}`, `shadow {color, y, blur}`

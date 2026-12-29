@@ -11,8 +11,8 @@ try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* .env는 없어�
 const PORT = Number(process.env.PORT) || 5173;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.md': 'text/plain' };
 
-// 배포판의 api/*.mjs를 로컬에서도 그대로 부른다
-const API = { '/api/theme': () => import('./api/theme.mjs'), '/api/key': () => import('./api/key.mjs') };
+// 배포판의 api/*.mjs를 로컬에서도 그대로 부른다. names는 파일을 고치므로 로컬에만 있다
+const API = { '/api/theme': () => import('./api/theme.mjs'), '/api/key': () => import('./api/key.mjs'), '/api/names': () => import('./server/names.mjs') };
 async function api(url, req, res) {
   const handler = (await API[url]())[req.method];
   if (!handler) { res.writeHead(405); return res.end(); }
