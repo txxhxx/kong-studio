@@ -33,6 +33,7 @@ const popped = ({ line }, core) => `border-radius:50%;background:radial-gradient
 const ICE = [DOME.key, 'rgba(222,240,252,.55)'], BLUSH = [DOME.ret, 'rgba(255,226,232,.6)'];
 KKThemes.register({
   id: 'bubble-wrap',
+  released: '2026-12-24',
   style: {
     '--kk-key': domeBg(DOME.key), '--kk-key-edge': domeEdge(DOME.key),
     '--kk-mod': domeBg(DOME.mod), '--kk-mod-edge': domeEdge(DOME.mod),

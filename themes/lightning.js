@@ -3,6 +3,7 @@
    효과: 지그재그 번개와 전기 불꽃이 튄다 */
 KKThemes.register({
   id: 'lightning',
+  released: '2026-12-24',
   style: {
     '--kk-board-image': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%23ffe24a' fill-opacity='.12'%3E%3Cpath d='M14 6l-6 12h5l-3 10 9-14h-6z'/%3E%3Cpath d='M48 38l-5 10h4l-2 8 7-11h-5z'/%3E%3C/g%3E%3C/svg%3E")`,
   },

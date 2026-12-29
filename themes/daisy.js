@@ -1,6 +1,7 @@
 /* 데이지콩 · "Sunny Meadow" — puffy white pillow keys, butter board, sunflower return */
 KKThemes.register({
   id: 'daisy',
+  released: '2026-12-24',
   style: {
     '--kk-board-image': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg opacity='.75'%3E%3Cg transform='translate(16 18)'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cy='-4.2' r='2.6'/%3E%3Ccircle cx='4' cy='-1.3' r='2.6'/%3E%3Ccircle cx='2.5' cy='3.4' r='2.6'/%3E%3Ccircle cx='-2.5' cy='3.4' r='2.6'/%3E%3Ccircle cx='-4' cy='-1.3' r='2.6'/%3E%3C/g%3E%3Ccircle r='1.9' fill='%23ffc21a'/%3E%3C/g%3E%3Cg transform='translate(54 52) scale(.8)'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cy='-4.2' r='2.6'/%3E%3Ccircle cx='4' cy='-1.3' r='2.6'/%3E%3Ccircle cx='2.5' cy='3.4' r='2.6'/%3E%3Ccircle cx='-2.5' cy='3.4' r='2.6'/%3E%3Ccircle cx='-4' cy='-1.3' r='2.6'/%3E%3C/g%3E%3Ccircle r='1.9' fill='%23ffc21a'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
   },

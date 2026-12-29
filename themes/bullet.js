@@ -36,6 +36,7 @@ const FRAME = `<svg viewBox="-60 -75 120 170"><path d="M-20-62H-9V-70H-4V-64H4V-
 
 KKThemes.register({
   id: 'bullet',
+  released: '2026-12-24',
 
   // 리볼버: 건메탈 블랙 판(그립의 마름모 체커링), 광택 블랙 글자 키, 솔질한 실버 기능키, 거울 같은 크롬 리턴
   style: {

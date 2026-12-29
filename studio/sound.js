@@ -46,10 +46,11 @@
     o.start(now); o.stop(now + dur + 0.02);
   }
   // Filtered noise: clicks, clacks, thuds and sprays.
-  function noise({ filter = 'bandpass', f = 2000, q = 1, t = 0, dur = 0.03, vol = 0.5, attack = 0.001, sweep }) {
+  function noise({ filter = 'bandpass', f = 2000, q = 1, t = 0, dur = 0.03, vol = 0.5, attack = 0.001, sweep, loop = false }) {
     const now = ctx.currentTime + t;
     const s = ctx.createBufferSource(), bq = ctx.createBiquadFilter(), g = ctx.createGain();
     s.buffer = noiseBuf;
+    s.loop = loop; // 0.5초짜리 잡음보다 길게 울릴 때
     s.playbackRate.value = jitter(1, 0.1);
     bq.type = filter; bq.frequency.setValueAtTime(f, now); bq.Q.value = q;
     if (sweep) bq.frequency.exponentialRampToValueAtTime(sweep, now + dur);

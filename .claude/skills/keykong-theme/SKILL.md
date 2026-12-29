@@ -58,6 +58,7 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 - `fx(kit)`: `{ tap3(r, prev, node, ch), word(r), send(b) }`. 레벨은 없고 탭은 항상 `tap3`다. `tap2`는 `tap3`가 `this.tap2(r)`로 불러 쓰는 작은 효과이며 선택 사항이다. kit: `spawn, arc, lightKey, nudgeKey, R, pick, rectOf, rowIndex, keys, streak, pal, svg, n`
   - `n`은 JSON의 `effects`. 범위 수치는 읽을 때마다 새로 뽑히므로 두 번 쓸 값은 변수에 담는다
   - `r`={x,y,w,h,cx,cy}, `b`={w,h,keysTop,keysBottom}. 조각 모양(`cls`): ico, petal, dot, bar, glyph, eye, confetti, ribbon, px, coin, scan, ring, wave, chip, splat, tag, underglow
+- `released`: 출시일 `'YYYY-MM-DD'`. 테마 목록의 출시순 정렬에 쓴다. 웹에서만 쓰므로 JSON이 아니라 여기에 적는다 (없으면 가장 최근으로 본다)
 - 맨 위 상수에서 JSON의 값이 필요하면 `KKThemes.valuesOf('<id>')`
 
 완성된 예시: `themes/daisy.json`+`daisy.js`, `themes/porcelain-vase.json`+`porcelain-vase.js`.
@@ -66,7 +67,7 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 
 앱 저장소는 `/Users/abx/Developer/KeyKong`. **`themes/<id>.json`이 원본**이고, 앱의 `Shared/Themes/<id>.json`은 똑같은 사본이다. 값은 스튜디오에서만 고치고 `node tools/sync.mjs --push <id>`로 보낸다. 앱만 달라야 하는 값은 `overrides.ios`에 적는다. 효과가 움직이는 방식은 JS와 Swift에 따로 있으므로 JS를 먼저 고치고 앱에 반영한다. **커밋한 버전만** 앱으로 옮긴다.
 
-**예외: 폭탄콩(`bomb`)은 앱이 원본이다.** 앱의 폭탄콩은 다른 원본("KeyKong Theme"의 붐 테마)에서 옮겨 `themes/bomb.js`와 효과·소리가 다르다. `themes/bomb.js`로 앱을 덮어쓰지 않는다.
+**예외: 폭탄콩(`bomb`)은 앱이 원본이다.** `themes/bomb.js`는 앱의 색·효과·소리를 옮긴 것이라 스튜디오의 시간 한도를 넘는다. 고칠 때는 앱을 먼저 고치고 스튜디오에 반영하며, `themes/bomb.js`로 앱을 덮어쓰지 않는다.
 
 **스튜디오에 없는 테마**도 앱이 원본이다: 키캡콩, 벽돌콩, 테이프콩, 블랙캣콩, 컴퓨터콩, 무지개캣콩. 앱이 원본인 7종은 JSON을 만들지 않고, 값은 앱의 Swift 코드에 있다. `app-map.json`에 `"source": "app"`으로 표시한다.
 
