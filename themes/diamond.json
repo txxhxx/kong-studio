@@ -1,7 +1,7 @@
 {
   "id": "diamond",
   "name": "Brilliant Cut",
-  "fxNames": ["Glint", "Prism"],
+  "fxNames": ["Glint", "Scintillation"],
   "character": {
     "name": "다이아",
     "en": "Gem",
@@ -12,78 +12,62 @@
     "prompt": "A small cute creature whose whole body is a single brilliant-cut diamond, made of clear faceted crystal with rainbow light refraction. One-piece silhouette, body and face are the same shape, no limbs. Two tiny glossy black bead eyes, a tiny simple smile. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, front view, full body, centered, isolated on a transparent background, no text, no logo, no border."
   },
   "pattern": "facets",
-  "radius": 9,
-  "colors": { "board": "#e3e7ee", "pop": "#ffffff", "bar": "#29344a", "barDivider": "#29344a26", "icon": "#5d6c8a", "accent": "#7aa7ff", "press": "#9bbcff" },
+  "radius": 7,
+  "colors": { "board": "#08080a", "pop": "#ffffff", "bar": "#ffffff", "barDivider": "#ffffff33", "icon": "#d3d5da", "accent": "#c4c8d0", "press": "#ffffff" },
   "keys": {
     "key": {
-      "fill": [{ "color": "#ffffff", "at": 0 }, { "color": "#f1f5fb", "at": 0.55 }, { "color": "#e6ecf6", "at": 1 }],
-      "text": "#29344a",
+      "fill": [{ "color": "#ffffff", "at": 0 }, { "color": "#f7f8fa", "at": 0.5 }, { "color": "#dfe1e6", "at": 1 }],
+      "text": "#0c0c0f",
       "shine": "#ffffff",
-      "stroke": "#d6deeb",
-      "lip": { "color": "#cfd9ea", "height": 3 },
-      "shadow": { "color": "#29344a40", "y": 1, "blur": 2 }
+      "stroke": "#ffffff",
+      "lip": { "color": "#8a8d95", "height": 3 },
+      "glow": { "color": "#ffffff40", "blur": 4 }
     },
     "mod": {
-      "fill": ["#d6dde9", "#c9d2e1"],
-      "text": "#29344a",
-      "stroke": "#bcc7da",
-      "lip": { "color": "#aebbd1", "height": 3 },
-      "shadow": { "color": "#29344a40", "y": 1, "blur": 2 }
+      "fill": ["#3b3d43", "#24262b"],
+      "text": "#ffffff",
+      "shine": "#ffffff80",
+      "stroke": "#ffffff40",
+      "lip": { "color": "#0e0f11", "height": 3 }
     },
     "ret": {
-      "fill": ["#3a4560", "#232b40"],
-      "text": "#ffffff",
-      "shine": "#ffffff4d",
-      "lip": { "color": "#151a29", "height": 3 },
-      "shadow": { "color": "#141a2973", "y": 1, "blur": 3 }
+      "fill": ["#ffffff", "#f4f5f8"],
+      "text": "#0c0c0f",
+      "shine": "#ffffff",
+      "stroke": "#ffffff",
+      "lip": { "color": "#b9bcc4", "height": 3 },
+      "glow": { "color": "#ffffff8c", "blur": 14 }
     }
   },
-  "palette": { "a": "#7aa7ff", "pink": "#ff9fc4", "mint": "#8fe3d1", "soft": "#a0beffb3", "white": "#ffffff", "ice": "#8fb2ff" },
+  "palette": { "white": "#ffffff", "shade": "#00000099", "glow": "#ffffffb3" },
   "effects": {
-    "tap": {
-      "glintSize": 20,
-      "glintX": [-8, 8],
-      "glintY": [-6, 4],
-      "glintGrow": 1.1,
-      "glintDur": 420,
-      "prisms": 3,
-      "prismSize": 12,
-      "turn": [-0.3, 0.3],
-      "midX": 30,
-      "midY": 22,
-      "endX": 38,
-      "endY": 28,
-      "prismDur": 500
-    },
-    "word": { "size": 46, "dur": 660, "sideGap": 44, "leftY": 6, "rightY": -8, "sideSize": 16, "sideDur": 520, "sideDelay": 90 },
-    "send": {
-      "bandW": 120,
-      "bandX": -80,
-      "bandTravel": 160,
-      "bandDur": 760,
-      "glints": 7,
-      "inset": 14,
-      "glintSize": 14,
-      "glintDur": 400,
-      "glintDelay": [0, 480]
-    }
+    "tap": { "turnDur": 360, "corner": 4, "star": 46, "starDur": 420, "sparks": 3, "reach": 12, "spark": [9, 16], "sparkDur": 460 },
+    "word": { "stars": 7, "inset": 6, "low": 40, "star": 20, "grow": 28, "starDur": 420, "sweep": 260 },
+    "send": { "halo": 300, "haloDur": 520, "flare": 210, "flareDur": 620, "wave": 380, "turnDur": 420, "star": [30, 52], "starDur": 460, "starDelay": 60 }
   },
   "sounds": {
-    "parts": { "ting": [{ "wave": "sine", "f": 1760, "dur": 80, "vol": 0.32 }, { "wave": "sine", "f": 4224, "dur": 40, "vol": 0.06 }] },
-    "letter": [{ "use": "ting", "note": true }],
-    "space": [{ "wave": "sine", "f": 1760, "dur": 120, "vol": 0.22 }, { "wave": "sine", "f": 2640, "t": 20, "dur": 100, "vol": 0.12 }],
-    "delete": [{ "wave": "sine", "f": 1400, "jitter": 0.04, "dur": 60, "vol": 0.2 }],
-    "mod": [{ "wave": "sine", "f": 1800, "jitter": 0.04, "dur": 50, "vol": 0.18 }],
+    "parts": {
+      "ting": [
+        { "noise": "highpass", "f": 7000, "dur": 8, "vol": 0.12 },
+        { "wave": "sine", "f": 1568, "dur": 88, "vol": 0.28 },
+        { "wave": "sine", "f": 4328, "dur": 50, "vol": 0.07 }
+      ],
+      "bell": [
+        { "wave": "sine", "f": 1568, "dur": 420, "vol": 0.14 },
+        { "wave": "sine", "f": 4328, "dur": 160, "vol": 0.035 }
+      ]
+    },
+    "letter": [{ "use": "ting", "note": true, "jitter": 0.006 }],
+    "space": [{ "use": "ting", "pitch": 0.75, "jitter": 0.01 }, { "use": "ting", "t": 45, "pitch": 1.5, "gain": 0.45 }],
+    "delete": [{ "wave": "sine", "f": 1480, "to": 980, "jitter": 0.03, "dur": 60, "vol": 0.2 }, { "noise": "highpass", "f": 6000, "dur": 8, "vol": 0.1 }],
+    "mod": [{ "wave": "sine", "f": 1175, "jitter": 0.03, "dur": 50, "vol": 0.18 }, { "noise": "highpass", "f": 6000, "dur": 8, "vol": 0.1 }],
     "return": [
-      { "wave": "sine", "f": 2093, "t": 0, "dur": 500, "vol": 0.13 },
-      { "wave": "sine", "f": 5023.2, "t": 0, "dur": 120, "vol": 0.03 },
-      { "wave": "sine", "f": 2637, "t": 50, "dur": 500, "vol": 0.13 },
-      { "wave": "sine", "f": 6328.8, "t": 50, "dur": 120, "vol": 0.03 },
-      { "wave": "sine", "f": 3136, "t": 100, "dur": 500, "vol": 0.13 },
-      { "wave": "sine", "f": 7526.4, "t": 100, "dur": 120, "vol": 0.03 },
-      { "wave": "sine", "f": 4186, "t": 150, "dur": 500, "vol": 0.13 },
-      { "wave": "sine", "f": 10046.4, "t": 150, "dur": 120, "vol": 0.03 }
+      { "use": "bell", "t": 0, "pitch": 0.75 },
+      { "use": "bell", "t": 70, "pitch": 1 },
+      { "use": "bell", "t": 140, "pitch": 1.25 },
+      { "use": "bell", "t": 220, "pitch": 1.5, "gain": 1.2 },
+      { "use": "bell", "t": 220, "pitch": 2, "gain": 0.7 }
     ]
   },
-  "overrides": { "ios": { "legendShift": 2, "effects": { "tap": { "glintGrow": 1 } } } }
+  "overrides": { "ios": { "legendShift": 2 } }
 }
