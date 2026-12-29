@@ -46,6 +46,7 @@
     ['lego', '블록콩', 'Brick', '조립 블록'],
     ['lightning', '번개콩', 'Volt', '말랑 번개'],
     ['porcelain-vase', '도자기콩', 'Ming', '청자 화병'],
+    ['mochi', '모찌콩', 'Mochi', '딸기 찹쌀떡'],
   ];
   const initKey = () => document.querySelectorAll('.art img').forEach((im) => { im.style.mixBlendMode = 'normal';
     const run = () => { im.src = stickerize(im); }; im.complete ? run() : im.addEventListener('load', run, { once: true }); });
