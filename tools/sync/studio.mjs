@@ -22,7 +22,7 @@ export function readStudio(root) {
   const themes = {};
   for (const id of themeIds(dir)) {
     const values = readValues(dir, id);
-    if (!values) continue;
+    if (!values?.keys) continue; // 키 색이 없는 JSON은 이름 정보만 둔 것이다 (앱이 원본인 bomb)
     const ios = merge(values, values.overrides?.ios);
     // 색은 웹의 테마 코드가 원래 값을 읽으므로 소리와 효과만 앱의 값으로 바꿔 실행한다
     const sandbox = vm.createContext({ console, queueMicrotask: () => {}, CSS: { escape: String }, document: { createElement: () => ({}), head: { appendChild() {} } } });

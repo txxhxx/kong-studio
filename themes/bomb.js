@@ -2,7 +2,8 @@
    몸: 거친 결의 무쇠 구체 / 포인트 소품: 불붙은 삼베 도화선
    효과: 친 키가 하얗게 달아올랐다 식고, 불덩이가 터지며 열이 옆 키로 번진다. 리턴은 기폭 장치다
    원본은 앱이다(Shared/Keyboard의 BombFX·Kaboom, KeyTheme·SoundEngine의 bomb). 여기 수치는 앱에서 옮긴 것이라
-   스튜디오의 시간 한도(KKThemes.RULES)를 넘는다. 고칠 때는 앱을 먼저 고친다 */
+   스튜디오의 시간 한도(KKThemes.RULES)를 넘는다. 고칠 때는 앱을 먼저 고친다.
+   bomb.json에는 이름 정보(character)만 있다. 색·효과·소리는 여기에 둔다 */
 {
 // CSS의 cubic-bezier를 canvas에서 쓰려고 푼 것 (x로 t를 찾아 y를 돌려준다)
 const bezier = (x1, y1, x2, y2) => (x) => {
@@ -63,11 +64,6 @@ KKThemes.register({
   released: '2026-12-24',
   name: 'Short Fuse',
   fxNames: ['Mini blasts', 'Chain reaction'],
-  character: {
-    name: '밤', en: 'Boomi', label: '도화선 폭탄', rarity: '일반', art: 'assets/bomb.png',
-    material: '결이 거친 무쇠 구체, 포인트 소품은 불붙은 삼베 도화선 하나',
-    prompt: 'A small cute creature whose whole body is a single round cast-iron bomb, made of matte dark iron with fine pitted texture. One-piece rounded silhouette, slightly asymmetric, no separate head. Two tiny glossy dark brown bead eyes, a tiny simple smile. No limbs. One small accent: a lit twisted hemp fuse with a tiny spark. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, front view, full body, centered, isolated on a transparent background, no text, no logo, no border.',
-  },
 
   style: {
     '--kk-board': '#121116',

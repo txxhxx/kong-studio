@@ -1,0 +1,12 @@
+{
+  "id": "bomb",
+  "character": {
+    "name": "밤",
+    "en": "Boomi",
+    "label": "도화선 폭탄",
+    "rarity": "일반",
+    "art": "assets/bomb.png",
+    "material": "결이 거친 무쇠 구체, 포인트 소품은 불붙은 삼베 도화선 하나",
+    "prompt": "A small cute creature whose whole body is a single round cast-iron bomb, made of matte dark iron with fine pitted texture. One-piece rounded silhouette, slightly asymmetric, no separate head. Two tiny glossy dark brown bead eyes, a tiny simple smile. No limbs. One small accent: a lit twisted hemp fuse with a tiny spark. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, front view, full body, centered, isolated on a transparent background, no text, no logo, no border."
+  }
+}

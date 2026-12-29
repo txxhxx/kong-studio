@@ -286,7 +286,7 @@
 <dialog class="api-dlg" id="names-dlg" aria-labelledby="h-names" closedby="any">
   <form id="names-form">
     <h2 id="h-names">테마 이름</h2>
-    <p class="lead">한국어와 영어는 꼭 적고, 나머지는 비워 둘 수 있어요. 앱에는 <code>node tools/sync.mjs --push</code>로 보내요.</p>
+    <p class="lead">한국어와 영어는 꼭 적고, 나머지는 비워 둘 수 있어요. <span id="names-to"></span></p>
     <div class="names-grid" id="names-grid"></div>
     <p class="lead" id="names-err" role="alert"></p>
     <div class="acts">
@@ -989,6 +989,8 @@ $('hero').addEventListener('click', (e) => {
   if (!e.target.closest('#names-btn') || S.running) return;
   const ch = t0(S.theme).character || {};
   $('names-grid').innerHTML = LANGS.map(([k, label]) => `<label for="nm-${k}">${label}</label><input id="nm-${k}" name="${k}" lang="${k}" maxlength="30" autocomplete="off" value="${esc(nameIn(ch, k))}"${k === 'ko' || k === 'en' ? ' required' : ''}>`).join('');
+  // 이름만 둔 JSON(앱이 원본인 테마)은 --push로 보내지 않는다
+  $('names-to').innerHTML = KKThemes.valuesOf(S.theme).keys ? '앱에는 <code>node tools/sync.mjs --push</code>로 보내요.' : '이 테마는 앱이 원본이라, 앱의 이름은 앱 코드에서 따로 고쳐요.';
   $('names-err').textContent = '';
   $('names-dlg').dataset.id = S.theme;
   $('names-dlg').showModal();

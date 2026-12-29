@@ -7,7 +7,7 @@ export const themeIds = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.
 
 export function readValues(dir, id) {
   const f = path.join(dir, `${id}.json`);
-  if (!fs.existsSync(f)) return null; // 값까지 JS에 든 옛 형식(bomb)
+  if (!fs.existsSync(f)) return null; // 값까지 JS에 든 형식
   let v;
   try { v = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { throw new Error(`themes/${id}.json을 읽지 못했어요: ${e.message}`); }
   if (v.id !== id) throw new Error(`themes/${id}.json의 id가 파일 이름과 달라요: ${v.id}`);
