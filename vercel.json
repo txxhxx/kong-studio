@@ -1,7 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "",
+  "installCommand": "npm ci",
   "buildCommand": "node tools/build-web.mjs",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "functions": {
+    "api/theme.mjs": {
+      "maxDuration": 300,
+      "supportsCancellation": true,
+      "includeFiles": "{.claude/skills/**,studio/_core.js,studio/keyboard.css,studio/fx.js,studio/sound.js,themes/daisy.js,themes/porcelain-vase.js,themes/app-map.json}"
+    }
+  }
 }

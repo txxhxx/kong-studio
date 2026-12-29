@@ -6,230 +6,290 @@
 <title>콩 스튜디오</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="keyboard.css">
 <style>
+  /* One surface on the page: the stage, painted with the selected theme's own board. Everything else sits
+     straight on the page and is grouped by space. */
   :root {
-    --bg: #f4f4f6; --surface: #fff; --label: #1c1c1e; --label-2: #5f5f66; --hairline: #3c3c432e; --fill: #e9e9ec;
-    --ok: #1f8a4c; --ok-bg: #e6f5ec; --warn: #8a5a00; --warn-bg: #fdf3dc; --bad: #c0352b; --bad-bg: #fbe7e5;
+    --bg: #f3f3f4; --surface: #fff; --label: #1c1c1e; --label-2: #5f5f66; --hairline: #3c3c432e; --fill: #e4e4e7; --fill-hover: #d9d9dd; --field-line: #85858b;
+    --ok: #1b7a43; --ok-bg: #e0f2e7; --warn: #855600; --warn-bg: #fbeecf; --bad: #b83027; --bad-bg: #fae3e0;
     --focus: #2f6fe0;
     --ease: cubic-bezier(.2,0,0,1);
     --shadow: 0 0 0 1px #0000000f, 0 1px 2px -1px #0000000f, 0 2px 4px 0 #0000000a;
-    --gutter: clamp(16px, 4vw, 24px);
-    font-family: "Noto Sans KR", system-ui, sans-serif; color: var(--label); -webkit-font-smoothing: antialiased;
+    --gutter: clamp(16px, 3vw, 32px);
+    --r-control: 10px; --r-stage: 28px;
+    font-family: "Noto Sans KR", system-ui, sans-serif; color: var(--label); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); min-height: 100vh; overflow-wrap: break-word; }
-  button { font: inherit; color: inherit; }
+  body { background: var(--bg); min-height: 100dvh; overflow-wrap: break-word; font-size: .875rem; line-height: 1.5; }
+  button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .num { font-variant-numeric: tabular-nums; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  h2 { font-size: 1.0625rem; line-height: 1.3; font-weight: 700; }
+  h3 { font-size: .875rem; line-height: 1.3; font-weight: 700; }
 
-  header { max-width: 1480px; margin: 0 auto; padding: 20px var(--gutter) 4px; display: grid; gap: 2px; }
-  header h1 { font-size: 20px; font-weight: 700; text-wrap: balance; }
-  header p { color: var(--label-2); font-size: 13px; line-height: 1.5; text-wrap: pretty; max-width: 80ch; }
+  /* ---------- controls ---------- */
+  .btn { border: 0; min-height: 40px; padding: 8px 14px; border-radius: var(--r-control); background: var(--fill); font-size: .875rem; line-height: 1.3; font-weight: 500; cursor: pointer; transition: scale 120ms var(--ease), background-color 150ms; }
+  .btn:active { scale: .97; }
+  .btn.primary { background: var(--label); color: #fff; font-weight: 700; }
+  .btn:disabled { opacity: .5; cursor: default; scale: none; }
+  .seg { display: inline-flex; background: var(--fill); border-radius: var(--r-control); padding: 2px; }
+  .seg button { border: 0; background: none; padding: 0 12px; min-height: 36px; border-radius: 8px; font-size: .8125rem; font-weight: 500; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--surface); box-shadow: var(--shadow); font-weight: 700; }
+  .link { background: none; border: 0; color: var(--label-2); font-size: .8125rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; padding-inline: 4px; margin-inline: -4px; }
+  textarea { font: inherit; color: inherit; width: 100%; border: 1px solid var(--field-line); border-radius: var(--r-control); background: var(--surface); }
+  @media (hover: hover) {
+    .btn:not(.primary, :disabled):hover { background: var(--fill-hover); }
+    .btn.primary:not(:disabled):hover { background: #3a3a3e; }
+    .link:hover { color: var(--label); }
+  }
+  @media (pointer: coarse) { .seg button, .btn, .link { min-height: 44px; } }
 
-  /* ---------- page grid: 1 column → stage | report → themes | stage | report ---------- */
-  .app { max-width: 1480px; margin: 0 auto; padding: 12px var(--gutter) 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-  @media (min-width: 760px) {
-    .app { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* ---------- top: name + the maker (describe a theme, get a theme file) ---------- */
+  header { max-width: 1520px; margin: 0 auto; padding: 16px var(--gutter); display: grid; gap: 12px 32px; align-items: start; }
+  header h1 { font-size: 1.25rem; line-height: 1.3; font-weight: 900; letter-spacing: -.01em; }
+  .maker { display: grid; gap: 8px; min-width: 0; }
+  .maker .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+  .maker textarea { flex: 1 1 240px; min-width: 0; min-height: 44px; max-height: 40dvh; resize: vertical; field-sizing: content; font-size: 1rem; line-height: 1.5; padding: 9px 12px; }
+  .maker .btn { min-height: 44px; }
+  .maker .msg { font-size: .875rem; color: var(--label-2); max-width: 75ch; text-wrap: pretty; }
+  .maker .msg:empty { display: none; }
+  .maker .msg.bad { color: var(--bad); }
+  @media (min-width: 720px) {
+    header { grid-template-columns: auto minmax(0, 720px); justify-content: space-between; }
+    header h1 { padding-top: 9px; }
+  }
+
+  /* ---------- page grid: 1 column → stage | side → themes | stage | side ---------- */
+  .app { max-width: 1520px; margin: 0 auto; padding: 8px var(--gutter) 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 28px; align-items: start; }
+  @media (min-width: 880px) {
+    .app { grid-template-columns: minmax(0, 1fr) 320px; }
     .gallery { grid-column: 1 / -1; }
   }
-  @media (min-width: 1100px) {
-    .app { grid-template-columns: 248px minmax(0, 1fr) minmax(280px, 360px); }
-    .gallery { grid-column: auto; position: sticky; top: 16px; }
+  @media (min-width: 1120px) {
+    .app { grid-template-columns: 232px minmax(0, 1fr) 320px; }
+    .gallery { grid-column: auto; }
+    .gallery { position: sticky; top: 16px; }
   }
-  .panel { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 14px; min-width: 0; }
-  .panel h2, .panel > summary { font-size: 13px; font-weight: 700; color: var(--label-2); }
-  .panel h2 { margin-bottom: 10px; }
+  /* the keyboard stays in view beside the long column of checks, if the window is tall enough to hold it */
+  @media (min-width: 880px) and (min-height: 740px) { .stage { position: sticky; top: 16px; } }
+  @media (min-width: 1400px) { .app { grid-template-columns: 248px minmax(0, 1fr) 360px; column-gap: 32px; } }
 
-  /* ---------- theme cards (mascot + palette on every card) ---------- */
-  .gallery h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .gallery h2 small { font-weight: 400; font-size: 12px; }
-  @media (min-width: 760px) { .gallery h2 small { display: none; } }
-  .themes { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 14px; margin-inline: -14px; padding: 2px 14px 6px; overscroll-behavior-x: contain; }
-  .th { flex: 0 0 min(232px, 72%); scroll-snap-align: start; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 2px 12px; align-items: center; text-align: start; padding: 10px; border: 0; border-radius: 12px; background: var(--fill); cursor: pointer; position: relative; min-height: 76px; transition: background-color 150ms var(--ease), box-shadow 150ms var(--ease); }
-  .th img { grid-row: 1 / span 2; width: 56px; height: 56px; object-fit: contain; }
-  .th .nm { font-size: 14px; font-weight: 700; line-height: 1.25; min-width: 0; }
-  .th .nm small { display: block; font-size: 11px; font-weight: 400; color: var(--label-2); }
-  .th .pal { display: flex; gap: 3px; align-items: center; min-width: 0; }
-  .th .pal i { flex: 0 0 auto; width: 18px; height: 18px; border-radius: 6px; box-shadow: inset 0 0 0 1px #0000001f; }
-  .th .badge { margin-inline-start: auto; }
-  .th[aria-pressed="true"] { background: var(--surface); box-shadow: 0 0 0 2px var(--label); }
-  .th[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 8px; inset-inline-end: 10px; font-size: 13px; font-weight: 700; }
-  @media (hover: hover) { .th:not([aria-pressed="true"]):hover { background: #dedee2; } }
-  .badge { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 999px; flex: none; white-space: nowrap; }
+  /* ---------- themes: a strip of mascots, a list once there is a column for it ---------- */
+  .gallery { min-width: 0; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; min-height: 40px; }
+  .bar h2 .num { font-weight: 500; color: var(--label-2); margin-inline-start: 4px; }
+  /* --n and a half tiles fit across, so a cut tile at the edge always shows the strip scrolls */
+  .themes { --n: 3; display: flex; align-items: flex-start; gap: 4px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); margin-inline: calc(-1 * var(--gutter)); padding: 5px var(--gutter) 8px; overscroll-behavior-x: contain; }
+  .themes.busy { opacity: .6; }
+  .themes.busy .th { cursor: default; }
+  .th { flex: 0 0 calc((100vw - var(--gutter)) / (var(--n) + .5) - 4px); scroll-snap-align: start; display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; padding: 8px 4px; border: 0; border-radius: 14px; background: none; cursor: pointer; min-width: 0; transition: background-color 150ms var(--ease); }
+  .th img { width: 52px; height: 52px; object-fit: contain; }
+  .th .nm { font-size: .8125rem; font-weight: 700; line-height: 1.3; min-width: 0; max-width: 100%; }
+  .th .nm small, .th .pal i { display: none; }
+  .th[aria-pressed="true"] { background: var(--surface); box-shadow: inset 0 0 0 2px var(--label); }
+  @media (hover: hover) { .th:not([aria-pressed="true"]):hover { background: var(--fill); } }
+  .badge { font-size: .75rem; line-height: 1.4; font-weight: 700; padding: 1px 7px; border-radius: 999px; flex: none; white-space: nowrap; }
   .badge.ok { background: var(--ok-bg); color: var(--ok); }
   .badge.warn { background: var(--warn-bg); color: var(--warn); }
   .badge.bad { background: var(--bad-bg); color: var(--bad); }
   .badge.none { background: var(--fill); color: var(--label-2); }
-  .list-actions { margin-top: 10px; display: grid; }
-  @media (min-width: 760px) and (max-width: 1099.98px) {
-    .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); overflow: visible; margin: 0; padding: 2px; }
-    .th { flex: none; }
-    .list-actions { display: block; }
-  }
-  @media (min-width: 1100px) {
-    .themes { flex-direction: column; overflow: visible; margin: 0; padding: 2px; }
-    .th { flex: none; }
+  @media (min-width: 352px) { .themes { --n: 4; } }
+  @media (min-width: 440px) { .themes { --n: 5; } }
+  @media (min-width: 600px) { .themes { --n: 7; } }
+  @media (min-width: 768px) { .th { flex: 1 0 68px; } }
+  @media (min-width: 1120px) {
+    .themes { flex-direction: column; align-items: stretch; gap: 2px; margin: 0; padding: 0; overflow: visible; }
+    .th { flex: none; grid-template-columns: 44px minmax(0, 1fr) auto; justify-items: start; align-items: center; align-content: center; gap: 0 12px; text-align: start; padding: 6px 10px 6px 8px; min-height: 58px; }
+    .th img { width: 44px; height: 44px; }
+    .th .nm { font-size: .875rem; }
+    .th .nm small { display: block; font-size: .75rem; font-weight: 400; color: var(--label-2); }
+    .th .pal { display: grid; grid-template-columns: repeat(4, 11px); gap: 4px 0; justify-content: end; }
+    .th .pal i { display: block; height: 16px; box-shadow: inset 0 0 0 1px #0000001f; }
+    .th .pal i:first-child { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+    .th .pal i:nth-child(4) { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+    .th .badge { grid-column: 1 / -1; justify-self: end; }
   }
 
-  /* ---------- stage: mascot + theme at a glance, then the keyboard ---------- */
-  .stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .hero { --h-fg: #1c1c1e; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 14px 16px; border-radius: 16px; color: var(--h-fg); background-color: var(--kk-board, #eee); background-image: var(--kk-board-image, none); box-shadow: var(--shadow); min-width: 0; }
-  .hero .art { height: clamp(96px, 30vw, 168px); width: auto; max-width: 100%; display: block; filter: drop-shadow(0 6px 8px #00000024); }
+  /* ---------- stage: mascot and keyboard on the theme's own board ---------- */
+  .stage { min-width: 0; container: stage / inline-size; } /* named: .phone-fit inside is a container too */
+  .board { color: var(--kk-bar-fg, #1c1c1e); background-color: var(--kk-board, #eee); background-image: var(--kk-board-image, none); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-inline: calc(-1 * var(--gutter)); padding-top: 16px; }
+  .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; padding-inline: var(--gutter); min-width: 0; }
+  .hero .art { display: block; min-width: 0; filter: drop-shadow(0 10px 12px #0000002e); }
+  .hero .art img { display: block; height: clamp(112px, 34cqw, 176px); width: auto; max-width: 100%; object-fit: contain; clip-path: inset(2px); } /* some art has stray pixels on its outermost columns */
   .hero.swap .art { animation: pop 240ms var(--ease); }
   @keyframes pop { from { opacity: 0; translate: 0 6px; scale: .96; } }
-  .hero .info { display: grid; gap: 6px; min-width: 0; }
-  .hero .eyebrow { font-size: 12px; font-weight: 500; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .hero .eyebrow b { padding: 1px 8px; border-radius: 999px; background: #ffffffb8; font-weight: 700; }
-  .hero h2 { font-size: clamp(20px, 5vw, 26px); line-height: 1.15; font-weight: 700; text-wrap: balance; }
-  .hero h2 small { font-size: 13px; font-weight: 500; opacity: .75; margin-inline-start: 6px; }
-  .hero .sub { font-size: 13px; line-height: 1.4; }
-  .hero .pal { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 4px; }
-  .hero .pal span { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; }
-  .hero .pal i { width: 22px; height: 22px; border-radius: 7px; box-shadow: inset 0 0 0 1px #0000002b; flex: none; }
-  .hero .fx { font-size: 12px; opacity: .85; }
-  @media (max-width: 399.98px) { .hero { padding: 12px; gap: 4px 12px; } }
-
-  .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  .seg { display: inline-flex; background: var(--fill); border-radius: 10px; padding: 2px; }
-  .seg button { border: 0; background: none; padding: 0 12px; min-height: 36px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--surface); box-shadow: var(--shadow); font-weight: 700; }
-  .btn { border: 0; min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--fill); font-size: 13px; font-weight: 500; cursor: pointer; transition: transform 120ms var(--ease), background-color 150ms; }
-  .btn:active { transform: scale(.97); }
-  .btn.primary { background: #1c1c1e; color: #fff; }
-  .btn:disabled { opacity: .5; cursor: default; }
-  @media (pointer: coarse) { .seg button { min-height: 44px; } .btn { min-height: 44px; } }
+  .hero .info { display: grid; gap: 4px; min-width: 0; }
+  .hero .eyebrow { font-size: .8125rem; font-weight: 500; line-height: 1.4; }
+  .hero h2 { font-size: clamp(1.75rem, 9cqw, 2.25rem); line-height: 1.1; font-weight: 900; letter-spacing: -.02em; text-wrap: balance; }
+  .hero .sub { font-size: .9375rem; line-height: 1.4; }
+  .hero .fx { font-size: .8125rem; line-height: 1.4; }
+  .stage-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-top: 12px; }
+  .stage-foot p { font-size: .8125rem; color: var(--label-2); }
+  .stage-foot .seg { margin-inline-start: auto; }
+  @media (hover: none) and (pointer: coarse) { .stage-foot p { display: none; } } /* about a computer keyboard */
 
   /* the keyboard keeps iOS key sizes and only gets narrower on a narrower phone (see --kk-w) */
   .phone-fit { container-type: inline-size; width: 100%; max-width: 393px; margin-inline: auto; }
-  .phone { width: 100%; background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+  .phone { width: 100%; background: var(--surface); color: var(--label); overflow: hidden; }
   /* themes with `glass: true` have a see-through board, so something has to sit behind it */
-  .phone.wall, .hero.wall { background: radial-gradient(circle at 16% 30%, #ffd36b 0 13%, #ffd36b00 13.3%), radial-gradient(circle at 84% 62%, #ff9db4 0 20%, #ff9db400 20.3%), radial-gradient(circle at 26% 92%, #7fe0d0 0 17%, #7fe0d000 17.3%), linear-gradient(160deg, #7cc4ff 0%, #b9b4ff 52%, #ffc7ae 100%); }
+  .phone.wall, .board.wall { background: radial-gradient(circle at 16% 30%, #ffd36b 0 13%, #ffd36b00 13.3%), radial-gradient(circle at 84% 62%, #ff9db4 0 20%, #ff9db400 20.3%), radial-gradient(circle at 26% 92%, #7fe0d0 0 17%, #7fe0d000 17.3%), linear-gradient(160deg, #7cc4ff 0%, #b9b4ff 52%, #ffc7ae 100%); }
   .phone.wall .field { background: #ffffffb3; border-bottom-color: transparent; margin: 10px 10px 14px; border-radius: 16px; }
-  .field { padding: 12px 14px; min-height: 72px; font-size: 16px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; border-bottom: 1px solid var(--hairline); outline: none; }
-  .field:empty::before { content: '여기서 바로 타이핑해 보세요 (화면 키보드 또는 실제 키보드)'; color: var(--label-2); }
+  .field { padding: 14px 16px; min-height: 76px; max-height: 144px; overflow-y: auto; overscroll-behavior: contain; font-size: 1rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; border-bottom: 1px solid var(--hairline); }
   .field .caret { display: inline-block; width: 2px; height: 1.1em; background: #2f8ae6; vertical-align: text-bottom; animation: blink 1s steps(1) infinite; }
+  .field .ph { color: var(--label-2); }
   @keyframes blink { 50% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .field .caret { animation: none; } .hero.swap .art { animation: none; } .th, .btn { transition: none; } }
-  .hint { font-size: 12px; color: var(--label-2); text-align: center; text-wrap: pretty; max-width: 393px; margin-inline: auto; line-height: 1.5; }
+  /* wider than the 393px keyboard: it no longer reaches the edges, so it gets corners of its own */
+  @container stage (min-width: 362px) {
+    .board { padding-bottom: 16px; }
+    .phone { border-radius: 20px; box-shadow: 0 0 0 1px #00000014, 0 2px 6px #0000001f, 0 18px 36px -12px #00000047; }
+  }
+  /* room around it too: the stage becomes a rounded surface */
+  @container stage (min-width: 432px) {
+    .board { margin-inline: 0; padding: 20px; gap: 20px; border-radius: var(--r-stage); }
+    .hero { padding-inline: 0; width: 100%; max-width: 393px; margin-inline: auto; }
+  }
+  /* room for both side by side: mascot above, its name anchored to the floor of the stage */
+  @container stage (min-width: 660px) {
+    .board { grid-template-columns: minmax(0, 1fr) minmax(0, 393px); gap: 24px; padding: 32px; align-items: stretch; min-height: 560px; }
+    .phone-fit { align-self: center; }
+    .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; max-width: none; margin: 0; gap: 16px; }
+    .hero .art { align-self: center; justify-self: center; }
+    .hero .art img { height: auto; max-width: min(100%, 320px); max-height: 340px; }
+    .hero h2 { font-size: clamp(2.25rem, 6.4cqw, 3.25rem); }
+    .hero .sub { font-size: 1.0625rem; }
+  }
 
-  /* ---------- report ---------- */
-  .report { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  details.panel > summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 28px; list-style: none; }
-  details.panel > summary::-webkit-details-marker { display: none; }
-  details.panel > summary::after { content: "＋"; color: var(--label-2); flex: none; }
-  details.panel[open] > summary::after { content: "－"; }
-  details.panel[open] > summary { margin-bottom: 10px; }
-  .sum-r { display: flex; gap: 10px; align-items: center; margin-inline-start: auto; }
-  .rules { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .rules th, .rules td { text-align: start; padding: 7px 6px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
-  .rules th { font-size: 11px; color: var(--label-2); font-weight: 500; }
-  .rules td.v { text-align: end; white-space: nowrap; }
-  /* rule rows are stacked at every width: the limit and measured strings are long and the column is narrow */
-  .rules thead { display: none; }
-  .rules tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--hairline); }
-  .rules td { border: 0; padding: 1px 0; }
-  .rules td.v { text-align: start; white-space: normal; font-size: 12px; color: var(--label-2); grid-column: 1; }
-  .rules td.v::before { content: attr(data-l) " "; }
-  .rules td:last-child { grid-row: 1; grid-column: 2; }
-  .st { font-weight: 700; white-space: nowrap; }
+  /* ---------- side: checks (update as you type), then the share image ---------- */
+  .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 40px 32px; align-items: start; min-width: 0; }
+  .side > section { min-width: 0; }
+  .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .lead { font-size: .8125rem; color: var(--label-2); text-wrap: pretty; }
+  .rules { width: 100%; border-collapse: collapse; }
+  .rules th, .rules td { text-align: start; padding: 8px 0; border-top: 1px solid var(--hairline); vertical-align: baseline; font-weight: 500; line-height: 1.4; }
+  .rules tr:first-child > * { border-top: 0; }
+  .rules small { display: block; font-size: .75rem; font-weight: 400; color: var(--label-2); }
+  .rules .v { text-align: end; padding-inline: 12px; }
+  .rules .r { text-align: end; white-space: nowrap; width: 1%; font-size: .8125rem; }
+  .st { font-weight: 700; }
   .st.ok { color: var(--ok); } .st.warn { color: var(--warn); } .st.bad { color: var(--bad); } .st.none { color: var(--label-2); font-weight: 400; }
-  .issues { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-  .issues li { padding: 8px 10px; border-radius: 8px; line-height: 1.45; }
+  .issues { list-style: none; display: grid; gap: 6px; font-size: .8125rem; }
+  .issues:empty { display: none; }
+  .issues li { padding: 8px 10px; border-radius: 8px; }
   .issues li.bad { background: var(--bad-bg); color: #7a1f18; }
   .issues li.warn { background: var(--warn-bg); color: #5e3d00; }
   .issues li.ok { background: var(--ok-bg); color: #145c33; }
-  .meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 13px; }
+  summary { cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; list-style: none; border-top: 1px solid var(--hairline); }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ""; width: 7px; height: 7px; margin-inline: 2px 4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: -45deg; flex: none; }
+  details[open] > summary::before { rotate: 45deg; }
+  details > :not(summary) { margin-bottom: 12px; }
+  .more { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; font-size: .8125rem; }
   .meta dt { color: var(--label-2); }
-  .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
-  .sw { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--label-2); }
-  .sw i { width: 18px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1px #0000001f; display: block; }
-  .log { font: 12px/1.5 ui-monospace, Menlo, monospace; max-height: 220px; overflow: auto; display: flex; flex-direction: column; }
+  .meta code { font-size: .75rem; }
+  .swatches { display: flex; gap: 6px 10px; flex-wrap: wrap; }
+  .sw { display: flex; align-items: center; gap: 5px; font-size: .75rem; color: var(--label-2); }
+  .sw i { width: 18px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1px #0000001f; display: block; flex: none; }
+  .log { font: .75rem/1.5 ui-monospace, Menlo, monospace; max-height: 220px; overflow: auto; overscroll-behavior: contain; }
+  .log:empty::before { content: "아직 기록이 없어요. 키보드를 치면 효과마다 한 줄씩 쌓여요."; font-family: "Noto Sans KR", system-ui, sans-serif; font-size: .8125rem; color: var(--label-2); }
   .log div { padding: 1px 0; }
   .log .bad { color: var(--bad); font-weight: 700; }
   .log .warn { color: var(--warn); }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .kv h2 { display: flex; justify-content: space-between; align-items: baseline; }
-  .kv h2 small { font-weight: 400; font-size: 12px; }
-  .kv-tabs { display: flex; margin-bottom: 10px; }
+  .kv-tabs { display: flex; }
   .kv-tabs button { flex: 1; }
-  .kv-frame { background: var(--fill); border-radius: 12px; padding: 10px; display: grid; place-items: center; }
-  #kv { display: block; max-width: 100%; max-height: min(64vh, 560px); width: auto; height: auto; border-radius: 6px; box-shadow: 0 4px 14px #0000002e; }
-  .kv-size { font-size: 12px; color: var(--label-2); margin: 6px 0 10px; text-align: center; }
-  .kv-actions { display: grid; margin-bottom: 12px; }
-  .kv-cap-l { display: block; font-size: 12px; font-weight: 700; color: var(--label-2); margin-bottom: 4px; }
-  .kv-cap { width: 100%; resize: vertical; font: inherit; font-size: 13px; line-height: 1.5; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--hairline); background: var(--bg); color: var(--label); margin-bottom: 8px; }
-  #kv-copy { width: 100%; }
-  .checks .chk { display: grid; gap: 10px; }
-  .checks h3 { font-size: 12px; font-weight: 700; color: var(--label-2); margin-top: 4px; }
-  .row-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  @media (min-width: 1400px) { .app { grid-template-columns: 248px minmax(0, 1fr) 460px; } }
-  .link { background: none; border: 0; color: var(--label-2); font-size: 12px; text-decoration: underline; cursor: pointer; min-height: 28px; padding-inline: 4px; }
+  #kv { display: block; max-width: 100%; max-height: min(64dvh, 480px); width: auto; height: auto; margin-inline: auto; border-radius: 10px; box-shadow: 0 4px 14px #0000002e; }
+  .kv-size { font-size: .75rem; color: var(--label-2); text-align: center; }
+  .kv-cap-l { font-size: .8125rem; font-weight: 500; margin-bottom: -6px; }
+  .kv-cap { display: block; resize: vertical; font-size: 1rem; padding: 9px 12px; }
+  .kv-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+
+  @media (prefers-reduced-motion: reduce) { .field .caret, .hero.swap .art { animation: none; } .th, .btn { transition: none; } }
 </style>
 </head>
 <body>
 <header>
   <h1>콩 스튜디오</h1>
-  <p>마스코트와 테마를 고르고 바로 타이핑해 보세요. 공통 규칙을 넘는 효과는 빨갛게 표시돼요.</p>
+  <form class="maker" id="maker">
+    <label class="sr-only" for="mk-text">새 테마 설명</label>
+    <div class="row">
+      <textarea id="mk-text" aria-describedby="mk-msg" rows="1" maxlength="2000" required placeholder="예: 말랑한 제주 감귤 테마"></textarea>
+      <button class="btn" id="mk-go" type="submit">테마 만들기</button>
+      <button class="btn" id="mk-fix" type="button" hidden>문제 고치기</button>
+      <button class="btn" id="mk-save" type="button" hidden>테마 파일 내려받기</button>
+    </div>
+    <p class="msg" id="mk-msg" role="status"></p>
+  </form>
 </header>
 <p class="sr-only" id="status" role="status"></p>
 <main class="app">
-  <section class="panel gallery" aria-labelledby="h-themes">
-    <h2 id="h-themes"><span>테마 <span class="num" id="t-count"></span></span><small>옆으로 밀어 보기</small></h2>
-    <div class="themes" id="themes" role="group" aria-label="테마 선택"></div>
-    <div class="list-actions">
-      <button class="btn" id="run-all" type="button">전체 테마 자동 검사</button>
+  <section class="gallery" aria-labelledby="h-themes">
+    <div class="bar">
+      <h2 id="h-themes">테마<span class="num" id="t-count"></span></h2>
+      <button class="btn" id="run-all" type="button">전체 자동 검사</button>
     </div>
+    <div class="themes" id="themes" role="group" aria-label="테마 선택"></div>
   </section>
 
   <section class="stage" aria-label="미리보기">
-    <div class="hero" id="hero"></div>
-    <div class="controls">
+    <div class="board" id="board">
+      <div class="hero" id="hero"></div>
+      <div class="phone-fit">
+        <div class="phone">
+          <div class="field" id="field" tabindex="0" role="region" aria-label="입력한 글" aria-live="polite"></div>
+          <div id="kb"></div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-foot">
+      <p>컴퓨터 키보드로도 칠 수 있어요.</p>
       <div class="seg" role="group" aria-label="키 소리">
-        <button type="button" data-snd="1" aria-pressed="true">소리 켬</button><button type="button" data-snd="0">끔</button>
-      </div>
-      <button class="btn primary" id="run" type="button">이 테마 자동 검사</button>
-    </div>
-    <div class="phone-fit">
-      <div class="phone">
-        <div class="field" id="field" aria-live="polite"></div>
-        <div id="kb"></div>
+        <button type="button" data-snd="1" aria-pressed="true">소리 켬</button><button type="button" data-snd="0" aria-pressed="false">끔</button>
       </div>
     </div>
-    <p class="hint">자동 검사는 탭 · 단어(스페이스) · 보내기(리턴) · 빠른 연타를 여러 번 실행해서 가장 긴 값을 잽니다. 직접 타이핑한 결과도 표에 함께 쌓여요.</p>
   </section>
 
-  <section class="report" aria-label="공유 이미지와 검사">
-    <div class="panel kv">
-      <h2>Key Visual <small>자동 생성</small></h2>
-      <div class="seg kv-tabs" role="group" aria-label="공유할 곳">
-        <button type="button" data-kv="x" aria-pressed="true">X</button><button type="button" data-kv="reddit">Reddit</button><button type="button" data-kv="tiktok">TikTok</button>
+  <div class="side">
+    <section aria-labelledby="h-checks">
+      <div class="bar">
+        <h2 id="h-checks">규칙 검사</h2>
+        <span class="badge none" id="issue-n"></span>
       </div>
-      <div class="kv-frame"><canvas id="kv" role="img" aria-label="공유용 Key Visual 미리보기"></canvas></div>
-      <p class="kv-size num" id="kv-size"></p>
-      <div class="kv-actions">
-        <button class="btn primary" id="kv-save" type="button">이미지 저장 (PNG)</button>
+      <div class="stack">
+        <button class="btn primary" id="run" type="button">이 테마 자동 검사</button>
+        <p class="lead">탭, 단어, 보내기, 빠른 연타를 여러 번 실행해 가장 긴 값을 재요. 직접 친 결과도 아래에 바로 쌓여요.</p>
+        <ul class="issues" id="issues" aria-label="문제와 확인 사항"></ul>
+        <table class="rules">
+          <caption class="sr-only">규칙별 기준과 측정값</caption>
+          <thead class="sr-only"><tr><th scope="col">규칙과 기준</th><th scope="col">측정</th><th scope="col">결과</th></tr></thead>
+          <tbody id="rules"></tbody>
+        </table>
+        <div class="more">
+          <details><summary>테마 정보</summary><dl class="meta" id="meta"></dl></details>
+          <details><summary>효과 기록</summary><div class="log" id="log" tabindex="0" role="region" aria-label="효과 기록"></div><button class="link" id="reset" type="button">측정값과 기록 지우기</button></details>
+        </div>
       </div>
-      <label class="kv-cap-l" for="kv-cap">게시글 문구</label>
-      <textarea id="kv-cap" class="kv-cap" rows="4" readonly></textarea>
-      <button class="btn" id="kv-copy" type="button">문구 복사</button>
-      <p class="sr-only" id="kv-status" role="status"></p>
-    </div>
-    <details class="panel checks">
-      <summary><span id="r-title">검사 상세</span><span class="sum-r"><span class="badge none" id="issue-n"></span></span></summary>
-      <div class="chk">
-        <div class="row-h"><h3>규칙</h3><button class="link" id="reset" type="button">기록 지우기</button></div>
-        <table class="rules"><thead><tr><th>규칙</th><th>한도</th><th>측정</th><th>결과</th></tr></thead><tbody id="rules"></tbody></table>
-        <h3>문제와 확인 사항</h3>
-        <ul class="issues" id="issues"></ul>
-        <h3>테마 정보</h3>
-        <dl class="meta" id="meta"></dl>
-        <h3>효과 기록</h3>
-        <div class="log" id="log"></div>
+    </section>
+    <section aria-labelledby="h-kv">
+      <div class="bar"><h2 id="h-kv">공유 이미지</h2></div>
+      <div class="stack">
+        <div class="seg kv-tabs" role="group" aria-label="공유할 곳">
+          <button type="button" data-kv="x" aria-pressed="true">X</button><button type="button" data-kv="reddit" aria-pressed="false">Reddit</button><button type="button" data-kv="tiktok" aria-pressed="false">TikTok</button>
+        </div>
+        <canvas id="kv" role="img" aria-label="공유 이미지 미리보기"></canvas>
+        <p class="kv-size num" id="kv-size"></p>
+        <label class="kv-cap-l" for="kv-cap">게시글 문구</label>
+        <textarea id="kv-cap" class="kv-cap" rows="4" readonly></textarea>
+        <div class="kv-actions">
+          <button class="btn" id="kv-save" type="button">이미지 저장</button>
+          <button class="btn" id="kv-copy" type="button">문구 복사</button>
+        </div>
+        <p class="sr-only" id="kv-status" role="status"></p>
       </div>
-    </details>
-  </section>
+    </section>
+  </div>
 </main>
 
 <script src="_core.js"></script>
@@ -254,7 +314,7 @@ const blank = () => ({ fx: {}, peak: 0, dropped: 0, props: new Set(), moved: [],
 const m = (id) => (M[id] ||= blank());
 
 /* ---------- keyboard ---------- */
-const render = () => { $('field').innerHTML = esc(S.text) + '<span class="caret"></span>'; };
+const render = () => { $('field').innerHTML = (S.text ? esc(S.text) : '') + '<span class="caret"></span>' + (S.text ? '' : '<span class="ph">여기에 쳐 보세요</span>'); $('field').scrollTop = 1e6; };
 let kb;
 function onFx(e) {
   const r = m(e.theme);
@@ -288,7 +348,8 @@ function mount() {
 // Physical keyboard types too.
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || S.running) return;
-  if (e.target.closest && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+  if (e.target.closest && e.target.closest('textarea, input')) return; // 글을 쓰는 칸에서는 키보드 미리보기로 보내지 않는다
+  if (e.target.closest && e.target.closest('button, summary') && (e.key === ' ' || e.key === 'Enter')) return;
   if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') { e.preventDefault(); kb.typeChar(e.key); }
 });
 
@@ -450,8 +511,9 @@ async function autoTest(id) {
   S.running = false;
   setBusy(false);
   report();
+  { const v = verdict(id), n = v.issues.length, c = t0(id).character || {}; $('status').textContent = `${c.name || id} 검사 끝: ${ST_KO[v.worst]}${n ? ` ${n}건` : ''}`; }
 }
-function setBusy(b) { ['run', 'run-all'].forEach((x) => ($(x).disabled = b)); $('run').textContent = b ? '검사 중…' : '이 테마 자동 검사'; }
+function setBusy(b) { ['run', 'run-all'].forEach((x) => ($(x).disabled = b)); $('themes').classList.toggle('busy', b); $('run').textContent = b ? '검사 중…' : '이 테마 자동 검사'; }
 
 /* ---------- verdicts ---------- */
 function verdict(id) {
@@ -495,7 +557,7 @@ function verdict(id) {
     if (k.minScale < KM.minScale - 0.004) over.push(`${Math.round(k.minScale * 100)}%까지 작아짐 (한도 ${Math.round(KM.minScale * 100)}%)`);
     if (k.ms > KM.maxMs + FRAME_SLACK) over.push(`${Math.round(k.ms)}ms 동안 제자리 아님 (한도 ${KM.maxMs}ms)`);
     const layoutBad = r.moved.some((m) => m.startsWith('키 배치가'));
-    rows.push({ label: '키 배치 고정', lim: '항상', val: !seen ? '–' : layoutBad ? '바뀜' : '그대로', st: !seen ? 'none' : layoutBad ? 'bad' : 'ok' });
+    rows.push({ label: '키 배치 고정', lim: '그대로', val: !seen ? '–' : layoutBad ? '바뀜' : '그대로', st: !seen ? 'none' : layoutBad ? 'bad' : 'ok' });
     const moved = k.dx > 0.3 || k.down > 0.3 || k.up > 0.3 || k.minScale < 0.996 || k.maxScale > 1.004 || k.rot > 0.3;
     rows.push({ label: '키 눌림 움직임', lim: `≥ ${Math.round(KM.minScale * 100)}% · ↓${KM.maxDownPx}px · ${KM.maxMs}ms`, val: !seen ? '–' : moved ? `${Math.round(k.minScale * 100)}% · ↓${k.down.toFixed(1)}px · ${Math.round(k.ms)}ms` : '없음', st: !seen ? 'none' : (over.length || r.moved.some((m) => !m.startsWith('키 배치가'))) ? 'bad' : 'ok' });
     if (over.length) issues.push({ level: 'bad', msg: `키가 너무 많이 움직여요: ${over.join(', ')}. 손에 익은 위치로 칠 때 오타가 날 수 있어요.` });
@@ -544,7 +606,7 @@ function list() {
     return `<button class="th" type="button" data-id="${esc(t.id)}" aria-pressed="${t.id === S.theme}" aria-label="${esc((ch.name || t.id) + ' · ' + (t.name || '') + ' · 검사 ' + ST_KO[v.worst])}">
       <img src="${esc(ch.art || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==')}" alt="" width="56" height="56">
       <span class="nm">${esc(ch.name || t.id)}<small>${esc(t.name || '')}</small></span>
-      <span class="pal" aria-hidden="true">${PAL.map(([k]) => (t.style && t.style[k]) ? `<i style="background:${esc(t.style[k])}"></i>` : '').join('')}<span class="badge ${v.worst}">${ST_KO[v.worst]}</span></span></button>`;
+      <span class="pal" aria-hidden="true">${PAL.map(([k]) => (t.style && t.style[k]) ? `<i style="background:${esc(t.style[k])}"></i>` : '').join('')}${v.worst === 'none' ? '' : `<span class="badge ${v.worst}">${ST_KO[v.worst]}</span>`}</span></button>`;
   }).join('');
   if (focusId) { const n = document.querySelector(`.th[data-id="${CSS.escape(focusId)}"]`); if (n) n.focus({ preventScroll: true }); }
 }
@@ -611,7 +673,7 @@ async function kv() {
   $('kv-size').textContent = `${f.label} · ${W}×${H}px`;
   const FAM = '"Noto Sans KR", system-ui, sans-serif';
   const fg = st['--kk-key-fg'] || '#1c1c1e';
-  const accent = hexes(st['--kk-accent'])[0] || fg;
+  const ink = st['--kk-bar-fg'] || '#1c1c1e'; // text on the board; fg is only readable on keycaps
   try { await Promise.all([document.fonts.load(`700 40px ${FAM}`), document.fonts.load(`500 40px ${FAM}`)]); } catch (e) {}
   const [art, pat] = await Promise.all([ch.art ? loadImg(ch.art) : null, (() => { const m = String(st['--kk-board-image'] || '').match(/^url\((["'])([\s\S]*)\1\)$/); return m ? loadImg(m[2]) : null; })()]);
   const caps = {};
@@ -632,10 +694,11 @@ async function kv() {
     });
   }
   if (pat) { const p = ctx.createPattern(pat, 'repeat'); if (p.setTransform) p.setTransform(new DOMMatrix().scale(W / 600)); ctx.fillStyle = p; ctx.fillRect(0, 0, W, H); }
-  // soft light behind the mascot
+  // soft light behind the mascot (weaker on dark boards, where a strong glow would wash out the light text)
+  const inkHex = hexes(st['--kk-bar-fg'])[0], darkBoard = !!inkHex && hexRgb(inkHex).reduce((a, b) => a + b) > 382;
   const cx = portrait ? W / 2 : W * 0.72, cy = portrait ? H * 0.26 : H * 0.46;
   const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.42);
-  rg.addColorStop(0, 'rgba(255,255,255,.75)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+  rg.addColorStop(0, `rgba(255,255,255,${darkBoard ? .3 : .75})`); rg.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
   // keyboard along the bottom
   const keyH = portrait ? 118 : H * 0.1, gap = portrait ? 14 : W * 0.0075;
@@ -651,30 +714,31 @@ async function kv() {
     const ah = portrait ? 680 : H * 0.84, aw = ah * art.naturalWidth / art.naturalHeight;
     const ax = portrait ? (W - aw) / 2 : W * 0.72 - aw / 2, ay = portrait ? 150 : H * 0.04;
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = ah * 0.05; ctx.shadowOffsetY = ah * 0.025;
-    ctx.drawImage(art, ax, ay, aw, ah); ctx.restore();
+    { const e = 4; ctx.drawImage(art, e, e, art.naturalWidth - e * 2, art.naturalHeight - e * 2, ax, ay, aw, ah); } // skip stray pixels on the outermost columns
+    ctx.restore();
   }
   // text
-  ctx.fillStyle = fg; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = ink; ctx.textBaseline = 'alphabetic';
   const tx = portrait ? W / 2 : W * 0.06, tw = portrait ? W - 160 : W * 0.46;
   ctx.textAlign = portrait ? 'center' : 'left';
-  let ty = portrait ? 930 : H * 0.2;
+  let ty = portrait ? 885 : H * 0.2;
   const chip = `${ch.rarity || ''}${ch.rarity && ch.label ? ' · ' : ''}${ch.label || ''}`;
   if (chip) {
     const cs = portrait ? 40 : W * 0.019; ctx.font = `700 ${cs}px ${FAM}`;
     const cw = ctx.measureText(chip).width + cs * 1.4, cxx = portrait ? tx - cw / 2 : tx;
-    ctx.fillStyle = 'rgba(255,255,255,.8)'; rr(ctx, cxx, ty - cs * 1.05, cw, cs * 1.6, cs * 0.8); ctx.fill();
-    ctx.fillStyle = fg; ctx.textAlign = 'left'; ctx.fillText(chip, cxx + cs * 0.7, ty + cs * 0.02);
+    ctx.globalAlpha = 0.16; rr(ctx, cxx, ty - cs * 1.05, cw, cs * 1.6, cs * 0.8); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.textAlign = 'left'; ctx.fillText(chip, cxx + cs * 0.7, ty + cs * 0.02);
     ctx.textAlign = portrait ? 'center' : 'left'; ty += cs * 1.9;
   }
   const nm = ch.name || t.id, ns = fitText(ctx, nm, tw, portrait ? 150 : W * 0.085, 700, FAM);
-  ty += ns * 0.8; ctx.font = `700 ${ns}px ${FAM}`; ctx.fillStyle = fg; ctx.fillText(nm, tx, ty);
+  ty += ns * 0.8; ctx.font = `700 ${ns}px ${FAM}`; ctx.fillStyle = ink; ctx.fillText(nm, tx, ty);
   const sub = [ch.en, t.name].filter(Boolean).join('  ·  ');
   const ss = fitText(ctx, sub, tw, portrait ? 52 : W * 0.026, 500, FAM);
   ty += ss * 1.5; ctx.globalAlpha = 0.8; ctx.font = `500 ${ss}px ${FAM}`; ctx.fillText(sub, tx, ty); ctx.globalAlpha = 1;
   const fx = (t.fxNames || [])[1];
-  if (fx) { const fs = fitText(ctx, fx, tw, portrait ? 44 : W * 0.021, 500, FAM); ty += fs * 1.9; ctx.fillStyle = accent; ctx.font = `700 ${fs}px ${FAM}`; ctx.fillText(fx, tx, ty); }
+  if (fx) { const fs = fitText(ctx, fx, tw, portrait ? 44 : W * 0.021, 500, FAM); ty += fs * 1.9; ctx.font = `700 ${fs}px ${FAM}`; ctx.fillText(fx, tx, ty); }
   // brand mark
-  ctx.fillStyle = fg; ctx.globalAlpha = 0.7; ctx.textAlign = portrait ? 'center' : 'left';
+  ctx.fillStyle = ink; ctx.globalAlpha = 0.7; ctx.textAlign = portrait ? 'center' : 'left';
   const bs = portrait ? 38 : W * 0.016; ctx.font = `700 ${bs}px ${FAM}`;
   ctx.fillText('KeyKong · 콩 키보드', portrait ? W / 2 : W * 0.06, portrait ? 110 : H * 0.07 + bs * 0.3); ctx.globalAlpha = 1;
   kvCaption();
@@ -713,18 +777,17 @@ const PAL = [['--kk-board', '보드'], ['--kk-key', '키'], ['--kk-mod', '기능
 // Mascot + theme at a glance: art, names, rarity and the four surface colours, tinted with the theme's own board.
 function hero(swap) {
   const t = KKThemes.get(S.theme), ch = t.character || {}, st = t.style || {};
-  const el = $('hero');
-  ['--kk-board', '--kk-board-image'].forEach((k) => el.style.setProperty(k, st[k] || ''));
-  el.classList.toggle('wall', !!t.glass);
+  const el = $('hero'), board = $('board');
+  // text on the board uses the theme's board text colour (--kk-bar-fg); --kk-key-fg is only readable on keycaps
+  ['--kk-board', '--kk-board-image', '--kk-bar-fg'].forEach((k) => board.style.setProperty(k, st[k] || ''));
+  board.classList.toggle('wall', !!t.glass);
   document.querySelector('.phone').classList.toggle('wall', !!t.glass);
-  el.style.setProperty('--h-fg', st['--kk-key-fg'] || '#1c1c1e');
-  el.innerHTML = `${ch.art ? `<img class="art" src="${esc(ch.art)}" alt="${esc(ch.name || t.id)} 마스코트" width="140" height="168">` : ''}
+  el.innerHTML = `${ch.art ? `<span class="art"><img src="${esc(ch.art)}" alt="${esc(ch.name || t.id)} 마스코트"></span>` : ''}
     <div class="info">
-      <div class="eyebrow">${ch.rarity ? `<b>${esc(ch.rarity)}</b>` : ''}<span>${esc(ch.label || '')}</span></div>
-      <h2>${esc(ch.name || t.id)}<small>${esc(ch.en || '')}</small></h2>
-      <p class="sub">${esc(t.name || '')}</p>
-      <div class="pal">${PAL.map(([k, n]) => st[k] ? `<span><i style="background:${esc(st[k])}"></i>${n}</span>` : '').join('')}</div>
-      <p class="fx">효과 · ${esc((t.fxNames || [])[1] || '–')}</p>
+      <p class="eyebrow">${esc([ch.rarity, ch.label].filter(Boolean).join(' · '))}</p>
+      <h2>${esc(ch.name || t.id)}</h2>
+      <p class="sub">${esc([ch.en, t.name].filter(Boolean).join(' · '))}</p>
+      <p class="fx">타이핑 효과: ${esc((t.fxNames || [])[1] || '–')}</p>
     </div>`;
   if (swap) { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
   kvDraw();
@@ -732,14 +795,13 @@ function hero(swap) {
 function report() {
   const t = KKThemes.get(S.theme);
   const v = verdict(S.theme);
-  $('r-title').textContent = `규칙 검사 — ${(t.character && t.character.name) || t.id}`;
-  $('rules').innerHTML = v.rows.map((r) => `<tr><td>${esc(r.label)}</td><td class="v num" data-l="한도">${esc(r.lim)}</td><td class="v num" data-l="측정">${esc(r.val)}</td><td><span class="st ${r.st}">${ST_KO[r.st]}</span></td></tr>`).join('');
+  $('rules').innerHTML = v.rows.map((r) => `<tr><th scope="row">${esc(r.label)}<small class="num">기준 ${esc(r.lim)}</small></th><td class="v num">${r.st === 'none' ? '' : esc(r.val)}</td><td class="r"><span class="st ${r.st}">${ST_KO[r.st]}</span></td></tr>`).join('');
   const nIssue = v.issues.filter((i) => i.level !== 'ok').length;
-  $('issue-n').className = 'badge ' + (v.issues.some((i) => i.level === 'bad') ? 'bad' : nIssue ? 'warn' : 'none');
-  $('issue-n').textContent = nIssue ? `${nIssue}건` : '없음';
+  $('issue-n').className = 'badge ' + (v.issues.some((i) => i.level === 'bad') ? 'bad' : nIssue ? 'warn' : v.worst);
+  $('issue-n').textContent = nIssue ? `${ST_KO[v.worst]} ${nIssue}건` : ST_KO[v.worst];
   $('issues').innerHTML = v.issues.length
     ? v.issues.map((i) => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')
-    : `<li class="${m(S.theme).tested ? 'ok' : 'warn'}">${m(S.theme).tested ? '문제 없음. 모든 공통 규칙 안에 있어요.' : '아직 측정 전이에요. 타이핑하거나 “이 테마 자동 검사”를 눌러 보세요.'}</li>`;
+    : m(S.theme).tested ? '<li class="ok">문제 없음. 모든 공통 규칙 안에 있어요.</li>' : '';
   const ch = t.character || {};
   const sw = ['--kk-board', '--kk-key', '--kk-mod', '--kk-ret', '--kk-accent'].map((k) => [k, t.style && t.style[k]]).filter(([, c]) => c);
   const pressC = typeof t.press === 'function' ? [0, 1, 2, 3].map((i) => t.press(i)) : [t.press];
@@ -792,12 +854,89 @@ $('run-all').addEventListener('click', async () => {
 });
 $('reset').addEventListener('click', () => { M[S.theme] = blank(); $('log').replaceChildren(); report(); });
 
-// wide screens show every report panel; on a phone only the first two stay open
-if (matchMedia('(min-width: 760px)').matches) document.querySelectorAll('details[data-wide-open]').forEach((d) => (d.open = true));
+/* ---------- maker: /api/theme writes one theme file; the same lint + auto test as every other theme judges it ---------- */
+const MK = { file: null, busy: false }; // file: { id, code, description, problems }
+const say = (msg, bad) => { $('mk-msg').textContent = msg; $('mk-msg').classList.toggle('bad', !!bad); };
+async function askServer(body, doing) {
+  const res = await fetch(location.origin + '/api/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!res.ok || !/ndjson/.test(res.headers.get('content-type') || '')) {
+    const text = await res.text(); let msg = '';
+    try { msg = JSON.parse(text).message; } catch (e) { if (/^text\/plain/.test(res.headers.get('content-type') || '')) msg = text; }
+    throw new Error(res.status === 404 ? '이 주소에서는 테마 만들기를 쓸 수 없어요.' : msg || '서버에서 답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) throw new Error('연결이 중간에 끊겼어요. 다시 시도해 주세요.');
+    buf += value;
+    const lines = buf.split('\n'); buf = lines.pop();
+    for (const line of lines) {
+      const o = JSON.parse(line);
+      if (o.type === 'progress') say(o.chars ? `${doing} ${o.chars.toLocaleString()}자 썼어요.` : `${doing} 1~3분쯤 걸려요.`);
+      else if (o.type === 'error') throw new Error(o.message);
+      else if (o.type === 'done') return o;
+    }
+  }
+}
+// Registers the file and measures it. Returns the violations; the mascot picture is made separately, so it is not one of them.
+async function tryTheme({ code, problems }, known) {
+  if (problems.length) return { problems };
+  let t = null;
+  try { new Function('KKThemes', code)({ register: (x) => { t = x; } }); } catch (e) { return { problems: [`실행 오류: ${e.message}`] }; }
+  if (!t) return { problems: ['KKThemes.register가 불리지 않음'] };
+  const errs = KKThemes.lint(t).filter((l) => l.level === 'error').map((l) => l.msg);
+  if (KKThemes.get(t.id) && t.id !== known) errs.push(`이미 있는 id: ${t.id}`);
+  if (errs.length) return { problems: errs };
+  while (S.running) await wait(300); // 다른 자동 검사가 끝난 뒤에
+  KKThemes.register(t);
+  KKSound.reload(); kb.fx.reload(); delete ART[t.id]; delete M[t.id];
+  say('만든 테마를 자동 검사하고 있어요.');
+  await autoTest(t.id);
+  hero();
+  return { id: t.id, problems: verdict(t.id).issues.filter((i) => i.level === 'bad' && !i.msg.startsWith('마스코트:')).map((i) => i.msg) };
+}
+async function make(description, prev) {
+  if (MK.busy) return;
+  MK.busy = true; $('mk-go').disabled = $('mk-fix').disabled = true;
+  try {
+    let file = prev;
+    // 한 번 만들고, 위반이 있으면 한 번까지 스스로 고친다. 그 뒤로는 비용이 드니 사용자가 정한다.
+    for (let turn = prev ? 1 : 0; turn < 2; turn++) {
+      const r = file
+        ? await askServer({ description, code: file.code, problems: file.problems.slice(0, 40).map((p) => p.slice(0, 1000)) }, '검사에 걸린 곳을 고치고 있어요.')
+        : await askServer({ description, taken: KKThemes.ids() }, '테마를 만들고 있어요.');
+      const known = file && file.id;
+      const v = await tryTheme(r, known);
+      file = { id: v.id || known, code: r.code, description, problems: v.problems };
+      MK.file = file; // 다음 단계에서 실패해도 받은 파일은 남긴다
+      if (!v.problems.length) break;
+    }
+    const n = file.problems.length;
+    say(n ? `테마를 만들었지만 문제가 ${n}건 남았어요: ${file.problems.join(' / ')}`
+      : `완성했어요. 새로고침하면 사라지니 파일을 내려받아 두세요. 마스코트 그림(assets/${file.id}.png)은 따로 만들어야 하고, 그림을 넣기 전까지는 검사에 “위반”으로 나와요.`, n);
+  } catch (e) {
+    say(e instanceof TypeError ? '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.' : e.message, true);
+  } finally {
+    MK.busy = false; $('mk-go').disabled = $('mk-fix').disabled = false;
+    $('mk-save').hidden = !MK.file; $('mk-fix').hidden = !(MK.file && MK.file.problems.length);
+  }
+}
+$('maker').addEventListener('submit', (e) => { e.preventDefault(); const d = $('mk-text').value.trim(); if (d) make(d); });
+$('mk-fix').addEventListener('click', () => make(MK.file.description, MK.file));
+$('mk-save').addEventListener('click', () => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([MK.file.code], { type: 'text/javascript' }));
+  a.download = `${MK.file.id || 'new-theme'}.js`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+// 그림이 아직 없는 테마는 깨진 그림 표시 대신 빈 자리로 둔다
+addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement) e.target.style.visibility = 'hidden'; }, true);
+
 render();
 mount();
 report();
 hero();
+// a theme opened by link can sit past the end of the strip
+{ const strip = $('themes'), card = strip.querySelector('[aria-pressed="true"]'); if (card) strip.scrollLeft = card.offsetLeft - strip.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2; }
 }
 </script>
 </body>
