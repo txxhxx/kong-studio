@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { denied } from './server/auth.mjs';
 import { listJs } from './server/themes.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -31,9 +30,6 @@ http.createServer((req, res) => {
   let url;
   try { url = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { return send(400, 'bad request'); }
   if (url.includes('\0')) return send(400, 'bad request');
-  // KONG_PASSWORD를 정해 두면 로컬에서도 접속할 때 묻는다. 테마 생성은 비밀번호가 있어야만 열린다.
-  const no = process.env.KONG_PASSWORD ? denied(req.headers.authorization) : null;
-  if (no) { res.writeHead(no.status, Object.fromEntries(no.headers)); return no.text().then((t) => res.end(t)); }
   if (Object.hasOwn(API, url)) {
     return void api(url, req, res).catch((e) => { console.error(e); res.headersSent ? res.destroy() : send(500, 'server error'); });
   }

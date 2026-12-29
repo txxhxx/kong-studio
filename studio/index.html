@@ -942,6 +942,7 @@ function report() {
   $('meta').innerHTML = `
     <dt>id</dt><dd><code>${esc(t.id)}</code> · <code>themes/${esc(t.id)}.js</code></dd>
     <dt>캐릭터</dt><dd>${esc(ch.name || '–')} (${esc(ch.en || '')}) · ${esc(ch.rarity || '')} · ${esc(ch.label || '')}</dd>
+    <dt>언어별 이름</dt><dd>${LANGS.map(([k, label]) => [label, nameIn(ch, k)]).filter(([, n]) => n).map(([label, n]) => `${label} ${esc(n)}`).join(' · ')}</dd>
     <dt>재질</dt><dd>${esc(ch.material || '– (MASCOT.md 참고)')}</dd>
     <dt>효과 이름</dt><dd>${esc((t.fxNames || [])[1] || '–')}</dd>
     <dt>색</dt><dd class="swatches">${sw.map(([k, c]) => `<span class="sw"><i style="background:${esc(c)}"></i>${esc(k.replace('--kk-', ''))}</span>`).join('')}${pressC.map((c) => `<span class="sw"><i style="background:${esc(c)}"></i>press</span>`).join('')}</dd>
@@ -1039,6 +1040,7 @@ async function tryTheme({ code, problems }, known) {
 }
 async function make(description, prev) {
   if (MK.busy) return;
+  if (['none', 'bad'].includes($('api-btn').dataset.state)) return apiOpen(); // 키를 넣어야 만들 수 있다. 쓴 설명은 그대로 남는다
   MK.busy = true; $('mk-go').disabled = $('mk-fix').disabled = true;
   try {
     let file = prev;
@@ -1072,16 +1074,16 @@ $('mk-save').addEventListener('click', () => {
 });
 
 /* ---------- API connection: /api/key checks the key and keeps it in a cookie this page cannot read ---------- */
-const API_KO = { ok: 'API 연결됨', none: 'API 연결 안 됨', bad: 'API 키 오류', unknown: 'API 확인 실패' };
+const API_KO = { ok: 'API 연결됨', none: 'API 키 넣기', bad: 'API 키 오류', unknown: 'API 확인 실패' };
 let apiSeq = 0; // 늦게 온 이전 응답이 새 상태를 덮지 않게
-function apiShow({ state, mine }, why) {
+function apiShow({ state }, why) {
   $('api-btn').dataset.state = state;
   $('api-btn').textContent = API_KO[state];
-  $('api-off').hidden = !mine;
+  if (state !== 'unknown') $('api-off').hidden = state === 'none'; // 확인하지 못했을 때는 그대로 둔다
   $('api-now').textContent = why || {
-    ok: mine ? '내 키로 연결되어 있어요. 새 키를 넣으면 바뀌어요.' : '서버에 등록된 키로 연결되어 있어요. 내 키를 넣으면 이 브라우저에서는 그 키를 써요.',
+    ok: '내 키로 연결되어 있어요. 새 키를 넣으면 바뀌어요.',
     none: '아직 연결되지 않았어요. 키를 넣으면 테마를 만들 수 있어요.',
-    bad: (mine ? '저장된 키가' : '서버에 등록된 키가') + ' 더 이상 통하지 않아요. 새 키를 넣어 주세요.',
+    bad: '저장된 키가 더 이상 통하지 않아요. 새 키를 넣어 주세요.',
     unknown: '연결 상태를 확인하지 못했어요. 잠시 뒤 다시 열어 보세요.',
   }[state];
 }
@@ -1097,7 +1099,7 @@ const apiErr = (msg) => { $('api-err').textContent = msg; $('api-key').setAttrib
 async function apiCheck() {
   const seq = ++apiSeq;
   let r, why;
-  try { r = await apiCall('GET'); } catch (e) { r = { state: 'unknown', mine: !$('api-off').hidden }; why = apiWhy(e); }
+  try { r = await apiCall('GET'); } catch (e) { r = { state: 'unknown' }; why = apiWhy(e); }
   if (seq === apiSeq) apiShow(r, why);
 }
 async function apiChange(btn, doing, method, body) {
@@ -1107,7 +1109,8 @@ async function apiChange(btn, doing, method, body) {
   catch (e) { apiErr(apiWhy(e)); apiCheck(); return false; }
   finally { btn.textContent = label; $('api-go').disabled = $('api-off').disabled = false; }
 }
-$('api-btn').addEventListener('click', () => { apiErr(''); $('api-dlg').showModal(); $('api-key').focus(); if (!$('api-go').disabled) apiCheck(); });
+function apiOpen() { apiErr(''); $('api-dlg').showModal(); $('api-key').focus(); if (!$('api-go').disabled) apiCheck(); }
+$('api-btn').addEventListener('click', apiOpen);
 $('api-close').addEventListener('click', () => $('api-dlg').close());
 $('api-dlg').addEventListener('close', () => { $('api-key').value = ''; });
 $('api-form').addEventListener('submit', async (e) => {
