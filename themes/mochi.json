@@ -1,0 +1,91 @@
+{
+  "id": "mochi",
+  "name": "Soft Mochi",
+  "fxNames": ["Flour puff", "Mochi pull"],
+  "character": {
+    "name": "모찌콩",
+    "en": "Mochi",
+    "label": "딸기 찹쌀떡",
+    "rarity": "일반",
+    "art": "assets/mochi.png",
+    "material": "빛이 속까지 은은하게 스미는 말랑한 흰 찹쌀떡, 표면에 고운 쌀가루. 포인트 소품은 위로 빼꼼 나온 딸기 하나",
+    "prompt": "A small cute creature whose whole body is a single strawberry daifuku mochi, made of soft translucent white rice cake with subsurface glow and a fine dusting of rice flour. One-piece plump low dome silhouette that sags slightly wider at the bottom, slightly asymmetric, body and face are the same shape, no separate head, no limbs. Two tiny glossy burgundy-black round bead eyes and one tiny simple smile line, placed on the smooth empty front. Mostly warm white with a single accent color strawberry red. One small accent: the tip of a single strawberry with tiny golden seeds peeking out of the top, no leaves. Hand-sculpted high-end 3D character, physically based materials, visible micro texture, soft studio lighting with large softbox and gentle rim light, front view, full body, centered, isolated on a transparent background, no text, no logo, no border."
+  },
+  "pattern": "mochi",
+  "radius": 13,
+  "legendShift": 2,
+  "colors": { "board": "#f7f6f5", "pop": "#ffffff", "bar": "#3b2a2a", "barDivider": "#3b2a2a24", "icon": "#7d6f6b", "accent": "#d5303f", "press": "#d8cac4" },
+  "keys": {
+    "key": {
+      "fill": ["#ffffff", "#fdfcfb"],
+      "text": "#3b2a2a",
+      "lip": { "color": "#dfdbd8", "height": 3 },
+      "shadow": { "color": "#5a463f33", "y": 1, "blur": 3 }
+    },
+    "mod": {
+      "fill": ["#eeebea", "#e6e3e1"],
+      "text": "#3b2a2a",
+      "lip": { "color": "#cfcac7", "height": 3 },
+      "shadow": { "color": "#5a463f33", "y": 1, "blur": 3 }
+    },
+    "ret": {
+      "fill": ["#dc3a48", "#cf2b3a"],
+      "text": "#ffffff",
+      "lip": { "color": "#a81c2b", "height": 3 },
+      "shadow": { "color": "#8a182647", "y": 1, "blur": 3 }
+    }
+  },
+  "palette": { "a": "#d5303f", "dough": "#ffffff", "edge": "#cfc2bb", "pull": "#fffdfb", "flour": "#ffffff", "blush": "#e6dcd6" },
+  "effects": {
+    "tap": {
+      "maxPull": 150,
+      "pullH": 28,
+      "thin": 0.5,
+      "pullDur": 340,
+      "blobW": 34,
+      "blobH": 24,
+      "lift": 2,
+      "blobDur": 380,
+      "puffs": 4,
+      "size": [4, 8],
+      "reachX": [-28, 28],
+      "rise": [16, 30],
+      "fall": [10, 20],
+      "dur": [400, 520]
+    },
+    "word": { "w": 46, "h": 38, "hop": 24, "lift": 6, "dur": 660, "puffs": 6, "size": [4, 7], "reachX": [-46, 46], "rise": [6, 16], "fall": 12, "puffDelay": 140, "puffDur": [400, 500] },
+    "send": {
+      "mochis": 5,
+      "w": 52,
+      "h": 43,
+      "hop": [70, 120],
+      "stagger": 60,
+      "dur": 640,
+      "flakes": 24,
+      "size": [4, 9],
+      "x": [6, 387],
+      "y": [-10, 50],
+      "driftX": [-22, 22],
+      "drop": [150, 240],
+      "flakeDur": [680, 780],
+      "flakeDelay": [0, 150]
+    }
+  },
+  "sounds": {
+    "letter": [
+      { "wave": "sine", "f": 300, "jitter": 0.08, "to": 540, "dur": 58, "vol": 0.5 },
+      { "noise": "lowpass", "f": 900, "dur": 26, "vol": 0.2 }
+    ],
+    "space": [
+      { "wave": "sine", "f": 210, "jitter": 0.04, "to": 400, "dur": 85, "vol": 0.55 },
+      { "noise": "lowpass", "f": 700, "dur": 40, "vol": 0.22 }
+    ],
+    "delete": [{ "wave": "sine", "f": 430, "jitter": 0.04, "to": 230, "dur": 60, "vol": 0.45 }],
+    "mod": [{ "wave": "sine", "f": 260, "jitter": 0.04, "to": 380, "dur": 55, "vol": 0.42 }],
+    "return": [
+      { "wave": "sine", "f": 220, "to": 520, "dur": 120, "vol": 0.45 },
+      { "wave": "sine", "f": 784, "t": 90, "dur": 260, "vol": 0.24 },
+      { "wave": "sine", "f": 1175, "t": 170, "dur": 320, "vol": 0.18 }
+    ]
+  }
+}

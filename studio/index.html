@@ -71,10 +71,31 @@
   .maker .msg { font-size: .875rem; color: var(--label-2); max-width: 75ch; text-wrap: pretty; }
   .maker .msg:empty { display: none; }
   .maker .msg.bad { color: var(--bad); }
+  header { grid-template-columns: minmax(0, 1fr) auto; }
+  header h1 { padding-top: 9px; }
+  .maker { grid-column: 1 / -1; }
   @media (min-width: 720px) {
-    header { grid-template-columns: auto minmax(0, 720px); justify-content: space-between; }
-    header h1 { padding-top: 9px; }
+    header { grid-template-columns: auto minmax(0, 720px) auto; justify-content: space-between; }
+    .maker { grid-column: 2; grid-row: 1; }
+    .api { grid-column: 3; }
   }
+
+  /* ---------- API connection: status button + key dialog ---------- */
+  .api { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .api::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--field-line); flex: none; }
+  .api[data-state="ok"]::before { background: var(--ok); }
+  .api[data-state="bad"]::before { background: var(--bad); }
+  .api-dlg { margin: auto; width: min(440px, 100% - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; border: 0; border-radius: 20px; padding: 24px; background: var(--surface); color: var(--label); box-shadow: 0 0 0 1px #0000000f, 0 18px 48px -12px #00000059; }
+  .api-dlg::backdrop { background: #00000066; }
+  .api-dlg form { display: grid; gap: 12px; }
+  .api-dlg label { font-weight: 500; margin-bottom: -6px; }
+  .api-dlg input { font: inherit; font-size: 1rem; color: inherit; width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--field-line); border-radius: var(--r-control); background: var(--surface); }
+  .api-dlg input[aria-invalid="true"] { border-color: var(--bad); }
+  .api-dlg .err { font-size: .875rem; color: var(--bad); }
+  .api-dlg .err:empty { display: none; }
+  .api-dlg a { color: inherit; text-underline-offset: 3px; }
+  .api-dlg .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+  .api-dlg #api-off { margin-inline-end: auto; }
 
   /* ---------- page grid: 1 column → stage | side → themes | stage | side ---------- */
   .app { max-width: 1520px; margin: 0 auto; padding: 8px var(--gutter) 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 28px; align-items: start; }
@@ -226,6 +247,7 @@
 <body>
 <header>
   <h1>콩 스튜디오</h1>
+  <button class="btn api" id="api-btn" type="button" aria-haspopup="dialog">API 확인 중</button>
   <form class="maker" id="maker">
     <label class="sr-only" for="mk-text">새 테마 설명</label>
     <div class="row">
@@ -237,6 +259,21 @@
     <p class="msg" id="mk-msg" role="status"></p>
   </form>
 </header>
+<dialog class="api-dlg" id="api-dlg" aria-labelledby="h-api" closedby="any">
+  <form id="api-form">
+    <h2 id="h-api">Claude API 연결</h2>
+    <p id="api-now" role="status"></p>
+    <label for="api-key">API 키</label>
+    <input id="api-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" required placeholder="sk-ant-…" aria-describedby="api-err api-help">
+    <p class="err" id="api-err" role="alert"></p>
+    <p class="lead" id="api-help">키는 이 브라우저에 30일 동안 저장되고, 테마를 만들 때 서버를 거쳐 Claude API로 보내져요. 사용 요금은 키 주인에게 청구돼요. <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">API 키 만들기</a></p>
+    <div class="acts">
+      <button class="btn" id="api-off" type="button" hidden>내 키 지우기</button>
+      <button class="btn" id="api-close" type="button">닫기</button>
+      <button class="btn primary" id="api-go" type="submit">연결하기</button>
+    </div>
+  </form>
+</dialog>
 <p class="sr-only" id="status" role="status"></p>
 <main class="app">
   <section class="gallery" aria-labelledby="h-themes">
@@ -361,7 +398,7 @@ function mount() {
 }
 // Physical keyboard types too.
 addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || S.running) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || S.running || $('api-dlg').open) return;
   if (e.target.closest && e.target.closest('textarea, input')) return; // 글을 쓰는 칸에서는 키보드 미리보기로 보내지 않는다
   if (e.target.closest && e.target.closest('button, summary') && (e.key === ' ' || e.key === 'Enter')) return;
   if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') { e.preventDefault(); kb.typeChar(e.key); }
@@ -931,6 +968,7 @@ async function make(description, prev) {
       : `완성했어요. 새로고침하면 사라지니 파일을 내려받아 두세요. 마스코트 그림(assets/${file.id}.png)은 따로 만들어야 하고, 그림을 넣기 전까지는 검사에 “위반”으로 나와요.`, n);
   } catch (e) {
     say(e instanceof TypeError ? '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.' : e.message, true);
+    apiCheck(); // 키 때문에 실패했다면 오른쪽 위 버튼에도 보이게
   } finally {
     MK.busy = false; $('mk-go').disabled = $('mk-fix').disabled = false;
     $('mk-save').hidden = !MK.file; $('mk-fix').hidden = !(MK.file && MK.file.problems.length);
@@ -942,6 +980,54 @@ $('mk-save').addEventListener('click', () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([MK.file.code], { type: 'text/javascript' }));
   a.download = `${MK.file.id || 'new-theme'}.js`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
+
+/* ---------- API connection: /api/key checks the key and keeps it in a cookie this page cannot read ---------- */
+const API_KO = { ok: 'API 연결됨', none: 'API 연결 안 됨', bad: 'API 키 오류', unknown: 'API 확인 실패' };
+let apiSeq = 0; // 늦게 온 이전 응답이 새 상태를 덮지 않게
+function apiShow({ state, mine }, why) {
+  $('api-btn').dataset.state = state;
+  $('api-btn').textContent = API_KO[state];
+  $('api-off').hidden = !mine;
+  $('api-now').textContent = why || {
+    ok: mine ? '내 키로 연결되어 있어요. 새 키를 넣으면 바뀌어요.' : '서버에 등록된 키로 연결되어 있어요. 내 키를 넣으면 이 브라우저에서는 그 키를 써요.',
+    none: '아직 연결되지 않았어요. 키를 넣으면 테마를 만들 수 있어요.',
+    bad: (mine ? '저장된 키가' : '서버에 등록된 키가') + ' 더 이상 통하지 않아요. 새 키를 넣어 주세요.',
+    unknown: '연결 상태를 확인하지 못했어요. 잠시 뒤 다시 열어 보세요.',
+  }[state];
+}
+async function apiCall(method, body) {
+  const res = await fetch(location.origin + '/api/key', { method, ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) });
+  const text = await res.text(); let o = null;
+  try { o = JSON.parse(text); } catch (e) {}
+  if (res.ok && o && API_KO[o.state]) return o;
+  throw new Error((o && o.message) || (/^text\/plain/.test(res.headers.get('content-type') || '') && res.status !== 404 && text) || '서버에서 답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+}
+const apiWhy = (e) => (e instanceof TypeError ? '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.' : e.message);
+const apiErr = (msg) => { $('api-err').textContent = msg; $('api-key').setAttribute('aria-invalid', String(!!msg)); };
+async function apiCheck() {
+  const seq = ++apiSeq;
+  let r, why;
+  try { r = await apiCall('GET'); } catch (e) { r = { state: 'unknown', mine: !$('api-off').hidden }; why = apiWhy(e); }
+  if (seq === apiSeq) apiShow(r, why);
+}
+async function apiChange(btn, doing, method, body) {
+  const label = btn.textContent;
+  apiSeq++; apiErr(''); btn.textContent = doing; $('api-go').disabled = $('api-off').disabled = true;
+  try { apiShow(await apiCall(method, body)); $('api-key').value = ''; return true; }
+  catch (e) { apiErr(apiWhy(e)); apiCheck(); return false; }
+  finally { btn.textContent = label; $('api-go').disabled = $('api-off').disabled = false; }
+}
+$('api-btn').addEventListener('click', () => { apiErr(''); $('api-dlg').showModal(); $('api-key').focus(); if (!$('api-go').disabled) apiCheck(); });
+$('api-close').addEventListener('click', () => $('api-dlg').close());
+$('api-dlg').addEventListener('close', () => { $('api-key').value = ''; });
+$('api-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (await apiChange($('api-go'), '확인 중', 'POST', { key: $('api-key').value })) { $('api-dlg').close(); $('status').textContent = 'API가 연결됐어요'; }
+  else $('api-key').focus();
+});
+$('api-off').addEventListener('click', async () => { await apiChange($('api-off'), '지우는 중', 'DELETE'); $('api-key').focus(); });
+apiCheck();
+
 // 그림이 아직 없는 테마는 깨진 그림 표시 대신 빈 자리로 둔다
 addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement) e.target.style.visibility = 'hidden'; }, true);
 

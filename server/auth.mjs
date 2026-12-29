@@ -14,3 +14,10 @@ export function denied(authorization) {
   if (given.includes(':') && timingSafeEqual(sha(given.slice(given.indexOf(':') + 1)), sha(password))) return null;
   return text(401, '비밀번호가 필요해요.', { 'WWW-Authenticate': 'Basic realm="Kong Studio", charset="UTF-8"' });
 }
+
+// 브라우저가 비밀번호와 쿠키를 자동으로 붙이므로, 다른 사이트가 대신 보낸 요청을 가려낸다
+export function foreign(request) {
+  const site = request.headers.get('sec-fetch-site');
+  if (site && site !== 'same-origin') return true;
+  return request.method === 'POST' && !/^application\/json\b/.test(request.headers.get('content-type') || '');
+}

@@ -12,14 +12,16 @@ try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* .env는 없어�
 const PORT = Number(process.env.PORT) || 5173;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.md': 'text/plain' };
 
-// 배포판의 api/theme.mjs를 로컬에서도 그대로 부른다
-async function api(req, res) {
-  const { POST } = await import('./api/theme.mjs');
+// 배포판의 api/*.mjs를 로컬에서도 그대로 부른다
+const API = { '/api/theme': () => import('./api/theme.mjs'), '/api/key': () => import('./api/key.mjs') };
+async function api(url, req, res) {
+  const handler = (await API[url]())[req.method];
+  if (!handler) { res.writeHead(405); return res.end(); }
   const chunks = []; let size = 0;
   for await (const c of req) { if ((size += c.length) > 1e6) { res.writeHead(413); return res.end(); } chunks.push(c); }
   const stop = new AbortController();
   res.on('close', () => stop.abort());
-  const r = await POST(new Request('http://localhost/api/theme', { method: 'POST', headers: req.headers, body: Buffer.concat(chunks), signal: stop.signal }));
+  const r = await handler(new Request('http://localhost' + url, { method: req.method, headers: req.headers, body: req.method === 'POST' ? Buffer.concat(chunks) : undefined, signal: stop.signal }));
   res.writeHead(r.status, Object.fromEntries(r.headers));
   Readable.fromWeb(r.body).on('error', () => res.destroy()).pipe(res);
 }
@@ -32,9 +34,8 @@ http.createServer((req, res) => {
   // KONG_PASSWORD를 정해 두면 로컬에서도 접속할 때 묻는다. 테마 생성은 비밀번호가 있어야만 열린다.
   const no = process.env.KONG_PASSWORD ? denied(req.headers.authorization) : null;
   if (no) { res.writeHead(no.status, Object.fromEntries(no.headers)); return no.text().then((t) => res.end(t)); }
-  if (url === '/api/theme') {
-    if (req.method !== 'POST') return send(405, 'POST only');
-    return void api(req, res).catch((e) => { console.error(e); res.headersSent ? res.destroy() : send(500, 'server error'); });
+  if (Object.hasOwn(API, url)) {
+    return void api(url, req, res).catch((e) => { console.error(e); res.headersSent ? res.destroy() : send(500, 'server error'); });
   }
   if (url === '/themes/_list.js') return send(200, listJs(path.join(ROOT, 'themes')), 'text/javascript'); // 요청 때마다 만든다
   const rel = url === '/' ? 'index.html' : url.slice(1);
