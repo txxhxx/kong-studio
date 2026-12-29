@@ -1,8 +1,9 @@
-// POST /api/theme — 테마 설명을 받아 Claude API로 테마 파일 하나를 만든다. API 키는 이 서버에만 있다.
+// POST /api/theme — 테마 설명을 받아 Claude API로 테마 파일 하나를 만든다. 쓸 API 키는 server/key.mjs가 정한다.
 // 요청: { description, taken: [id] }  또는 고칠 때 { description, code, problems: [글] }
 // 응답: 한 줄에 JSON 하나씩 { type: 'progress', chars } … { type: 'done', code, problems } | { type: 'error', message }
 import Anthropic from '@anthropic-ai/sdk';
-import { denied } from '../server/auth.mjs';
+import { denied, foreign } from '../server/auth.mjs';
+import { client, ownKey } from '../server/key.mjs';
 import { systemPrompt, userPrompt } from '../server/prompt.mjs';
 import { check, unwrap } from '../server/check.mjs';
 
@@ -17,8 +18,8 @@ function parse(b) {
   return typeof b.code === 'string' && b.code.length <= 80000 && texts(b.problems, 40, 1000) && b.problems.length ? null : '요청 형식이 맞지 않아요.';
 }
 
-function explain(e) {
-  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return 'API 키가 없거나 맞지 않아요. 서버의 ANTHROPIC_API_KEY를 확인해 주세요.';
+function explain(e, key) {
+  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError || (!key && !process.env.ANTHROPIC_API_KEY && !(e instanceof Anthropic.APIError))) return 'API 키가 없거나 맞지 않아요. 화면 오른쪽 위의 API 버튼을 눌러 키를 넣어 주세요.';
   if (e instanceof Anthropic.RateLimitError) return '요청이 많거나 사용 한도에 닿았어요. 잠시 뒤 다시 시도하고, 계속되면 Claude Console의 한도를 확인해 주세요.';
   if (e instanceof Anthropic.APIConnectionError) return 'Claude API에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
   if (e instanceof Anthropic.APIError && (e.status === 402 || /credit balance/i.test(e.message))) return 'API 크레딧이 부족해요. Claude Console에서 충전해 주세요.';
@@ -29,9 +30,7 @@ function explain(e) {
 export async function POST(request) {
   const no = denied(request.headers.get('authorization'));
   if (no) return no;
-  // 브라우저가 비밀번호를 자동으로 붙이므로, 다른 사이트가 대신 보낸 요청은 막는다
-  const site = request.headers.get('sec-fetch-site');
-  if ((site && site !== 'same-origin') || !/^application\/json\b/.test(request.headers.get('content-type') || '')) return bad(403, '스튜디오 화면에서 보낸 요청만 받아요.');
+  if (foreign(request)) return bad(403, '스튜디오 화면에서 보낸 요청만 받아요.');
   let body;
   try { body = await request.json(); } catch { return bad(400, '요청 형식이 맞지 않아요.'); }
   const wrong = parse(body);
@@ -47,7 +46,7 @@ export async function POST(request) {
       const beat = setInterval(() => send({ type: 'progress', chars }), 2000); // 생각하는 동안에도 연결이 끊기지 않게
       try {
         send({ type: 'progress', chars });
-        const stream = new Anthropic().beta.messages.stream({
+        const stream = client(ownKey(request)).beta.messages.stream({
           model: MODEL,
           max_tokens: 32000,
           thinking: { type: 'adaptive' },
@@ -68,7 +67,7 @@ export async function POST(request) {
           send({ type: 'done', code, problems: check(code) });
         }
       } catch (e) {
-        if (!stop.signal.aborted) { console.error('[theme]', e); send({ type: 'error', message: explain(e) }); }
+        if (!stop.signal.aborted) { console.error('[theme]', e); send({ type: 'error', message: explain(e, ownKey(request)) }); }
       } finally {
         clearInterval(beat);
         if (!stop.signal.aborted) ctrl.close();
