@@ -1,85 +1,125 @@
 {
   "id": "lightning",
-  "name": "Volt Rush",
-  "fxNames": ["Zap", "Thunder run"],
+  "name": "Static Storm",
+  "fxNames": ["Spark", "Live wire"],
   "character": {
     "name": "번개콩",
     "en": "Volt",
-    "label": "말랑 번개",
+    "label": "유리 뇌운",
     "rarity": "일반",
     "art": "assets/lightning.png",
-    "material": "말랑하게 부푼 반투명 노란 번개 모양 한 덩어리, 포인트 소품은 주변의 작은 전기 불꽃",
-    "prompt": "A small cute creature whose whole body is a single lightning bolt, made of soft puffy satin yellow with gentle subsurface glow. One-piece rounded silhouette, slightly asymmetric, no limbs. Two tiny glossy dark brown bead eyes, a tiny simple smile. One small accent: tiny crackling electric sparks around it. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, front view, full body, centered, isolated on a transparent background, no text, no logo, no border."
+    "material": "속에서 빛이 스미는 우윳빛 오팔 유리 구름 한 덩어리, 포인트 소품은 구름 아래로 내리꽂히는 볼트색 번개 하나",
+    "prompt": "A small cute creature whose whole body is a single thundercloud, made of thick hand-blown milky opal glass with soft subsurface glow and gentle glossy reflections. One-piece rounded silhouette, body and face are the same shape, no separate head, no limbs. Two tiny glossy black bead eyes and one tiny simple smile line, placed on the smooth empty front of the cloud. Mostly milk white with a single accent color, electric volt yellow-green. One small accent: one chunky glowing lightning bolt growing out of the flat underside, tinting the glass above it. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, three-quarter view, full body, centered, isolated on a transparent background, no text, no logo, no border."
   },
   "pattern": "bolts",
-  "radius": 12,
-  "colors": { "board": "#3b2f6b", "pop": "#fff27a", "bar": "#fff6c2", "barDivider": "#fff6c233", "icon": "#d9cff5", "accent": "#ffd60a", "press": "#ffe03a" },
+  "radius": 11,
+  "colors": { "board": "#1d2530", "pop": "#ffffff", "bar": "#eef2f7", "barDivider": "#eef2f72e", "icon": "#aab6c6", "accent": "#d4ff1f", "press": "#d4ff1f" },
   "keys": {
     "key": {
-      "fill": ["#fff27a", "#ffe03a"],
-      "text": "#3a2c00",
-      "shine": "#ffffffb3",
-      "lip": { "color": "#e0b500", "height": 3 },
-      "shadow": { "color": "#140a3c80", "y": 1, "blur": 2 }
+      "fill": [{ "color": "#ffffff", "at": 0 }, { "color": "#f6f8fb", "at": 0.55 }, { "color": "#e4e9f0", "at": 1 }],
+      "text": "#1d2530",
+      "shine": "#ffffff",
+      "lip": { "color": "#b4bfcd", "height": 2 },
+      "shadow": { "color": "#05090f99", "y": 1, "blur": 3 }
     },
     "mod": {
-      "fill": ["#6a5bb0", "#584a9c"],
-      "text": "#fff6c2",
-      "shine": "#ffffff33",
-      "lip": { "color": "#3c3072", "height": 3 },
-      "shadow": { "color": "#140a3c80", "y": 1, "blur": 2 }
+      "fill": ["#4a586b", "#3b4758"],
+      "text": "#f3f6fa",
+      "shine": "#ffffff2e",
+      "lip": { "color": "#2a3442", "height": 2 },
+      "shadow": { "color": "#05090f99", "y": 1, "blur": 3 }
     },
     "ret": {
-      "fill": ["#ffffff", "#fff3b0"],
-      "text": "#3b2f6b",
-      "shine": "#ffffff",
-      "lip": { "color": "#f0d040", "height": 3 },
-      "glow": { "color": "#fff0788c", "blur": 8 },
-      "shadow": { "color": "#140a3c80", "y": 1, "blur": 2 }
+      "fill": ["#e6ff52", "#cdf51c"],
+      "text": "#1d2530",
+      "shine": "#ffffffb3",
+      "lip": { "color": "#93b509", "height": 2 },
+      "glow": { "color": "#d4ff1f73", "blur": 10 },
+      "shadow": { "color": "#05090f99", "y": 1, "blur": 3 }
     }
   },
-  "palette": { "a": "#ffd60a", "hot": "#ffffff", "violet": "#a78bfa", "soft": "#ffe03acc" },
+  "palette": { "volt": "#d4ff1f", "hot": "#ffffff", "edge": "#6f8f00", "halo": "#d4ff1f59", "cloud": "#f6f8fb", "shade": "#b4bfcd", "ink": "#1d2530" },
   "effects": {
     "tap": {
-      "boltW": 22,
-      "boltH": 38,
-      "boltLift": 18,
-      "boltDur": 440,
+      "maxJump": 190,
+      "step": 13,
+      "jag": 11,
+      "arcH": 44,
+      "arcDur": 210,
+      "echoDelay": 90,
+      "echoDur": 270,
+      "dropH": 30,
       "sparks": 4,
-      "sparkSize": 4,
-      "reachX": [-30, 30],
-      "rise": [-24, -6],
-      "fall": 14,
-      "sparkDur": [360, 440]
+      "chargeEvery": 6,
+      "chargeMax": 3,
+      "sparkW": 2.5,
+      "sparkH": [7, 12],
+      "reach": [10, 20],
+      "sparkDur": [200, 320],
+      "light": 0.9
     },
-    "word": { "gap": 30, "lift": 6, "w": 24, "h": 40, "tilt": 8, "dur": 520, "delay": 80 },
+    "word": { "w": 56, "h": 38, "lift": 44, "cloudDur": 680, "boltW": 16, "boltH": 34, "boltDelay": 170, "boltDur": 330, "wireDelay": 230, "wireDur": 340, "jag": 9, "sparks": 6, "sparkSize": 3.5, "reachX": [-46, 46], "rise": [8, 20], "fall": 16, "sparkDur": [300, 420] },
     "send": {
-      "ringSize": 100,
-      "ringFrom": 0.2,
-      "ringTo": 4.4,
-      "ringDur": 760,
-      "bolts": 8,
-      "inset": 14,
-      "y": [-10, 20],
-      "w": 18,
-      "h": 32,
-      "boltDur": 420,
-      "boltDelay": [0, 480]
+      "flash": 0.42,
+      "flashDur": 300,
+      "boltW": 90,
+      "boltDur": 460,
+      "forks": 2,
+      "forkDur": 340,
+      "forkDelay": [90, 260],
+      "wireDelay": 150,
+      "wireStagger": 75,
+      "wireDur": 460,
+      "jag": 10,
+      "sparks": 14,
+      "sparkSize": 4,
+      "reachX": [-120, 30],
+      "rise": [20, 70],
+      "fall": 50,
+      "sparkDur": [480, 740],
+      "sparkDelay": 90
     }
   },
   "sounds": {
+    "parts": {
+      "crackle": [{ "noise": "bandpass", "f": [4800, 8200], "q": 3, "dur": 9, "vol": 0.4 }],
+      "rumble": [{ "noise": "lowpass", "f": 260, "to": 90, "q": 0.8, "attack": 40, "dur": 190, "vol": 0.6 }]
+    },
     "letter": [
-      { "wave": "sawtooth", "f": 1400, "jitter": 0.08, "to": 500, "dur": 50, "vol": 0.18 },
-      { "noise": "bandpass", "f": 5200, "q": 1, "dur": 20, "vol": 0.18 }
+      { "noise": "highpass", "f": 6200, "q": 0.7, "dur": 10, "vol": 0.34 },
+      { "wave": "triangle", "f": 420, "jitter": 0.06, "to": 190, "dur": 42, "vol": 0.36 },
+      { "wave": "sine", "f": 2350, "jitter": 0.07, "to": 2100, "dur": 38, "vol": 0.1 },
+      { "use": "crackle", "t": [14, 30], "gain": 0.8 },
+      { "use": "crackle", "t": [38, 70], "gain": 0.5 }
     ],
-    "space": [{ "wave": "sawtooth", "f": 900, "to": 260, "dur": 100, "vol": 0.2 }, { "noise": "bandpass", "f": 4000, "q": 0.8, "dur": 60, "vol": 0.15 }],
-    "delete": [{ "wave": "sawtooth", "f": 700, "jitter": 0.04, "to": 280, "dur": 50, "vol": 0.16 }],
-    "mod": [{ "wave": "square", "f": 900, "jitter": 0.04, "to": 500, "dur": 40, "vol": 0.12 }],
+    "space": [
+      { "wave": "triangle", "f": 250, "jitter": 0.04, "to": 95, "dur": 110, "vol": 0.46 },
+      { "noise": "highpass", "f": 5200, "q": 0.7, "dur": 12, "vol": 0.26 },
+      { "use": "crackle", "t": [150, 175] },
+      { "use": "crackle", "t": [185, 215], "gain": 0.8 },
+      { "use": "crackle", "t": [230, 280], "gain": 0.5 }
+    ],
+    "delete": [
+      { "wave": "triangle", "f": 640, "jitter": 0.04, "to": 210, "dur": 55, "vol": 0.3 },
+      { "noise": "bandpass", "f": 5200, "to": 1400, "q": 1.4, "dur": 48, "vol": 0.28 }
+    ],
+    "mod": [
+      { "noise": "bandpass", "f": 3200, "q": 2, "dur": 12, "vol": 0.4 },
+      { "noise": "bandpass", "f": 4600, "q": 2.5, "t": 32, "dur": 10, "vol": 0.3 },
+      { "wave": "triangle", "f": 300, "jitter": 0.03, "to": 220, "dur": 30, "vol": 0.24 }
+    ],
     "return": [
-      { "wave": "sawtooth", "f": 2400, "to": 200, "dur": 300, "vol": 0.2 },
-      { "noise": "bandpass", "f": 5000, "q": 0.7, "dur": 180, "vol": 0.2 },
-      { "wave": "sine", "f": 1320, "t": 120, "dur": 300, "vol": 0.18 }
+      { "noise": "highpass", "f": 3800, "q": 0.6, "dur": 70, "vol": 0.5 },
+      { "noise": "bandpass", "f": 2600, "to": 380, "q": 0.7, "dur": 190, "vol": 0.6 },
+      { "wave": "sine", "f": 96, "to": 40, "attack": 8, "dur": 620, "vol": 0.5 },
+      { "use": "crackle", "t": [70, 110] },
+      { "use": "crackle", "t": [130, 190], "gain": 0.8 },
+      { "use": "crackle", "t": [220, 320], "gain": 0.5 },
+      { "use": "rumble", "t": 90 },
+      { "use": "rumble", "t": 210, "pitch": 0.85, "gain": 0.8 },
+      { "use": "rumble", "t": 340, "pitch": 0.75, "gain": 0.6 },
+      { "use": "rumble", "t": 480, "pitch": 0.65, "gain": 0.4 }
     ]
   },
-  "overrides": { "ios": { "legendShift": 2, "keys": { "ret": { "glow": null } }, "effects": { "tap": { "sparkDur": [330, 440] } } } }
+  "overrides": { "ios": { "legendShift": 2 } }
 }
