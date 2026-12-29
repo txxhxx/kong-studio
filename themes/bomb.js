@@ -3,6 +3,7 @@
    효과: 불똥이 튀고, 스페이스에서 불꽃이 피고, 보내기는 주황 섬광이 판을 훑는다 */
 KKThemes.register({
   id: 'bomb',
+  released: '2026-12-24',
   name: 'Short Fuse',
   fxNames: ['Spark spit', 'Fuse burn'],
   character: {

@@ -1,6 +1,7 @@
 /* 도자기콩 · "Blue Willow" — glossy ceramic keys, cobalt legends, willow-wave board */
 KKThemes.register({
   id: 'porcelain-vase',
+  released: '2026-12-24',
   style: {
     '--kk-board-image': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cpath d='M0 30 q10 -12 20 0 t20 0 t20 0 t20 0' fill='none' stroke='%231f3f8f' stroke-opacity='.1' stroke-width='1.4'/%3E%3Cpath d='M0 10 q10 -12 20 0 t20 0 t20 0 t20 0' fill='none' stroke='%231f3f8f' stroke-opacity='.05' stroke-width='1.4'/%3E%3C/svg%3E")`,
   },

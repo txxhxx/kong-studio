@@ -33,6 +33,7 @@ const wallBrick = (n, u, h, c) => {
 
 KKThemes.register({
   id: 'lego',
+  released: '2026-12-24',
   style: {
     ...Object.assign({}, ...Object.entries(keys).map(([kind, f]) => face(kind, bricks[f.brick]))),
     '--kk-board-image': 'linear-gradient(180deg, rgba(255,255,255,.2) 0%, rgba(255,255,255,.02) 18%, rgba(255,255,255,0) 80%, rgba(255,255,255,.08) 100%)',

@@ -58,6 +58,7 @@ Lottie는 기본 순서에 없다. 필요한 경우만 아래 "Lottie (선택)"�
 - `fx(kit)`: `{ tap3(r, prev, node, ch), word(r), send(b) }`. 레벨은 없고 탭은 항상 `tap3`다. `tap2`는 `tap3`가 `this.tap2(r)`로 불러 쓰는 작은 효과이며 선택 사항이다. kit: `spawn, arc, lightKey, nudgeKey, R, pick, rectOf, rowIndex, keys, streak, pal, svg, n`
   - `n`은 JSON의 `effects`. 범위 수치는 읽을 때마다 새로 뽑히므로 두 번 쓸 값은 변수에 담는다
   - `r`={x,y,w,h,cx,cy}, `b`={w,h,keysTop,keysBottom}. 조각 모양(`cls`): ico, petal, dot, bar, glyph, eye, confetti, ribbon, px, coin, scan, ring, wave, chip, splat, tag, underglow
+- `released`: 출시일 `'YYYY-MM-DD'`. 테마 목록의 출시순 정렬에 쓴다. 웹에서만 쓰므로 JSON이 아니라 여기에 적는다 (없으면 가장 최근으로 본다)
 - 맨 위 상수에서 JSON의 값이 필요하면 `KKThemes.valuesOf('<id>')`
 
 완성된 예시: `themes/daisy.json`+`daisy.js`, `themes/porcelain-vase.json`+`porcelain-vase.js`.

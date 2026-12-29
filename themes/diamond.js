@@ -3,6 +3,7 @@
    효과: 별빛이 반짝이고 무지개빛 굴절이 번진다 */
 KKThemes.register({
   id: 'diamond',
+  released: '2026-12-24',
   style: {
     '--kk-board-image': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2L42 22L22 42L2 22Z' fill='none' stroke='%238da0bd' stroke-opacity='.18' stroke-width='1.2'/%3E%3Cpath d='M22 12L32 22L22 32L12 22Z' fill='none' stroke='%238da0bd' stroke-opacity='.1' stroke-width='1'/%3E%3C/svg%3E")`,
   },

@@ -7,6 +7,7 @@
 const PAL = KKThemes.valuesOf('mochi').palette;
 KKThemes.register({
   id: 'mochi',
+  released: '2026-12-29',
   style: {
     // 판 무늬: 흩뿌린 쌀가루와 작은 찹쌀떡
     '--kk-board-image': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 76 76'%3E%3Cg fill='%23ffffff'%3E%3Cg opacity='.75'%3E%3Cpath d='M9 22c0-6 4-10 9.5-10s9.5 4 9.5 10c0 3-3 4-9.5 4s-9.5-1-9.5-4z'/%3E%3Cpath d='M48 60c0-5 3.4-8.4 8-8.4s8 3.4 8 8.4c0 2.6-2.6 3.4-8 3.4s-8-.8-8-3.4z'/%3E%3C/g%3E%3Cg opacity='.95'%3E%3Ccircle cx='50' cy='14' r='1.6'/%3E%3Ccircle cx='62' cy='28' r='1'/%3E%3Ccircle cx='38' cy='36' r='1.3'/%3E%3Ccircle cx='14' cy='48' r='1.5'/%3E%3Ccircle cx='28' cy='66' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,

@@ -3,6 +3,7 @@
    효과: 물방울이 번지고 꽃잎이 흩날린다 */
 KKThemes.register({
   id: 'glass',
+  released: '2026-12-24',
   style: {
     '--kk-board-image': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%2373a9b8' stroke-opacity='.2' stroke-width='1.2'%3E%3Ccircle cx='14' cy='16' r='5'/%3E%3Ccircle cx='44' cy='40' r='3.5'/%3E%3Ccircle cx='50' cy='10' r='2'/%3E%3C/g%3E%3C/svg%3E")`,
   },

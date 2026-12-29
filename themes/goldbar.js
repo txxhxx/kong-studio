@@ -3,6 +3,7 @@
    효과: 금화가 튀고, 금빛 반짝임이 스친다 */
 KKThemes.register({
   id: 'goldbar',
+  released: '2026-12-24',
   style: {
     '--kk-board-image': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='%23ffffff' fill-opacity='.05'%3E%3Ccircle cx='4' cy='6' r='.8'/%3E%3Ccircle cx='20' cy='14' r='.8'/%3E%3Ccircle cx='10' cy='26' r='.8'/%3E%3Ccircle cx='28' cy='28' r='.8'/%3E%3C/g%3E%3C/svg%3E")`,
   },
