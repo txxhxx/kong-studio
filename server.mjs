@@ -12,7 +12,7 @@ const PORT = Number(process.env.PORT) || 5173;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.wav': 'audio/wav', '.md': 'text/plain' };
 
 // 배포판의 api/*.mjs를 로컬에서도 그대로 부른다. names와 prices는 파일을 고치므로 로컬에만 있다
-const API = { '/api/theme': () => import('./api/theme.mjs'), '/api/key': () => import('./api/key.mjs'), '/api/auth': () => import('./api/auth.mjs'), '/api/members': () => import('./api/members.mjs'), '/api/names': () => import('./server/names.mjs'), '/api/prices': () => import('./server/prices.mjs') };
+const API = { '/api/theme': () => import('./api/theme.mjs'), '/api/key': () => import('./api/key.mjs'), '/api/auth': () => import('./api/auth.mjs'), '/api/members': () => import('./api/members.mjs'), '/api/themes': () => import('./api/themes.mjs'), '/api/names': () => import('./server/names.mjs'), '/api/prices': () => import('./server/prices.mjs') };
 async function api(url, req, res) {
   const handler = (await API[url]())[req.method];
   if (!handler) { res.writeHead(405); return res.end(); }
@@ -20,7 +20,7 @@ async function api(url, req, res) {
   for await (const c of req) { if ((size += c.length) > 1e6) { res.writeHead(413); return res.end(); } chunks.push(c); }
   const stop = new AbortController();
   res.on('close', () => stop.abort());
-  const r = await handler(new Request('http://localhost' + url, { method: req.method, headers: req.headers, body: req.method === 'POST' ? Buffer.concat(chunks) : undefined, signal: stop.signal }));
+  const r = await handler(new Request('http://localhost' + url + new URL(req.url, 'http://x').search, { method: req.method, headers: req.headers, body: req.method === 'POST' ? Buffer.concat(chunks) : undefined, signal: stop.signal }));
   for (const [k, v] of r.headers) if (k !== 'set-cookie') res.setHeader(k, v);
   if (r.headers.getSetCookie().length) res.setHeader('Set-Cookie', r.headers.getSetCookie()); // 쿠키는 여러 개일 수 있다
   res.writeHead(r.status);

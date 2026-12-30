@@ -25,11 +25,13 @@ const read = (request, name) => {
 };
 export const accessToken = (request) => read(request, ACCESS);
 
-/** 로그인한 사람: { user: { id, email }, profile, db, cookies }. 로그인하지 않았으면 user가 null.
- *  로그인했어도 초대받지 않았거나 내보낸 계정이면 profile이 null이다. cookies는 새로 받은 세션이라 응답에 꼭 담아야 한다 */
+// 요청을 처리하다 새로 받은 세션. 오류로 끝나도 응답에 담아야 로그인이 풀리지 않는다 (예전 것은 이미 못 쓴다)
+const renewed = new WeakMap();
+/** 로그인한 사람: { user: { id, email }, profile, db }. 로그인하지 않았으면 user가 null.
+ *  로그인했어도 초대받지 않았거나 내보낸 계정이면 profile이 null이다 */
 export async function session(request) {
-  const none = { user: null, profile: null, cookies: [] };
-  let token = read(request, ACCESS), cookies = [], user = null;
+  const none = { user: null, profile: null };
+  let token = read(request, ACCESS), user = null;
   if (token) {
     const { data, error } = await guest().auth.getUser(token);
     if (error && !denied(error)) throw error;
@@ -37,16 +39,23 @@ export async function session(request) {
   }
   if (!user) {
     const refresh = read(request, REFRESH);
-    if (!refresh) return token ? { ...none, cookies: clearSession() } : none;
+    if (!refresh) { if (token) renewed.set(request, clearSession()); return none; }
     const { data, error } = await guest().auth.refreshSession({ refresh_token: refresh });
     if (error && !denied(error)) throw error;
-    if (!data?.session) return { ...none, cookies: clearSession() };
-    ({ user } = data); token = data.session.access_token; cookies = saveSession(data.session);
+    if (!data?.session) { renewed.set(request, clearSession()); return none; }
+    ({ user } = data); token = data.session.access_token; renewed.set(request, saveSession(data.session));
   }
   const db = asUser(token);
   const { data: profile, error } = await db.from('profiles').select('id, display_name, role, active').eq('id', user.id).maybeSingle();
   if (error) throw error;
-  return { user: { id: user.id, email: user.email }, profile, db, cookies };
+  return { user: { id: user.id, email: user.email }, profile, db };
+}
+/** 초대받은 구성원만 지나간다 */
+export async function member(request) {
+  const s = await session(request);
+  if (!s.user) throw new Problem(401, '먼저 로그인해 주세요.');
+  if (!s.profile) throw new Problem(403, '협업에 참여할 권한이 없어요. 관리자에게 물어봐 주세요.');
+  return s;
 }
 // 세션이 틀렸다는 답(4xx)과 Supabase에 닿지 못한 것을 가른다. 잠깐 끊긴 것으로 로그아웃시키지 않는다
 export const denied = (e) => e.status >= 400 && e.status < 500 && e.status !== 429;
@@ -59,17 +68,19 @@ export function json(body, { status = 200, cookies = [] } = {}) {
 }
 /** 화면에 그대로 보여 줄 수 있는 오류 */
 export class Problem extends Error {
-  constructor(status, message) { super(message); this.status = status; }
+  constructor(status, message, more) { super(message); this.status = status; this.more = more; }
 }
 /** 다른 사이트의 요청을 거르고, 오류를 화면에 보일 글로 바꾼다. 자세한 내용은 서버 기록에만 남긴다 */
 export const route = (name, handler) => async (request) => {
   if (foreign(request)) return json({ message: '스튜디오 화면에서 보낸 요청만 받아요.' }, { status: 403 });
   if (!enabled()) return json({ state: 'off', message: '이 스튜디오에는 협업 기능이 연결되어 있지 않아요.' }, { status: request.method === 'GET' ? 200 : 503 });
-  try { return await handler(request); } catch (e) {
-    if (e instanceof Problem) return json({ message: e.message }, { status: e.status });
+  const res = await handler(request).catch((e) => {
+    if (e instanceof Problem) return json({ message: e.message, ...e.more }, { status: e.status });
     console.error(`[${name}]`, e.name, e.status ?? '', e.code ?? '', e.message);
     return json({ message: '협업 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.' }, { status: 502 });
-  }
+  });
+  for (const c of renewed.get(request) ?? []) res.headers.append('Set-Cookie', c);
+  return res;
 };
 export async function body(request) {
   try { const b = await request.json(); if (b && typeof b === 'object') return b; } catch { /* 아래에서 거절한다 */ }

@@ -1,30 +1,12 @@
-// supabase/migrations의 권한을 실제 Postgres(PGlite)에서 본다: npm test. Supabase가 미리 만들어 두는 것만 아래에서 흉내 낸다.
+// supabase/migrations의 권한을 실제 Postgres(PGlite)에서 본다: npm test. Supabase가 미리 만들어 두는 것은 fake-supabase.mjs가 흉내 낸다.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 import test from 'node:test';
-import { PGlite } from '@electric-sql/pglite';
-
-const DIR = path.join(import.meta.dirname, '../supabase/migrations');
-const SUPABASE = `
-  create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
-  grant usage on schema public to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  create schema auth; grant usage on schema auth to anon, authenticated, service_role;
-  create table auth.users (id uuid primary key, email text);
-  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
-  create schema storage; grant usage on schema storage to anon, authenticated, service_role;
-  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
-  alter table storage.objects enable row level security;
-  grant all on all tables in schema storage to anon, authenticated, service_role;`;
+import { openDb } from './fake-supabase.mjs';
 
 const id = (n) => `00000000-0000-0000-0000-00000000000${n}`;
 const WHO = { owner: 1, helper: 2, other: 3, reviewer: 4, admin: 5, gone: 6, stranger: 7 }; // stranger는 초대받지 않은 계정
 const TABLES = ['profiles', 'themes', 'theme_members', 'theme_versions', 'theme_assets', 'theme_reviews'];
-const db = new PGlite();
-await db.exec(SUPABASE);
-for (const f of fs.readdirSync(DIR).sort()) await db.exec(fs.readFileSync(path.join(DIR, f), 'utf8'));
+const db = await openDb();
 
 // role로 바꿔 실행하고, 끝나면 되돌린다
 const as = (role, who, sql) => db.transaction(async (tx) => {
@@ -106,4 +88,10 @@ test('버전은 서버도 고칠 수 없고 상태만 정해진 순서로 바뀐
   await assert.rejects(server('delete from public.theme_assets'), /지울 수 없습니다/);
   await server(status('approved'));
   await server('delete from public.themes'); // 통째로 지우는 것은 된다
+});
+
+test('add_version은 서버만 부를 수 있다', async () => {
+  const call = `select public.add_version('new', '${id(1)}', null, null, '{}', 'x', '{}', '', '[]')`;
+  for (const [role, who] of [['anon', null], ['authenticated', 'owner'], ['authenticated', 'admin']]) await assert.rejects(as(role, who, call), /permission denied/);
+  await as('service_role', null, call);
 });
