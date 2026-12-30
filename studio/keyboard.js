@@ -23,6 +23,46 @@
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="2.8" width="6" height="11.4" rx="3"/><path d="M5.6 11a6.4 6.4 0 0012.8 0M12 17.4v3.8"/></svg>',
   };
 
+  // 두벌식 (앱 홈의 한글 자판). opts.korean을 켠 화면에서만 쓴다
+  const HANGUL = [[...'ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ'], [...'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ'], [...'ㅋㅌㅊㅍㅠㅜㅡ']];
+  const SHIFTED = { ㅂ: 'ㅃ', ㅈ: 'ㅉ', ㄷ: 'ㄸ', ㄱ: 'ㄲ', ㅅ: 'ㅆ', ㅐ: 'ㅒ', ㅔ: 'ㅖ' };
+  // 컴퓨터 키보드의 자리(e.code의 글자) → 두벌식
+  const CODE = Object.fromEntries([...'qwertyuiopasdfghjklzxcvbnm'].map((c, i) => [c, 'ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔㅁㄴㅇㄹㅎㅗㅓㅏㅣㅋㅌㅊㅍㅠㅜㅡ'[i]]));
+  const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+  const JONG = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+  const VV = { ㅗㅏ: 'ㅘ', ㅗㅐ: 'ㅙ', ㅗㅣ: 'ㅚ', ㅜㅓ: 'ㅝ', ㅜㅔ: 'ㅞ', ㅜㅣ: 'ㅟ', ㅡㅣ: 'ㅢ' };
+  const CC = { ㄱㅅ: 'ㄳ', ㄴㅈ: 'ㄵ', ㄴㅎ: 'ㄶ', ㄹㄱ: 'ㄺ', ㄹㅁ: 'ㄻ', ㄹㅂ: 'ㄼ', ㄹㅅ: 'ㄽ', ㄹㅌ: 'ㄾ', ㄹㅍ: 'ㄿ', ㄹㅎ: 'ㅀ', ㅂㅅ: 'ㅄ' };
+  const split = (table, v) => Object.keys(table).find((k) => table[k] === v);
+  const syl = (cho, jung, jong = 0) => String.fromCharCode(0xac00 + (cho * 21 + jung) * 28 + jong);
+  const parts = (ch) => { const n = ch.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 ? [Math.floor(n / 588), Math.floor((n % 588) / 28), n % 28] : null; };
+  // 마지막 글자와 새 자모를 합친다. 합쳐지면 마지막 글자를 대신할 문자열, 아니면 null
+  function compose(last, j) {
+    const p = parts(last), v = JUNG.indexOf(j);
+    if (v >= 0) {
+      if (!p) {
+        if (CHO.includes(last)) return syl(CHO.indexOf(last), v);
+        return VV[last + j] || null;
+      }
+      const [cho, jung, jong] = p;
+      if (!jong) { const d = VV[JUNG[jung] + j]; return d ? syl(cho, JUNG.indexOf(d)) : null; }
+      const two = split(CC, JONG[jong]); // 받침이 다음 글자의 첫소리로 넘어간다
+      return syl(cho, jung, two ? JONG.indexOf(two[0]) : 0) + syl(CHO.indexOf(two ? two[1] : JONG[jong]), v);
+    }
+    if (!p) return null;
+    const [cho, jung, jong] = p;
+    const next = jong ? CC[JONG[jong] + j] : j;
+    return next && JONG.indexOf(next) > 0 ? syl(cho, jung, JONG.indexOf(next)) : null;
+  }
+  // 조합 중인 글자에서 자모 하나를 지운다
+  function decompose(last) {
+    const p = parts(last);
+    if (!p) return split(VV, last)?.[0] || '';
+    const [cho, jung, jong] = p;
+    if (jong) { const two = split(CC, JONG[jong]); return syl(cho, jung, two ? JONG.indexOf(two[0]) : 0); }
+    const two = split(VV, JUNG[jung]);
+    return two ? syl(cho, JUNG.indexOf(two[0])) : CHO[cho];
+  }
+
   // Tiny suggestion lexicon — enough for the onboarding chat.
   const WORDS = ('i im the you your yours hello hey hi how are what when where why who this that there they them then than ' +
     'cat cats cute keyboard key keys kong mochi meow good great go going gonna love like lol okay ok on of one out ' +
@@ -33,11 +73,18 @@
   const NICE = { i: 'I', im: "I'm", dont: "don't", lets: "let's" };
   const DEFAULTS = ['I', 'The', "I'm"];
 
+  const RET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 6.5v5.2c0 1-.7 1.8-1.8 1.8H5M8.8 9.7 5 13.5l3.8 3.8"/></svg>';
+  const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 010 6M18 6.8a8 8 0 010 10.4"/></svg>';
+  const MUTED = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>';
+
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
   function mount(el, opts) {
     const o = Object.assign({ theme: 'black-cat', shape: 'soft', interactive: false, getText: () => '', onInput: () => {} }, opts);
-    const st = { layer: 'letters', shift: 'off', lastShiftAt: 0 };
+    // korean: true면 앱 홈처럼 한/영 자판·소리 버튼을 둔다. 없으면 영문 자판 그대로
+    const st = { layer: 'letters', shift: 'off', lastShiftAt: 0, lang: o.korean ? 'ko' : 'en', composing: false };
+    const ko = () => st.lang === 'ko';
+    const shifted = (k) => (ko() ? SHIFTED[k] || k : k.toUpperCase());
     el.classList.add('kk');
     el.dataset.theme = o.theme;
     el.dataset.shape = o.shape;
@@ -47,9 +94,10 @@
         <button class="kk-sug" type="button" data-s="0"></button><button class="kk-sug" type="button" data-s="1"></button><button class="kk-sug" type="button" data-s="2"></button>
       </div>
       <div class="kk-keys"></div>
-      <div class="kk-bottom">
-        <button class="kk-ico" type="button" aria-label="Next keyboard">${I.globe}</button>
-        <button class="kk-ico" type="button" aria-label="Dictate">${I.mic}</button>
+      <div class="kk-bottom">${o.korean
+        ? `<button class="kk-ico kk-lang" type="button" aria-label="한글·영문 전환">한/영</button><button class="kk-ico kk-snd" type="button" aria-label="키 소리"></button>`
+        : `<button class="kk-ico" type="button" aria-label="Next keyboard">${I.globe}</button>
+        <button class="kk-ico" type="button" aria-label="Dictate">${I.mic}</button>`}
       </div>`;
     const keysEl = el.querySelector('.kk-keys');
     const sugs = [...el.querySelectorAll('.kk-sug')];
@@ -60,9 +108,9 @@
       `<button class="kk-key ${cls}" type="button" data-k="${esc(k)}" aria-label="${esc(aria || k)}"${tab}>${label}</button>`;
 
     function render() {
-      const L = LAYERS[st.layer];
+      const L = st.layer === 'letters' && ko() ? HANGUL : LAYERS[st.layer];
       const upper = st.layer === 'letters' && st.shift !== 'off';
-      const ch = (c) => key(c, esc(upper ? c.toUpperCase() : c), 'letter', upper ? c.toUpperCase() : c);
+      const ch = (c) => key(c, esc(upper ? shifted(c) : c), 'letter', upper ? shifted(c) : c);
       let left;
       if (st.layer === 'letters') {
         const icon = st.shift === 'lock' ? I.shiftLock : st.shift === 'on' ? I.shiftOn : I.shift;
@@ -75,11 +123,12 @@
         <div class="kk-row">${L[0].map(ch).join('')}</div>
         <div class="kk-row">${L[1].map(ch).join('')}</div>
         <div class="kk-row split">${left}<div class="grp">${row3}</div>${key('delete', I.del, 'mod w-wide', 'Delete')}</div>
-        <div class="kk-row">${key('layer', st.layer === 'letters' ? '123' : 'ABC', 'mod w-action', st.layer === 'letters' ? 'Numbers' : 'Letters')}${key('space', 'space', 'space w-space', 'Space')}${key('return', 'return', 'ret w-action', 'Return')}</div>`;
+        <div class="kk-row">${key('layer', st.layer === 'letters' ? '123' : ko() ? '가' : 'ABC', 'mod w-action', st.layer === 'letters' ? 'Numbers' : 'Letters')}${o.korean ? key('🙂', '🙂', 'mod w-emoji', '이모지') : ''}${key('space', ko() ? '스페이스' : 'space', 'space w-space', 'Space')}${key('return', o.korean ? RET : 'return', 'ret w-action', 'Return')}</div>`;
     }
 
     function suggestions() {
       const text = o.getText();
+      if (ko()) return ['안녕', '좋아', 'ㅋㅋㅋ'].map((w) => ({ label: w, word: w, del: 0 }));
       const m = /([A-Za-z']+)$/.exec(text);
       if (!m) return DEFAULTS.map((w) => ({ label: w, word: w, del: 0 }));
       const w = m[1];
@@ -95,7 +144,7 @@
     function refresh() {
       const text = o.getText();
       // Auto-capitalisation: start of text or after sentence punctuation + space
-      if (st.layer === 'letters' && st.shift !== 'lock') {
+      if (st.layer === 'letters' && st.shift !== 'lock' && !ko()) {
         const want = text.length === 0 || /[.!?]\s$/.test(text) ? 'on' : 'off';
         if (want !== st.shift) { st.shift = want; render(); }
       }
@@ -138,8 +187,17 @@
       }, 70);
     }
 
+    // 글자 하나를 넣는다. 한글 자모는 앞 글자와 합친다
+    function put(c) {
+      const last = o.getText().slice(-1);
+      const joined = st.composing && last ? compose(last, c) : null;
+      st.composing = CHO.includes(c) || JUNG.includes(c);
+      emit(joined ? { type: 'replace', del: 1, text: joined } : { type: 'insert', text: c });
+    }
+
     function act(k) {
       const text = o.getText();
+      if (k !== 'delete' && !CHO.includes(k) && !JUNG.includes(k) && k !== 'shift') st.composing = false;
       if (k === 'shift') {
         const t = performance.now();
         if (st.shift === 'lock') st.shift = 'off';
@@ -151,11 +209,15 @@
       }
       if (k === 'layer') { st.layer = st.layer === 'letters' ? 'numbers' : 'letters'; st.shift = 'off'; render(); refresh(); return; }
       if (k === 'symbols' || k === 'numbers') { st.layer = k; render(); return; }
-      if (k === 'delete') return emit({ type: 'delete' });
+      if (k === 'delete') {
+        const rest = st.composing && text ? decompose(text.slice(-1)) : '';
+        st.composing = !!rest;
+        return emit(rest ? { type: 'replace', del: 1, text: rest } : { type: 'delete' });
+      }
       if (k === 'return') { fx?.tap('return'); fx?.send(); return emit({ type: 'return' }); }
       if (k === 'space') {
-        const endsWord = /[A-Za-z0-9']$/.test(text);
-        if (/[A-Za-z0-9] $/.test(text)) emit({ type: 'replace', del: 1, text: '. ' });
+        const endsWord = /[A-Za-z0-9'ㄱ-ㅣ가-힣]$/.test(text);
+        if (/[A-Za-z0-9ㄱ-ㅣ가-힣] $/.test(text)) emit({ type: 'replace', del: 1, text: '. ' });
         else emit({ type: 'insert', text: ' ' });
         fx?.tap('space', ' ');
         if (endsWord) fx?.word();
@@ -163,9 +225,9 @@
         return;
       }
       // character
-      const c = st.layer === 'letters' && st.shift !== 'off' ? k.toUpperCase() : k;
+      const c = st.layer === 'letters' && st.shift !== 'off' ? shifted(k) : k;
       if (st.shift === 'on') { st.shift = 'off'; render(); }
-      emit({ type: 'insert', text: c });
+      put(c);
       fx?.tap(k, c);
       if (st.layer !== 'letters' && k === "'") { st.layer = 'letters'; render(); refresh(); }
     }
@@ -205,12 +267,38 @@
         const s = sugState[+b.dataset.s];
         if (!s) return;
         click('space');
+        st.composing = false;
         emit({ type: 'replace', del: s.del, text: s.word + ' ' });
       });
+      el.querySelector('.kk-lang')?.addEventListener('click', () => setLang(ko() ? 'en' : 'ko'));
+      el.querySelector('.kk-snd')?.addEventListener('click', () => { window.KKSound.enabled = !window.KKSound.enabled; showSound(); });
     }
 
-    function typeChar(ch) {
+    function showSound() {
+      const b = el.querySelector('.kk-snd'), on = window.KKSound?.enabled !== false;
+      if (!b) return;
+      b.innerHTML = on ? SPEAKER : MUTED;
+      b.setAttribute('aria-pressed', String(on));
+    }
+    function setLang(lang) {
+      st.lang = lang; st.layer = 'letters'; st.shift = 'off'; st.composing = false;
+      render(); refresh();
+    }
+
+    function typeChar(ch, code) {
       // Physical keyboard: insert the literal character and light the matching key if it's on screen.
+      // 한글 자판이면 자리(code)로 자모를 고른다. 컴퓨터의 입력기 상태와 상관없이 앱처럼 조합된다
+      const phys = ko() && st.layer === 'letters' && /^Key([A-Z])$/.exec(code || '');
+      if (phys) {
+        const base = CODE[phys[1].toLowerCase()];
+        const jamo = ch !== ch.toLowerCase() || /[ㅃㅉㄸㄲㅆㅒㅖ]/.test(ch) ? SHIFTED[base] || base : base;
+        const b = keysEl.querySelector(`[data-k="${CSS.escape(base)}"]`);
+        flash(b); release(b);
+        click(base);
+        put(jamo);
+        fx?.tap(base, jamo);
+        return;
+      }
       const lower = ch.length === 1 ? ch.toLowerCase() : ch;
       const map = { ' ': 'space', Backspace: 'delete', Enter: 'return' };
       const k = map[ch] || lower;
@@ -252,7 +340,8 @@
     const fx = window.KKFX ? window.KKFX.create(el, { onEvent: o.onFx }) : null;
     setTheme(o.theme);
     refresh();
-    return { setTheme, setShape, refresh, typeChar, demo, el, fx };
+    showSound();
+    return { setTheme, setShape, setLang, get lang() { return st.lang; }, refresh, typeChar, demo, showSound, el, fx };
   }
 
   window.KK = { mount, THEMES };

@@ -9,7 +9,7 @@ import { listJs } from './server/themes.mjs';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* .env는 없어도 된다 */ }
 const PORT = Number(process.env.PORT) || 5173;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.md': 'text/plain' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/plain' };
 
 // 배포판의 api/*.mjs를 로컬에서도 그대로 부른다. names는 파일을 고치므로 로컬에만 있다
 const API = { '/api/theme': () => import('./api/theme.mjs'), '/api/key': () => import('./api/key.mjs'), '/api/names': () => import('./server/names.mjs') };
