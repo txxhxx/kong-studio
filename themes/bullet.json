@@ -7,7 +7,7 @@
     "en": "Slug",
     "label": "실버 라이플",
     "rarity": "일반",
-    "art": "assets/bullet.png",
+    "art": "assets/bullet/bullet.png",
     "material": "가로로 솔질한 묵직한 은빛 금속 몸통에 건메탈 총열·손잡이·탄창, 포인트 소품은 탄창 바닥의 붉은 받침 하나",
     "prompt": "A heavy, compact creature whose whole body is a single futuristic tactical rifle, long and low, machined from solid brushed silver metal with crisp chamfered edges, thin panel seams, hex bolts, an ejection port and slanted barrel-shroud vents, plus blasted gunmetal stock, grip, thick barrel and curved magazine. Body and face are the same shape, no separate head, no limbs. Two small glossy black bead eyes and one tiny nearly straight mouth line, calm and stoic, placed on the smooth empty side of the receiver. Mostly silver and gunmetal with a single accent color, deep red. One small accent: a red magazine base plate. Original design, not based on any existing game weapon. High-end 3D character, physically based metal, visible brushing, strong softbox reflections and rim light, three-quarter view, full body, centered, isolated on a transparent background, no text, no logo, no border."
   },

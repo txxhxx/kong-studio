@@ -74,9 +74,11 @@
   // sounds: { parts, letter, space, delete, mod, return }. Times are ms. An item is one voice, or { use: part } to play a named part
   // later (t), higher (pitch ± jitter; note: the key picks a pentatonic step) or louder (gain). A voice's `fixed` fields ignore the pitch.
   function soundOf(sounds) {
-    return ({ tone, noise, jitter, noteOf }) => {
+    return ({ tone, noise, sample, load, jitter, noteOf }) => {
+      if (load) for (const k of SOUND_KINDS) for (const v of sounds[k] || []) if (v.sample) load(v.sample);
       const wobble = (x, j) => (j ? jitter(x, j) : x);
       const voice = (v, at, pitch, gain) => {
+        if (v.sample) return sample?.({ src: v.sample, t: (at + val(v.t ?? 0)) / 1000, vol: val(v.vol) * gain }); // 길이를 재는 도구에는 없다
         const free = (k) => ((v.fixed || []).includes(k) ? 1 : pitch);
         const o = { f: wobble(val(v.f), v.jitter) * free('f'), t: (at + val(v.t ?? 0)) / 1000, dur: val(v.dur) / 1000, vol: val(v.vol) * gain };
         const to = v.to == null ? undefined : val(v.to) * free('to');
@@ -95,6 +97,7 @@
   function complete(t) {
     if (!t || t._joined) return t;
     for (const [k, v] of Object.entries(VALUES[t.id] || {})) if (t[k] == null) t[k] = v;
+    t._own ??= { style: t.style, press: t.press, pal: t.pal, sound: t.sound }; // 코드가 직접 적은 것 (patch가 다시 만들 때 쓴다)
     if (t.keys) t.style = { ...styleOf(t), ...t.style };
     if (t.colors) t.press ??= css(t.colors.press);
     if (t.palette) t.pal ??= Object.fromEntries(Object.entries(t.palette).map(([k, v]) => [k, css(v)]));
@@ -125,6 +128,123 @@
     sheet.textContent = list.map((x) => `/* ${x.id} */\n${x._css}`).join('\n');
   }
 
+  /* ---------- 성형: 등록된 테마의 값을 바꾼다. 파일에는 쓰지 않으므로 새로고침하면 돌아온다 ---------- */
+  const PATCHABLE = ['colors', 'keys', 'radius', 'legendShift', 'palette', 'effects', 'sounds', 'home']; // home: 홈 배경 (scene.js)
+  const LAYOUT = /^--kk-(w|gap|row-gap|inset|key-h|bar-h|bottom-h|letter|wide|action)$/; // 키 배치를 정하는 값
+  const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  const clone = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
+  // 객체는 안까지 합치고, 나머지는 바꾼다. null이면 지운다. 테마 코드가 값 객체를 들고 있어서 새 객체로 갈아 끼우지 않는다
+  function merge(to, from) {
+    for (const [k, v] of Object.entries(from)) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      if (v === null) delete to[k];
+      else if (isObj(v)) { if (!isObj(to[k])) to[k] = {}; merge(to[k], v); }
+      else to[k] = v;
+    }
+  }
+  function restore(to, from) {
+    for (const k of Object.keys(to)) if (!(k in from)) delete to[k];
+    for (const [k, v] of Object.entries(from)) {
+      if (isObj(v) && isObj(to[k])) restore(to[k], v); else to[k] = v;
+    }
+  }
+  function rebuild(t) {
+    Object.assign(t, t._own, { _joined: false });
+    register(t);
+  }
+  function editable(id) {
+    const t = byId[id];
+    const out = { id, name: t.name, fxNames: t.fxNames };
+    for (const k of PATCHABLE) if (t[k] !== undefined) out[k] = t[k];
+    out.home ??= { scene: id };
+    out.style = t._own.style;
+    out.extraCss = t.extraCss;
+    return out;
+  }
+  // AI에게 보낼 글. 큰 그림 데이터는 고칠 수 없고 길기만 해서 뺀다
+  const OMIT = '[생략된 그림]';
+  const brief = (id) => JSON.stringify(editable(id), (k, v) => (typeof v === 'string' ? v.replace(/"data:[^"]{1000,}"|'data:[^']{1000,}'/g, `"${OMIT}"`) : v));
+  // 지금 값을 기억해 두고, 부르면 그때로 되돌리는 함수를 준다. 여러 번 불러도 되게 되돌릴 때마다 복사본을 쓴다
+  function snapshot(t) {
+    const before = Object.fromEntries(PATCHABLE.map((k) => [k, clone(t[k])])), own = { ...t._own }, extraCss = t.extraCss;
+    return () => {
+      for (const k of PATCHABLE) {
+        if (before[k] === undefined) delete t[k];
+        else if (isObj(before[k]) && isObj(t[k])) restore(t[k], clone(before[k]));
+        else t[k] = clone(before[k]);
+      }
+      t._own = { ...own }; t.extraCss = extraCss;
+      rebuild(t);
+    };
+  }
+  // 바꾸고 검사한다. 문제가 있으면 되돌리고 문제를 돌려준다
+  function patch(id, p) {
+    const t = byId[id], own = { ...t._own }, undo = snapshot(t);
+    t._reset ??= undo; // 처음 고치기 직전이 원본
+    if (JSON.stringify(p).includes(OMIT)) return ['생략한 그림은 다시 적을 수 없음'];
+    try {
+      const was = t.keys ? styleOf(t) : {};
+      if (p.home === null) delete t.home; // 처음 홈 배경으로
+      for (const k of PATCHABLE) if (p[k] != null) {
+        if (isObj(p[k])) { t[k] ??= {}; merge(t[k], p[k]); } else t[k] = p[k];
+      }
+      // 코드가 같은 토큰을 직접 적었으면 바꾼 값이 가려지므로 걷어 낸다
+      const style = { ...t._own.style }, now = t.keys ? styleOf(t) : {};
+      for (const [k, v] of Object.entries(now)) if (was[k] !== v) delete style[k];
+      for (const [k, v] of Object.entries(p.style || {})) if (k.startsWith('--kk-') && !LAYOUT.test(k) && typeof v === 'string') style[k] = v;
+      t._own = { ...t._own, style };
+      if (p.palette) t._own.pal = undefined;
+      // 코드가 소리를 직접 적은 테마는 바꾼 종류만 덮어쓴다
+      if (p.sounds) {
+        const base = own.sound;
+        t._own.sound = base && ((s) => ({ ...base(s), ...soundOf(t.sounds)(s) }));
+      }
+      if (p.colors?.press) t._own.press = undefined;
+      if (typeof p.css === 'string') t.extraCss = `${t.extraCss || ''}\n${p.css.replace(/\{/g, '{ ')}`;
+      rebuild(t);
+      const errors = lint(t).filter((l) => l.level === 'error').map((l) => l.msg);
+      if (errors.length) undo();
+      return errors;
+    } catch (e) {
+      undo();
+      return [e.message];
+    }
+  }
+
+  // 원본에서 시작해 patches를 차례로 다시 입힌다 (빈 배열이면 원본). 하나라도 걸리면 부르기 전으로 되돌리고 문제를 돌려준다
+  function replay(id, patches) {
+    const t = byId[id], undo = snapshot(t);
+    t._reset?.();
+    for (const p of patches) {
+      const errors = patch(id, clone(p));
+      if (errors.length) { undo(); return errors; }
+    }
+    return [];
+  }
+
+  // 홈 배경 값의 형식. 문제를 글로 돌려준다
+  function lintHome(h) {
+    if (!isObj(h)) return ['home은 객체여야 함'];
+    const out = [], color = /^#[0-9a-f]{6}$/i;
+    const svg = (name, v) => {
+      if (typeof v !== 'string' || !/^\s*<svg[\s>]/.test(v)) out.push(`${name}는 <svg …>로 시작하는 글`);
+      else if (v.length > 12000) out.push(`${name}가 너무 김 (12,000자까지)`);
+      else if (new DOMParser().parseFromString(v, 'image/svg+xml').querySelector('parsererror')) out.push(`${name}의 SVG 문법 오류`);
+    };
+    const range = (name, v, min, max) => { if (v != null && !(typeof v === 'number' && v >= min && v <= max)) out.push(`${name}는 ${min}~${max}`); };
+    if (h.scene != null && h.scene !== 'none' && !window.KKScene?.has(h.scene) && !byId[h.scene]) out.push(`home.scene에 없는 장면: ${h.scene}`);
+    if (h.sky != null && !(Array.isArray(h.sky) && h.sky.length >= 1 && h.sky.length <= 4 && h.sky.every((x) => color.test(x)))) out.push('home.sky는 #rrggbb 1~4개');
+    if (h.tint != null && !/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(h.tint)) out.push('home.tint는 #rrggbb 또는 #rrggbbaa');
+    if (h.image != null) svg('home.image', h.image);
+    if (h.pieces != null) {
+      if (!isObj(h.pieces)) return [...out, 'home.pieces는 객체여야 함'];
+      svg('home.pieces.image', h.pieces.image);
+      range('home.pieces.count', h.pieces.count, 1, 40); range('home.pieces.size', h.pieces.size, 8, 120); range('home.pieces.speed', h.pieces.speed, 0, 120);
+      if (h.pieces.move != null && !['fall', 'rise', 'float'].includes(h.pieces.move)) out.push('home.pieces.move는 fall·rise·float');
+    }
+    return out;
+  }
+
   // Static checks of a theme file: required fields and shapes. Returns [{ level: 'error'|'warn', msg }].
   function lint(t) {
     const out = [];
@@ -152,6 +272,7 @@
       } catch (e) { err('sound(s) 실행 오류: ' + e.message); }
       for (const k of SOUND_KINDS) for (const item of (t.sounds && t.sounds[k]) || []) if (item.use && !(t.sounds.parts || {})[item.use]) err(`sounds.${k}이 쓰는 묶음이 parts에 없음: ${item.use}`);
     } else if (t.sound != null) err('sound는 function(s) { return { letter, space, delete, mod, return } } 형태');
+    if (t.home != null) lintHome(t.home).forEach(err);
     if (t.character) {
       for (const f of ['name', 'art']) if (!t.character[f]) err(`character.${f} 없음`);
     }
@@ -164,7 +285,7 @@
 
   window.KKThemes = {
     RULES, FX_KINDS, SOUND_KINDS,
-    register, lint, numbers, css,
+    register, lint, numbers, css, editable, brief, patch, replay,
     define: (v) => { VALUES[v.id] = v; },
     valuesOf: (id) => VALUES[id],
     get: (id) => byId[id],

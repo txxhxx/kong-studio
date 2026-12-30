@@ -7,7 +7,7 @@
     "en": "Name",
     "label": "한 줄 설명",
     "rarity": "일반",
-    "art": "assets/my-theme.png",
+    "art": "assets/my-theme/my-theme.png",
     "material": "몸 재질, 포인트 소품 한 개",
     "prompt": "A small cute creature whose whole body is a single ..."
   },

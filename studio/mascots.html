@@ -48,12 +48,14 @@
     ['porcelain-vase', '밍', 'Ming', '청자 화병'],
     ['mochi', '모찌', 'Mochi', '딸기 찹쌀떡'],
     ['mello', '멜로지', 'Mello', '말랑한 실리콘 키캡'],
+    ['racing-car', '피트', 'Pit', '포뮬러 레이싱카'],
+    ['basilisk', '바실리스크', 'Basilisk', '은선 칠보 뱀'],
   ];
   const initKey = () => document.querySelectorAll('.art img').forEach((im) => { im.style.mixBlendMode = 'normal';
     const run = () => { im.src = stickerize(im); }; im.complete ? run() : im.addEventListener('load', run, { once: true }); });
   document.getElementById('count').textContent = `테마 ${M.length}종`;
   document.getElementById('grid').innerHTML = M.map(([id, n, en, label]) =>
-    `<figure class="item"><div class="art"><img src="assets/${id}.png" alt="${n}"></div>
+    `<figure class="item"><div class="art"><img src="assets/${id}/${id}.png" alt="${n}"></div>
      <figcaption class="name">${n} · ${en}<small>${label}</small></figcaption></figure>`).join('');
   initKey();
 </script>

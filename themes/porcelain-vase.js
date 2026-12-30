@@ -1,9 +1,9 @@
 /* 밍 · "Blue Willow" — glossy ceramic keys, cobalt legends, willow-wave board
    Send turns the keyboard itself into porcelain: from the return key outwards every key becomes a glazed tile, and together
    the tiles show one blue-and-white Blue Willow landscape. A gleam runs over the glaze and two swallows leave the painting.
-   The painting is assets/porcelain-vase-mural.jpg, drawn by tools/mural/porcelain-vase.mjs. */
+   The painting is assets/porcelain-vase/porcelain-vase-mural.jpg, drawn by tools/mural/porcelain-vase.mjs. */
 {
-const MURAL = 'assets/porcelain-vase-mural.jpg';
+const MURAL = 'assets/porcelain-vase/porcelain-vase-mural.jpg';
 if (typeof Image !== 'undefined') new Image().src = MURAL;   // ready before the first return
 const soft = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 

@@ -1,9 +1,10 @@
 // POST /api/theme — 테마 설명을 받아 Claude API로 테마 파일 하나를 만든다. 화면의 API 버튼에서 넣은 키가 있어야 한다.
 // 요청: { description, taken: [id] }  또는 고칠 때 { description, code, problems: [글] }
+//       성형은 { edit: { part, request, history: [글], theme: 지금 값 JSON } } → done에 { reply, patch }
 // 응답: 한 줄에 JSON 하나씩 { type: 'progress', chars } … { type: 'done', code, problems } | { type: 'error', message }
 import Anthropic from '@anthropic-ai/sdk';
 import { client, foreign, ownKey } from '../server/key.mjs';
-import { systemPrompt, userPrompt } from '../server/prompt.mjs';
+import { editSystemPrompt, editUserPrompt, systemPrompt, userPrompt } from '../server/prompt.mjs';
 import { check, unwrap } from '../server/check.mjs';
 
 const MODEL = process.env.KONG_MODEL || 'claude-sonnet-5-6';
@@ -11,11 +12,28 @@ const NO_KEY = 'API 키가 없거나 맞지 않아요. 화면 오른쪽 위의 A
 const bad = (status, message) => Response.json({ type: 'error', message }, { status });
 const texts = (v, n, len) => Array.isArray(v) && v.length <= n && v.every((x) => typeof x === 'string' && x.length <= len);
 
+const str = (v, len) => typeof v === 'string' && v.length <= len;
+
 function parse(b) {
+  if (b?.edit) {
+    const e = b.edit;
+    if (!str(e.request, 500) || !e.request.trim()) return '어떻게 고칠지 적어 주세요.';
+    return str(e.part, 20) && str(e.theme, 90000) && texts(e.history, 6, 500) ? null : '요청 형식이 맞지 않아요.';
+  }
   if (!b || typeof b.description !== 'string' || !b.description.trim()) return '어떤 테마인지 설명을 적어 주세요.';
   if (b.description.length > 2000) return '설명은 2,000자까지 쓸 수 있어요.';
   if (b.code == null) return texts(b.taken ?? [], 500, 60) ? null : '요청 형식이 맞지 않아요.';
   return typeof b.code === 'string' && b.code.length <= 80000 && texts(b.problems, 40, 1000) && b.problems.length ? null : '요청 형식이 맞지 않아요.';
+}
+
+// 답에서 JSON만 꺼내 확인한다
+function editResult(text) {
+  try {
+    const { reply, patch = {} } = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    if (typeof reply !== 'string' || !patch || typeof patch !== 'object') return null;
+    if (/@import|(?:https?:)?\/\/(?!www\.w3\.org\/)[a-z0-9-]+\.[a-z]{2,}/i.test(JSON.stringify(patch))) return null;
+    return { reply, patch };
+  } catch { return null; }
 }
 
 function explain(e) {
@@ -48,21 +66,24 @@ export async function POST(request) {
         send({ type: 'progress', chars });
         const stream = client(key).beta.messages.stream({
           model: MODEL,
-          max_tokens: 32000,
+          max_tokens: body.edit ? 16000 : 32000,
           thinking: { type: 'adaptive' },
-          output_config: { effort: 'medium' },
+          output_config: { effort: body.edit ? 'low' : 'medium' },
           betas: ['server-side-fallback-2026-07-01'],
           fallbacks: 'default',
-          system: [{ type: 'text', text: systemPrompt(), cache_control: { type: 'ephemeral' } }],
-          messages: [{ role: 'user', content: userPrompt({ taken: [], ...body }) }],
+          system: [{ type: 'text', text: body.edit ? editSystemPrompt() : systemPrompt(), cache_control: { type: 'ephemeral' } }],
+          messages: [{ role: 'user', content: body.edit ? editUserPrompt(body.edit) : userPrompt({ taken: [], ...body }) }],
         }, { signal: stop.signal });
         stream.on('text', (t) => { chars += t.length; });
         const msg = await stream.finalMessage();
         const u = msg.usage;
         console.log(`[theme] ${msg.model} ${msg.stop_reason} 입력 ${u.input_tokens} 캐시쓰기 ${u.cache_creation_input_tokens ?? 0} 캐시읽기 ${u.cache_read_input_tokens ?? 0} 출력 ${u.output_tokens}`);
         if (msg.stop_reason === 'refusal') send({ type: 'error', message: '이 설명으로는 만들 수 없어요. 설명을 바꿔 다시 시도해 주세요.' });
-        else if (msg.stop_reason !== 'end_turn') send({ type: 'error', message: '테마가 너무 길어져 중간에 끊겼어요. 설명을 조금 단순하게 바꿔 주세요.' });
-        else {
+        else if (msg.stop_reason !== 'end_turn') send({ type: 'error', message: '답이 너무 길어져 중간에 끊겼어요. 요청을 조금 단순하게 바꿔 주세요.' });
+        else if (body.edit) {
+          const r = editResult(msg.content.filter((b) => b.type === 'text').map((b) => b.text).join(''));
+          send(r ? { type: 'done', ...r } : { type: 'error', message: 'AI의 답을 읽지 못했어요. 다시 시도해 주세요.' });
+        } else {
           const code = unwrap(msg.content.filter((b) => b.type === 'text').map((b) => b.text).join(''));
           send({ type: 'done', code, problems: check(code) });
         }

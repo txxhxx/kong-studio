@@ -1,7 +1,7 @@
 /* <캐릭터 이름> · "<테마 이름>" — 컨셉 한 줄 / 재질 / 포인트 소품 (3~5줄 이내로)
    이름·색·소리·효과 수치는 my-theme.json에 있다. 여기에는 웹에서만 쓰는 그림과 효과 동작만 둔다 */
 KKThemes.register({
-  id: 'my-theme',                         // 영문 소문자·숫자·하이픈. 두 파일 이름, assets/<id>.png와 같아야 함
+  id: 'my-theme',                         // 영문 소문자·숫자·하이픈. 두 파일 이름, assets/<id>/<id>.png와 같아야 함
   style: {
     '--kk-board-image': 'none',           // 판 무늬 (SVG나 그라데이션). JSON으로 못 적는 토큰만 여기에
   },

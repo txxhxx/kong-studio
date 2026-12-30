@@ -1,0 +1,109 @@
+{
+  "id": "racing-car",
+  "name": "Lights Out",
+  "fxNames": ["Button light", "Apex line"],
+  "character": {
+    "name": "피트",
+    "en": "Pit",
+    "label": "포뮬러 레이싱카",
+    "rarity": "일반",
+    "art": "assets/racing-car/racing-car.png",
+    "material": "짙은 미드나이트 네이비 메탈릭 도장에 클리어코트를 올린 차체와 촘촘한 카본 날개·바닥판, 포인트는 코와 흡기구를 덮는 노란 도장과 그 끝을 두른 가는 레드 선",
+    "prompt": "A realistic modern open-wheel formula racing car, sleek, aggressive and solid, not cute, no face, no eyes, no mouth. Long low needle nose, wide multi-element front wing with tall curved endplates, halo over an open cockpit, tall airbox flowing into a slim engine cover, undercut sidepods, exposed double-wishbone suspension, wide rear wing, big slick tyres with deep dark multi-spoke rims. Deep midnight navy metallic paint under a glossy clearcoat, real fine-weave carbon fibre wings and floor, signal yellow nose and airbox edged with a hairline red line, a yellow band on the tyre sidewalls. Real car proportions, physically based materials, dark studio lighting with long narrow strip softboxes and crisp rim light, low three-quarter front view with the nose pointing left, whole car in frame, centered, isolated on a transparent background, no team livery, no sponsor, no text, no logo, no border."
+  },
+  "pattern": "carbon",
+  "radius": 14,
+  "colors": { "board": "#08090a", "pop": "#17181b", "bar": "#f4f4f2", "barDivider": "#ffffff24", "icon": "#a9acb2", "accent": "#f5bd14", "press": "#ffffff" },
+  "keys": {
+    "key": {
+      "fill": [
+        { "color": "#5a5b5e", "at": 0 },
+        { "color": "#2a2b2d", "at": 0.3 },
+        { "color": "#121214", "at": 0.36 },
+        { "color": "#0c0c0e", "at": 1 }
+      ],
+      "text": "#ffffff",
+      "shine": "#ffffff40",
+      "stroke": "#ffffff1f",
+      "shadow": { "color": "#000000e6", "y": 2, "blur": 4 }
+    },
+    "mod": {
+      "fill": ["#1c1d1f", "#0b0b0d"],
+      "text": "#ffffff",
+      "shine": "#ffffff40",
+      "stroke": "#ffffff1f",
+      "shadow": { "color": "#000000e6", "y": 2, "blur": 4 }
+    },
+    "ret": {
+      "fill": ["#f8dc3c", "#ecc90c"],
+      "text": "#0b0b0c",
+      "shine": "#fff3a8",
+      "shadow": { "color": "#000000e6", "y": 2, "blur": 4 }
+    }
+  },
+  "palette": { "go": "#2dff6a", "red": "#ff2a2a", "halo": "#ff1a2659", "blue": "#3f86ff", "yellow": "#ffd91f", "white": "#ffffff" },
+  "effects": {
+    "leds": { "y": 8.2, "pitch": 12.5 },
+    "tap": { "maxJump": 230, "solo": 46, "lineH": 1.5, "glowH": 9, "lineDur": 380, "haloDur": 300, "ring": 1.4, "ringDur": 320, "turn": 30, "turnDur": 360, "arrowDur": 380, "arrowStep": 55, "revStep": 1, "revDur": 540 },
+    "word": { "lineH": 1.5, "glowH": 12, "lineW": 120, "lineDur": 560, "echoDelay": 90, "gleamW": 64, "gleamDur": 420, "flashDur": 300, "ledHold": 160, "ledStep": 48 },
+    "send": {
+      "ledStep": 14,
+      "pass": 270,
+      "flashDur": 460,
+      "trails": 11,
+      "trailW": [150, 300],
+      "trailH": [1.2, 2.6],
+      "trailDelay": [110, 240],
+      "trailDur": [260, 340],
+      "sweep": 190,
+      "haloDur": 380,
+      "hubDur": 420
+    }
+  },
+  "sounds": {
+    "engine": {
+      "idle": 2600,
+      "gears": [[3200, 6000], [4700, 7600], [6100, 9000], [7300, 10400]],
+      "shiftAt": [0, 0.35, 0.62, 0.83],
+      "inertia": 160,
+      "keysPerSec": [1, 8],
+      "gain": 0.05,
+      "loss": 0.8,
+      "vol": 0.2,
+      "hold": 450,
+      "coast": 1300
+    },
+    "parts": {
+      "click": [
+        { "noise": "bandpass", "f": 3400, "q": 2.2, "dur": 8, "vol": 0.42 },
+        { "wave": "triangle", "f": 240, "to": 120, "dur": 34, "vol": 0.34 },
+        { "noise": "bandpass", "f": 2300, "q": 2.6, "t": 34, "dur": 7, "vol": 0.16 }
+      ],
+      "detent": [
+        { "noise": "bandpass", "f": 2600, "q": 3, "dur": 9, "vol": 0.5 },
+        { "wave": "square", "f": 620, "to": 380, "dur": 12, "vol": 0.06 },
+        { "wave": "triangle", "f": 180, "to": 96, "dur": 40, "vol": 0.36 }
+      ]
+    },
+    "letter": [
+      { "use": "click", "jitter": 0.05, "gain": 0.45 }
+    ],
+    "space": [
+      { "noise": "bandpass", "f": 1900, "q": 1.4, "dur": 14, "vol": 0.5 },
+      { "wave": "triangle", "f": 150, "to": 62, "dur": 80, "vol": 0.55 },
+      { "wave": "sine", "f": 1980, "to": 1900, "dur": 70, "vol": 0.05 },
+      { "noise": "bandpass", "f": 3000, "q": 2, "t": 62, "dur": 10, "vol": 0.26 }
+    ],
+    "delete": [
+      { "use": "detent", "pitch": 0.86 }
+    ],
+    "mod": [
+      { "use": "detent" },
+      { "use": "detent", "t": 46, "pitch": 1.16, "gain": 0.7 }
+    ],
+    "return": [
+      { "use": "click", "pitch": 0.9, "gain": 0.8 },
+      { "sample": "assets/racing-car/racing-car-pass.wav", "vol": 0.62 }
+    ]
+  }
+}

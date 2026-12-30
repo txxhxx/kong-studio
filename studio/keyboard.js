@@ -123,7 +123,7 @@
         <div class="kk-row">${L[0].map(ch).join('')}</div>
         <div class="kk-row">${L[1].map(ch).join('')}</div>
         <div class="kk-row split">${left}<div class="grp">${row3}</div>${key('delete', I.del, 'mod w-wide', 'Delete')}</div>
-        <div class="kk-row">${key('layer', st.layer === 'letters' ? '123' : ko() ? '가' : 'ABC', 'mod w-action', st.layer === 'letters' ? 'Numbers' : 'Letters')}${o.korean ? key('🙂', '🙂', 'mod w-emoji', '이모지') : ''}${key('space', ko() ? '스페이스' : 'space', 'space w-space', 'Space')}${key('return', o.korean ? RET : 'return', 'ret w-action', 'Return')}</div>`;
+        <div class="kk-row">${key('layer', st.layer === 'letters' ? '123' : ko() ? '가' : 'ABC', 'mod w-action', st.layer === 'letters' ? 'Numbers' : 'Letters')}${o.korean ? key('🙂', '🙂', 'mod w-emoji', '이모지') : ''}${key('space', esc(window.KKThemes?.get(el.dataset.theme)?.legends?.space || (ko() ? '스페이스' : 'space')), 'space w-space', 'Space')}${key('return', o.korean ? RET : 'return', 'ret w-action', 'Return')}</div>`;
     }
 
     function suggestions() {
@@ -162,7 +162,7 @@
     // Called once for every keystroke, from every input path (touch, repeat, keyboard, suggestions, demo).
     const click = (k) => {
       const kind = window.KKSound ? window.KKSound.kindOf(k) : '';
-      window.KKSound?.play(el.dataset.theme, kind, k);
+      if (!o.silent) window.KKSound?.play(el.dataset.theme, kind, k); // silent: 상점의 미리보기
       fx?.press(k);
       // Characters, space and return get their tap effect from act(); the other keys get it here.
       if (kind === 'mod' || kind === 'delete') fx?.tap(k);
@@ -313,10 +313,13 @@
 
     // Ghost typing for previews: lights keys and plays the theme's effects without emitting input.
     let demoTimers = [];
-    function demo(text) {
+    function stopDemo() {
       demoTimers.forEach(clearTimeout);
       demoTimers = [];
       fx?.clear();
+    }
+    function demo(text) {
+      stopDemo();
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const step = 125;
       [...text].forEach((ch, i) => demoTimers.push(setTimeout(() => {
@@ -333,15 +336,18 @@
     function setTheme(t) {
       fx?.clear();
       el.dataset.theme = t;
+      render(); // 테마가 스페이스의 글자를 바꿀 수 있다 (legends)
+      if (!o.silent) window.KKSound?.prepare(t);
     }
     function setShape(s) { el.dataset.shape = s; }
 
+    if (!o.silent) window.KKSound?.prepare(o.theme);
     render();
     const fx = window.KKFX ? window.KKFX.create(el, { onEvent: o.onFx }) : null;
     setTheme(o.theme);
     refresh();
     showSound();
-    return { setTheme, setShape, setLang, get lang() { return st.lang; }, refresh, typeChar, demo, showSound, el, fx };
+    return { setTheme, setShape, setLang, get lang() { return st.lang; }, refresh, typeChar, demo, stopDemo, showSound, el, fx };
   }
 
   window.KK = { mount, THEMES };

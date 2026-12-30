@@ -8,7 +8,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const js = (code) => `<script>\n${code.replace(/<\/script/gi, '<\\/script')}\n</script>`;
 // 테마 코드가 쓰는 그림도 파일 안에 넣는다
-const inline = (code) => code.replace(/'(assets\/[\w-]+\.(jpg|png))'/g, (all, f, ext) => (fs.existsSync(path.join(ROOT, f)) ? `'data:image/${ext === 'jpg' ? 'jpeg' : 'png'};base64,${fs.readFileSync(path.join(ROOT, f)).toString('base64')}'` : all));
+const inline = (code) => code.replace(/'(assets\/[\w-]+\/[\w-]+\.(jpg|png))'/g, (all, f, ext) => (fs.existsSync(path.join(ROOT, f)) ? `'data:image/${ext === 'jpg' ? 'jpeg' : 'png'};base64,${fs.readFileSync(path.join(ROOT, f)).toString('base64')}'` : all));
 const dir = path.join(ROOT, 'themes');
 const themes = themeIds(dir).map((id) => { const v = readValues(dir, id); return (v ? `KKThemes.define(${JSON.stringify(v)});\n` : '') + inline(read(`themes/${id}.js`)); });
 const keyboard = [`<style>${read('studio/keyboard.css')}</style>`, js(read('studio/_core.js')), ...themes.map(js), ...['sound', 'fx', 'keyboard'].map((f) => js(read(`studio/${f}.js`)))].join('\n');

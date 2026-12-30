@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 const ROOT = new URL('../../', import.meta.url).pathname;
-const out = process.argv[2] || ROOT + 'assets/porcelain-vase-mural.jpg';
+const out = process.argv[2] || ROOT + 'assets/porcelain-vase/porcelain-vase-mural.jpg';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const W = 1179, H = 615;
 const { flower, leaves } = JSON.parse(fs.readFileSync(new URL('./peony.json', import.meta.url)));

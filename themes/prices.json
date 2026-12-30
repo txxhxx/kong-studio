@@ -1,0 +1,12 @@
+{
+  "bomb": { "krw": 3300, "usd": 2.99 },
+  "bubble-wrap": { "krw": 2500, "usd": 1.99 },
+  "bullet": { "krw": 2500, "usd": 1.99 },
+  "daisy": { "free": true },
+  "diamond": { "krw": 2500, "usd": 1.99 },
+  "glass": { "krw": 2500, "usd": 1.99 },
+  "goldbar": { "krw": 2500, "usd": 1.99 },
+  "lego": { "krw": 2500, "usd": 1.99 },
+  "lightning": { "krw": 2500, "usd": 1.99 },
+  "porcelain-vase": { "free": true }
+}
