@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<!-- 헤더가 빠져도 네트워크는 막히게 여기에도 둔다 (sandbox와 frame-ancestors는 헤더로만 된다) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline' https://fonts.googleapis.com/css2; font-src https://fonts.gstatic.com; img-src data: blob:; media-src data: blob:; connect-src data: blob:; form-action 'none'; base-uri 'none'">
+<title>격리 미리보기 · 콩 스튜디오</title>
+<!-- 믿을 수 없는 테마 코드를 실행하는 유일한 곳. preview-host.js가 sandbox iframe으로 연다.
+     응답 헤더의 CSP(server/headers.mjs, vercel.json)가 출처를 없애고 네트워크를 막는다: 쿠키, 저장소, 바깥 화면, /api에 닿지 못한다.
+     그래서 필요한 파일도 스스로 읽지 않고 바깥 화면이 넘겨준 것만 쓴다. -->
+</head>
+<body>
+<script>
+(() => {
+  // 헤더가 빠진 곳에서 열리면 실행하지 않는다 (출처가 없으면 self.origin이 'null'이다)
+  if (self.origin !== 'null' || parent === self) { document.body.textContent = '이 화면은 협업 테마의 미리보기에서만 열 수 있어요.'; return; }
+  const tell = (m) => parent.postMessage(m, '*'); // 비밀이 없는 글만 보낸다
+  const address = (data, type) => URL.createObjectURL(new Blob([data], { type }));
+  const script = (text) => `<script src="${address(text, 'text/javascript')}"><\/script>`;
+  const TYPE = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', wav: 'audio/wav' };
+  let started = false;
+  // 끝나지 않는 코드를 화면에서 돌리면 이 브라우저의 다른 미리보기까지 멈춘다. 끊을 수 있는 Worker에서 먼저 돌려 본다.
+  // 화면이 없어서 나는 오류는 여기서 보지 않는다. 진짜 오류는 화면에서 돌릴 때 나온다.
+  // 화면을 쓰는 코드나 효과 안에서 멈추는 것까지는 잡지 못한다
+  const ends = (text) => new Promise((ok) => {
+    const w = new Worker(address(`self.window = self;${text}\n;postMessage(0)`, 'text/javascript'));
+    const done = (v) => { clearTimeout(t); w.terminate(); ok(v); }, t = setTimeout(() => done(false), 5000);
+    w.onmessage = () => done(true);
+    w.onerror = (e) => { e.preventDefault(); done(true); }; // 막지 않으면 아래의 오류 목록에도 들어간다
+  });
+
+  async function start({ html, scripts, css, json, code, assets }) {
+    const errors = [], places = Object.fromEntries(assets.map((a) => [a.path, address(a.data, TYPE[a.path.split('.').pop()])]));
+    let values = null;
+    if (json) try { values = JSON.parse(json); } catch (e) { return tell({ type: 'broken', problems: [`JSON을 읽지 못함: ${e.message}`] }); }
+    const setup = `KKThemes.mapAssets(${JSON.stringify(places)});${values ? `KKThemes.define(${JSON.stringify(values)});` : ''}`;
+    if (!await ends(`${scripts['_core.js']}\n;KKThemes.mapAssets(${JSON.stringify(places)});KKThemes.register = () => {}; KKThemes.valuesOf = () => (${json || 'undefined'});\n;${code}`)) return tell({ type: 'broken', problems: ['코드가 끝나지 않고 계속 돎 (무한 반복)'] });
+    // 메모리 계산이 테마 파일을 다시 읽으므로 받은 글로 답한다
+    const real = window.fetch.bind(window);
+    window.fetch = (url, o) => (/^themes\/[\w-]+\.js$/.test(url) ? Promise.resolve(new Response(code)) : /^themes\/[\w-]+\.json$/.test(url) ? Promise.resolve(new Response(json || '')) : real(url, o));
+
+    // 스튜디오 화면에서 테마 목록 자리에 이 테마 하나를 넣는다
+    const filled = html.replace('<html lang="ko">', '<html lang="ko" class="preview">').replace('<link rel="stylesheet" href="keyboard.css">', () => `<style>${css}</style>`);
+    const [head, tail] = filled.split('<script src="themes/_list.js"><\/script>').map((part) => part.replace(/<script src="([\w.-]+)"><\/script>/g, (all, f) => script(scripts[f])));
+    window.KKPreview = {
+      // 테마 코드가 실행된 직후. 등록되지 않았거나 형식이 틀리면 스튜디오를 띄우지 않는다
+      next() {
+        const t = KKThemes.all()[0];
+        const problems = errors.length ? errors.map((x) => `실행 오류: ${x}`) : !t ? ['KKThemes.register가 불리지 않음'] : KKThemes.lint(t).filter((l) => l.level === 'error').map((l) => l.msg);
+        if (problems.length) { document.body.textContent = '이 테마는 실행할 수 없어요.'; tell({ type: 'broken', id: t?.id, problems }); } else document.write(tail);
+        document.close();
+      },
+      // 스튜디오가 다 뜬 뒤
+      ready(id, test) {
+        window.addEventListener('message', async (e) => { if (e.source === parent && e.data?.type === 'test') tell({ type: 'result', issues: await test() }); });
+        tell({ type: 'ready', id });
+      },
+    };
+    document.open(); // 창에 붙인 이벤트를 지우므로 그 뒤에 붙인다
+    window.addEventListener('error', (e) => { if (e.message) errors.push(e.message); });
+    document.write(head
+      + script(setup)
+      + script(code) + '<script>KKPreview.next()<\/script>');
+  }
+  window.addEventListener('message', (e) => { if (e.source !== parent || e.data?.type !== 'load' || started) return; started = true; start(e.data); });
+  tell({ type: 'hello' });
+})();
+</script>
+</body>
+</html>

@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<!-- 올라온 테마 코드는 여기서 실행하지 않는다. 글과 파일로만 다룬다. supabase.co는 에셋을 바로 올리고 받는 곳이다 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; form-action 'none'; base-uri 'none'">
+<!-- 올라온 테마 코드는 여기서 실행하지 않는다. 글과 파일로만 다루고, 실행은 격리 미리보기(preview.html)에서만 한다. supabase.co는 에셋을 바로 올리고 받는 곳이다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'">
 <title>협업 테마 · 콩 스튜디오</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="collab.css">
+<link rel="stylesheet" href="preview-host.css">
 </head>
 <body>
 <main class="wide">
@@ -54,6 +55,7 @@
 </main>
 <script src="collab.js"></script>
 <script src="zip.js"></script>
+<script src="preview-host.js"></script>
 <script src="themes.js"></script>
 </body>
 </html>

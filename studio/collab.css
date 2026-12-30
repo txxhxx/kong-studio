@@ -37,6 +37,7 @@ main.wide { max-width: 720px; }
 .row .btn { justify-self: end; }
 .row.gone > div { text-decoration: line-through; opacity: .6; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 420px) { .row:has(> .actions) { grid-template-columns: 1fr; } }
 #drop { border: 1px dashed var(--field-line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; }
 #drop.over { background: var(--fill); }
 #errors { list-style: disc; padding-left: 20px; color: var(--bad); gap: 4px; }

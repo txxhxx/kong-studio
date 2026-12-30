@@ -1,4 +1,4 @@
-// 협업 테마 화면. 주소의 #뒤가 테마 id고, 없으면 목록이다. 올린 코드는 실행하지 않는다.
+// 협업 테마 화면. 주소의 #뒤가 테마 id고, 없으면 목록이다. 올린 코드는 이 화면에서 실행하지 않고 격리 미리보기에서만 실행한다.
 {
 const { $, say, call, busy } = window.Collab;
 const STATUS = { draft: '작업 중', submitted: '검토 기다림', approved: '승인됨', rejected: '돌려보냄' };
@@ -48,12 +48,15 @@ async function drawTheme() {
   $('title').textContent = theme.id; $('to-list').hidden = false;
   const latest = theme.versions[0]?.number ?? null;
   $('versions').replaceChildren(...theme.versions.map((v) => {
-    const btn = make('button', { className: 'btn', type: 'button', textContent: '내려받기' });
-    btn.setAttribute('aria-label', `v${v.number} 내려받기`);
-    btn.addEventListener('click', () => busy(btn, `v${v.number} 파일을 모으고 있어요.`, () => download(v.number)));
+    const btns = [['미리보기', preview], ['내려받기', download]].map(([label, act]) => {
+      const btn = make('button', { className: 'btn', type: 'button', textContent: label });
+      btn.setAttribute('aria-label', `v${v.number} ${label}`);
+      btn.addEventListener('click', () => busy(btn, `v${v.number} 파일을 모으고 있어요.`, () => act(v.number)));
+      return btn;
+    });
     return make('li', { className: 'row' }, make('div', {}, `v${v.number} · ${STATUS[v.status]}`, ...(v.note ? [make('p', { textContent: v.note })] : []),
       make('small', { textContent: [v.author, when(v.created_at), v.base_number && v.base_number !== v.number - 1 ? `v${v.base_number}에서 고침` : ''].filter(Boolean).join(' · ') }),
-      ...v.warnings.map((w) => make('small', { textContent: `참고: ${w}` }))), btn);
+      ...v.warnings.map((w) => make('small', { textContent: `참고: ${w}` }))), make('div', { className: 'actions' }, ...btns));
   }));
   drawPeople();
   if (theme.editable) {
@@ -189,14 +192,24 @@ async function put({ path, url: to }) {
   if (res.status !== 409 && String(o.statusCode) !== '409') throw bad; // 409: 방금 다른 사람이 같은 파일을 올렸다
 }
 
-/* ---------- 내려받기 ---------- */
-async function download(number) {
-  const { id } = theme, v = await call(url(id, number)), text = (s) => new TextEncoder().encode(s);
+/* ---------- 미리보기와 내려받기 ---------- */
+async function version(id, number) {
+  const v = await call(url(id, number));
   const assets = await Promise.all(v.assets.map(async (a) => {
     const res = await fetch(a.url).catch(() => null);
     if (!res?.ok) throw new Error(`${a.path.split('/').pop()}을(를) 받지 못했어요. 다시 시도해 주세요.`);
-    return { name: a.path, data: new Uint8Array(await res.arrayBuffer()) };
+    return { path: a.path, data: await res.arrayBuffer() };
   }));
+  return { json: v.json, code: v.code, assets };
+}
+async function preview(number) {
+  const { id } = theme, v = await version(id, number);
+  if (theme?.id !== id) return; // 파일을 받는 사이에 다른 화면으로 옮겼다
+  say(''); window.KKPreviewHost.open({ title: `${id} v${number}`, ...v });
+}
+async function download(number) {
+  const { id } = theme, v = await version(id, number), text = (s) => new TextEncoder().encode(s);
+  const assets = v.assets.map((a) => ({ name: a.path, data: new Uint8Array(a.data) }));
   // 저장소와 같은 자리에 놓아서 그대로 풀어 쓸 수 있다
   const link = make('a', { href: URL.createObjectURL(window.zip([{ name: `themes/${id}.json`, data: text(v.json) }, { name: `themes/${id}.js`, data: text(v.code) }, ...assets])), download: `${id}-v${number}.zip` });
   link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 60000);
