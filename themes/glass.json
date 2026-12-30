@@ -1,95 +1,66 @@
 {
   "id": "glass",
-  "name": "Dew Drop",
-  "fxNames": ["Ripple", "Blossom rain"],
+  "name": "Liquid Glass",
+  "fxNames": ["Glint", "Liquid lens"],
   "character": {
     "name": "글라스",
-    "en": "Dew",
-    "label": "이슬 방울",
+    "en": "Glass",
+    "label": "투명한 유리컵",
     "rarity": "일반",
     "art": "assets/glass.png",
-    "material": "맑은 청록빛 유리 물방울(은은한 무지갯빛 반사), 포인트 소품은 머리 위의 분홍 유리 꽃 한 송이",
-    "prompt": "A small cute creature whose whole body is a single water droplet, made of clear aqua glass with subtle iridescent reflections and tiny air bubbles. One-piece teardrop silhouette, slightly asymmetric, short stubby arms and feet. Two tiny glossy black bead eyes, a tiny simple smile. One small accent: a tiny pink glass blossom sprouting from the tip. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, front view, full body, centered, isolated on a transparent background, no text, no logo, no border."
+    "material": "바닥이 두꺼운 맑은 유리컵(가장자리의 굴절과 옅은 청록빛), 포인트 소품 없음",
+    "prompt": "A small cute creature whose whole body is a single drinking glass, a squat tumbler with a thick solid base, made of clear hand-blown glass with real refraction and a faint aqua tint in the thick parts. One-piece rounded silhouette, body and face are the same shape, no separate head, no limbs. Two tiny glossy black bead eyes and one tiny simple smile line on the empty front of the glass. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, front view from slightly above, full body, centered, isolated on a transparent background, no text, no logo, no border."
   },
-  "pattern": "dew",
-  "radius": 12,
-  "colors": { "board": "#dcebef", "pop": "#f2fbfc", "bar": "#1f5461", "barDivider": "#1f546126", "icon": "#4f8896", "accent": "#3fb0c9", "press": "#5cc6dc" },
+  "pattern": "glass",
+  "radius": 13,
+  "colors": { "board": "#ffffff1f", "pop": "#ffffff", "bar": "#0b1a33", "barDivider": "#0b1a3333", "icon": "#0b1a33", "accent": "#0a5fd6", "press": "#ffffff" },
   "keys": {
     "key": {
-      "fill": ["#fffffff2", "#e9f6f8"],
-      "text": "#1f5461",
+      "fill": ["#ffffff99", "#ffffff5c"],
+      "text": "#0b1a33",
       "shine": "#ffffff",
-      "stroke": "#bfe0e8",
-      "lip": { "color": "#a9d3de", "height": 3 },
-      "shadow": { "color": "#1f546140", "y": 1, "blur": 2 }
+      "stroke": "#ffffffa6",
+      "shadow": { "color": "#14285a3d", "y": 2, "blur": 5 }
     },
     "mod": {
-      "fill": ["#c3e1e8", "#b3d6df"],
-      "text": "#1f5461",
-      "stroke": "#a2cbd6",
-      "lip": { "color": "#8dbac7", "height": 3 },
-      "shadow": { "color": "#1f546140", "y": 1, "blur": 2 }
+      "fill": ["#ffffff52", "#ffffff24"],
+      "text": "#0b1a33",
+      "shine": "#ffffff",
+      "stroke": "#ffffff8c",
+      "shadow": { "color": "#14285a33", "y": 2, "blur": 5 }
     },
     "ret": {
-      "fill": ["#ff9fb8", "#ec7a9b"],
+      "fill": ["#0f5fd0eb", "#0a4fbaeb"],
       "text": "#ffffff",
-      "shine": "#ffffff73",
-      "lip": { "color": "#c75479", "height": 3 },
-      "shadow": { "color": "#96285059", "y": 1, "blur": 2 }
+      "shine": "#ffffffd9",
+      "stroke": "#ffffff73",
+      "shadow": { "color": "#0a3c9659", "y": 2, "blur": 6 }
     }
   },
-  "palette": { "a": "#3fb0c9", "soft": "#5cc6dcb3", "pink": "#ff9fb8", "blush": "#ffc2d2", "leaf": "#8fd49a", "drop": "#beebf5f2", "seed": "#ffd66b" },
+  "palette": { "rim": "#ffffff", "clear": "#ffffff2e", "sheen": "#ffffff8c", "edge": "#14285a4d", "cool": "#5fe3ff", "warm": "#ff8ad1" },
   "effects": {
-    "tap": {
-      "ringW": 30,
-      "ringH": 22,
-      "ringFrom": 0.3,
-      "ringTo": 1.7,
-      "ringDur": 500,
-      "dropW": 7,
-      "dropH": 9,
-      "dropLift": 4,
-      "dropFrom": -10,
-      "dropTo": 12,
-      "dropDur": 300,
-      "petals": 2,
-      "petalW": 9,
-      "petalH": 11,
-      "reachX": [-26, 26],
-      "rise": [-30, -16],
-      "fall": 26,
-      "spin": [-160, 160],
-      "petalDur": [430, 500],
-      "petalDelay": 40
-    },
-    "word": { "petals": 5, "w": 12, "h": 15, "lift": 4, "open": 16, "end": 22, "endLift": 14, "dur": 660, "seedSize": 8, "seedGrow": 1.2, "seedDur": 640 },
-    "send": {
-      "count": 14,
-      "dropW": 7,
-      "dropH": 9,
-      "petalW": 10,
-      "petalH": 13,
-      "inset": 10,
-      "y": [-10, 30],
-      "driftX": [-24, 24],
-      "drop": [190, 250],
-      "spin": [-240, 240],
-      "dur": [700, 800],
-      "delay": [0, 140]
-    }
+    "tap": { "grow": 14, "from": 0.72, "stretch": 0.55, "lensDur": 460, "glintDur": 380 },
+    "word": { "w": 78, "grow": 14, "stretch": 0.35, "dur": 660, "glintDur": 520 },
+    "send": { "w": 104, "h": 50, "drift": -26, "dur": 620, "band": 150, "bandDur": 640, "bandDelay": 130, "glintDur": 420 }
   },
   "sounds": {
-    "parts": { "plip": [{ "wave": "sine", "f": 1250, "to": 2125, "dur": 60, "vol": 0.4 }] },
-    "letter": [{ "use": "plip", "jitter": 0.08 }],
-    "space": [{ "wave": "sine", "f": 800, "to": 1300, "dur": 90, "vol": 0.4 }, { "wave": "sine", "f": 1600, "t": 50, "dur": 60, "vol": 0.12 }],
-    "delete": [{ "wave": "sine", "f": 900, "jitter": 0.04, "to": 500, "dur": 60, "vol": 0.35 }],
-    "mod": [{ "wave": "sine", "f": 1000, "jitter": 0.04, "to": 1400, "dur": 50, "vol": 0.3 }],
-    "return": [
-      { "wave": "sine", "f": 1047, "to": 1465.8, "t": 0, "dur": 180, "vol": 0.22 },
-      { "wave": "sine", "f": 1319, "to": 1846.6, "t": 70, "dur": 180, "vol": 0.22 },
-      { "wave": "sine", "f": 1568, "to": 2195.2, "t": 140, "dur": 180, "vol": 0.22 },
-      { "wave": "sine", "f": 2093, "to": 2930.2, "t": 210, "dur": 180, "vol": 0.22 }
-    ]
-  },
-  "overrides": { "ios": { "legendShift": 2, "keys": { "key": { "fill": ["#ffffff", "#e9f6f8"] } }, "effects": { "word": { "open": 11, "end": 20, "seedDur": 660 }, "send": { "y": [-12, 26], "dur": [680, 790] } } } }
+    "parts": {
+      "tink": [
+        { "noise": "bandpass", "f": 3600, "q": 1.4, "dur": 10, "vol": 0.16 },
+        { "wave": "sine", "f": 1180, "dur": 85, "vol": 0.3 },
+        { "wave": "sine", "f": 2738, "dur": 55, "vol": 0.1 },
+        { "wave": "sine", "f": 5015, "dur": 26, "vol": 0.04 }
+      ],
+      "clink": [
+        { "noise": "bandpass", "f": 4200, "q": 1.4, "dur": 8, "vol": 0.12 },
+        { "wave": "sine", "f": 1760, "dur": 320, "vol": 0.24 },
+        { "wave": "sine", "f": 4083, "dur": 140, "vol": 0.06 }
+      ]
+    },
+    "letter": [{ "use": "tink", "jitter": 0.05 }],
+    "space": [{ "use": "tink", "pitch": 0.62, "jitter": 0.02 }, { "use": "tink", "t": 55, "pitch": 0.93, "gain": 0.4 }],
+    "delete": [{ "wave": "sine", "f": 1060, "to": 760, "jitter": 0.03, "dur": 60, "vol": 0.24 }, { "noise": "bandpass", "f": 3000, "q": 1.4, "dur": 9, "vol": 0.12 }],
+    "mod": [{ "use": "tink", "pitch": 0.8, "gain": 0.65, "jitter": 0.02 }],
+    "return": [{ "use": "clink" }]
+  }
 }
