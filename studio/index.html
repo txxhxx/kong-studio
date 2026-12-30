@@ -497,6 +497,12 @@ npm start</pre>
           <thead class="sr-only"><tr><th scope="col">규칙과 기준</th><th scope="col">측정</th><th scope="col">결과</th></tr></thead>
           <tbody id="rules"></tbody>
         </table>
+        <h3 id="h-memory">메모리 어림</h3>
+        <p class="lead">스튜디오의 그림·소리 파일 크기 그대로 앱의 키보드 확장에 옮긴다고 보고 계산해요. 기기에서 잰 값이 아니고, 한도는 임시값이에요. 마스코트는 확장이 불러오지 않아 합계에서 빼요.</p>
+        <table class="rules" aria-labelledby="h-memory">
+          <thead class="sr-only"><tr><th scope="col">항목과 계산 기준</th><th scope="col">메모리</th><th scope="col">구분</th></tr></thead>
+          <tbody id="memory"></tbody>
+        </table>
         <div class="more">
           <details><summary>테마 정보</summary><dl class="meta" id="meta"></dl></details>
           <details><summary>효과 기록</summary><div class="log" id="log" tabindex="0" role="region" aria-label="효과 기록"></div><button class="link" id="reset" type="button">측정값과 기록 지우기</button></details>
@@ -578,6 +584,7 @@ npm start</pre>
 <script src="themes/_list.js"></script>
 <script src="sound.js"></script>
 <script src="fx.js"></script>
+<script src="memory.js"></script>
 <script src="keyboard.js"></script>
 <script src="scene.js"></script>
 <script src="home.js"></script>
@@ -609,7 +616,7 @@ try { const p = new URLSearchParams(location.search).get('theme'); if (p && KKTh
 
 // Per-theme measurements: { fx: { kind: { ms, nodes } }, peak, dropped, props:Set, moved:[], voices:{ letter: ms }, errors:[] , tested }
 const M = {};
-const blank = () => ({ fx: {}, peak: 0, dropped: 0, props: new Set(), moved: [], keyMotion: { dx: 0, down: 0, up: 0, minScale: 1, maxScale: 1, rot: 0, ms: 0 }, voices: {}, errors: [], tested: false, stalled: 0, events: [] });
+const blank = () => ({ fx: {}, peak: 0, dropped: 0, props: new Set(), moved: [], keyMotion: { dx: 0, down: 0, up: 0, minScale: 1, maxScale: 1, rot: 0, ms: 0 }, voices: {}, errors: [], tested: false, stalled: 0, events: [], sprites: new Map(), canvas: 0 });
 const m = (id) => (M[id] ||= blank());
 
 /* ---------- keyboard ---------- */
@@ -621,6 +628,7 @@ function onFx(e) {
   const f = (r.fx[e.kind] ||= { ms: 0, nodes: 0, n: 0 });
   f.ms = Math.max(f.ms, e.ms); f.nodes = Math.max(f.nodes, e.nodes); f.n++;
   r.peak = Math.max(r.peak, e.peak);
+  KKMemory.watch(kb.el, r);
   r.dropped += e.dropped;
   e.props.forEach((p) => r.props.add(p));
   if (e.error) r.errors.push(`${e.kind}: ${e.error}`);
@@ -890,6 +898,7 @@ async function autoTest(id) {
   for (const ch of 'the quick brown fox jumps over lazy kongs') { kb.typeChar(ch); await wait(60); }
   kb.typeChar('Enter');
   await wait(1100);
+  await KKMemory.analyze(t0(id), scheduleReport).ready;
   M[id].tested = true;
   KKSound.enabled = muted;
   kb.setLang(lang);
@@ -983,12 +992,22 @@ function verdict(id) {
       if (t && t.character && !t.character.material) issues.push({ level: 'warn', msg: '마스코트: character.material(재질 설명)이 비어 있어요. 스킬의 마스코트 기준을 참고해 적어 주세요.' });
     }
   }
+  // memory (studio/memory.js). 항목별 값은 따로 표에 보여준다
+  const memory = KKMemory.evaluate(t, r, scheduleReport);
+  if (memory.st === 'warn' || memory.st === 'bad') issues.push({ level: memory.st, msg: `메모리: 어림 합계 ${mb(memory.total)}가 임시 한도 ${mb(RULES.memory.limitBytes)}${memory.st === 'bad' ? '를 넘어요' : `의 ${Math.round(RULES.memory.warnRatio * 100)}% 이상이에요`}. 큰 그림의 픽셀 수를 줄이면 가장 효과가 커요.` });
   const worst = lint.some((l) => l.level === 'error') || issues.some((i) => i.level === 'bad') ? 'bad' : issues.some((i) => i.level === 'warn') ? 'warn' : (r.tested ? 'ok' : 'none');
-  return { rows, issues, worst };
+  return { rows, issues, worst, memory };
 }
 
 /* ---------- UI ---------- */
 const ST_KO = { ok: '통과', warn: '주의', bad: '위반', none: '미측정' };
+const mb = (bytes) => `${(bytes / 1e6).toFixed(2)} MB`;
+function memoryTable({ rows, total, st, missing }) {
+  if (total == null) { $('memory').innerHTML = '<tr><th scope="row">계산 중…</th></tr>'; return; }
+  const row = (label, basis, value, tag, cls = 'none') => `<tr><th scope="row">${esc(label)}<small class="num">${esc(basis)}</small></th><td class="v num">${esc(value)}</td><td class="r"><span class="st ${cls}">${esc(tag)}</span></td></tr>`;
+  $('memory').innerHTML = rows.map((x) => row(x.label, x.basis, x.bytes == null ? '–' : mb(x.bytes), x.kind)).join('')
+    + row('합계', `임시 한도 ${mb(RULES.memory.limitBytes)}${missing ? ` · 미측정 ${missing}건 제외` : ''}`, mb(total), ST_KO[st], st);
+}
 function list() {
   const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest('.th');
   const focusId = focused && focused.dataset.id;
@@ -1048,6 +1067,7 @@ function report() {
   const t = KKThemes.get(S.theme);
   const v = verdict(S.theme);
   $('rules').innerHTML = v.rows.map((r) => `<tr><th scope="row">${esc(r.label)}<small class="num">기준 ${esc(r.lim)}</small></th><td class="v num">${r.st === 'none' ? '' : esc(r.val)}</td><td class="r"><span class="st ${r.st}">${ST_KO[r.st]}</span></td></tr>`).join('');
+  memoryTable(v.memory);
   const nIssue = v.issues.filter((i) => i.level !== 'ok').length;
   $('issue-n').className = 'badge ' + (v.issues.some((i) => i.level === 'bad') ? 'bad' : nIssue ? 'warn' : v.worst);
   $('issue-n').textContent = nIssue ? `${ST_KO[v.worst]} ${nIssue}건` : ST_KO[v.worst];
