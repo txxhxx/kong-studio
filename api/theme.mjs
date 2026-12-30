@@ -26,12 +26,20 @@ function parse(b) {
   return typeof b.code === 'string' && b.code.length <= 80000 && texts(b.problems, 40, 1000) && b.problems.length ? null : '요청 형식이 맞지 않아요.';
 }
 
+// patch의 글에 바깥 주소를 부를 수 있는 것이 있는지. css는 주소를 역슬래시로 숨길 수 있어서 역슬래시도 막는다
+export function outside(v) {
+  if (typeof v === 'string') {
+    return /\\|@import|image-set\(|url\(\s*(?!["']?(?:data:|#))|\bhttps?:(?!\/\/www\.w3\.org\/)|(?:^|[\s"'(=])\/\/(?!www\.w3\.org\/)[^\s/]/i.test(v);
+  }
+  return !!v && typeof v === 'object' && Object.entries(v).some(([k, x]) => outside(k) || outside(x));
+}
+
 // 답에서 JSON만 꺼내 확인한다
 function editResult(text) {
   try {
     const { reply, patch = {} } = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
     if (typeof reply !== 'string' || !patch || typeof patch !== 'object') return null;
-    if (/@import|(?:https?:)?\/\/(?!www\.w3\.org\/)[a-z0-9-]+\.[a-z]{2,}/i.test(JSON.stringify(patch))) return null;
+    if (outside(patch)) return null;
     return { reply, patch };
   } catch { return null; }
 }

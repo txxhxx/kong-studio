@@ -134,7 +134,7 @@
 
   // A theme's sound set reaches here as sound(s) => ({ letter, space, delete, mod, return }).
   // s = { tone, noise, sample, loop, load, now, jitter, noteOf } — the voices above. now() is the time of this sound in seconds.
-  const VOICES = { tone: (o) => (S.onVoice && S.onVoice(o), tone(o)), noise: (o) => (S.onVoice && S.onVoice(o), noise(o)), sample: (o) => (S.onVoice && S.onVoice({ ...o, dur: files.get(o.src)?.buffer?.duration }), sample(o)), loop: (o) => (S.onVoice && S.onVoice({ ...o, dur: o.end }), loop(o)), load, now: () => ctx.currentTime + later, jitter, noteOf };
+  const VOICES = { tone: (o) => (S.onVoice && S.onVoice(o), tone(o)), noise: (o) => (S.onVoice && S.onVoice(o), noise(o)), sample: (o) => (S.onVoice && S.onVoice({ ...o, dur: files.get(o.src)?.buffer?.duration }), sample(o)), loop, load, now: () => ctx.currentTime + later, jitter, noteOf };
   const sets = {};
   function setOf(theme) {
     if (sets[theme]) return sets[theme];

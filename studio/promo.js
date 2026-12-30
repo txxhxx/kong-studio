@@ -318,7 +318,7 @@ function mount(el, { theme, caption, ratio, film }) {
   function dropReel() { if (!reel) return; reel.stop.abort(); [reel.raw, reel.framed].forEach((x) => x && URL.revokeObjectURL(x.url)); reel = null; }
   const clip = () => (sns === 'instagram' ? reel?.framed : reel?.raw);
   async function startReel(id) {
-    const key = JSON.stringify([id, ratio(), KKThemes.valuesOf(id), KKThemes.get(id)._css]);
+    const key = JSON.stringify([id, ratio(), KKThemes.valuesOf(id), KKThemes.editable(id), KKThemes.get(id)._css]); // editable: 성형으로 바꾼 값 (홈 배경 포함)
     if (reel?.key === key && !reel.error) return;
     dropReel();
     const my = reel = { key, id, stop: new AbortController(), p: 0 };

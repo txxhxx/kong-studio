@@ -63,7 +63,7 @@
     const out = {}, c = t.colors || {};
     const put = (k, v) => { if (v != null) out['--kk-' + k] = v; };
     for (const [k, name] of Object.entries({ board: 'board', pop: 'pop', bar: 'bar-fg', barDivider: 'bar-div', icon: 'icon', accent: 'accent' })) if (c[k]) put(name, css(c[k]));
-    for (const [k, f] of Object.entries(t.keys)) {
+    for (const [k, f] of Object.entries(t.keys || {})) {
       if (f.text) put(`${k}-fg`, css(f.text));
       if (f.fill) { put(k, fill(f.fill)); put(`${k}-edge`, edge(f)); }   // a face drawn by the theme itself (brick, dome) has no fill
     }
@@ -98,7 +98,7 @@
     if (!t || t._joined) return t;
     for (const [k, v] of Object.entries(VALUES[t.id] || {})) if (t[k] == null) t[k] = v;
     t._own ??= { style: t.style, press: t.press, pal: t.pal, sound: t.sound }; // 코드가 직접 적은 것 (patch가 다시 만들 때 쓴다)
-    if (t.keys) t.style = { ...styleOf(t), ...t.style };
+    if (t.keys || t.colors || t.radius != null || t.legendShift) t.style = { ...styleOf(t), ...t.style };
     if (t.colors) t.press ??= css(t.colors.press);
     if (t.palette) t.pal ??= Object.fromEntries(Object.entries(t.palette).map(([k, v]) => [k, css(v)]));
     if (t.sounds) t.sound ??= soundOf(t.sounds);
@@ -177,25 +177,67 @@
       rebuild(t);
     };
   }
+  // 덧붙이는 css는 이 테마 안에만 걸려야 한다: 모든 선택자가 :theme으로 시작하고, 괄호·따옴표·주석이 닫혀 있어야 한다
+  function lintCss(source) {
+    if (source.includes('\\')) return ['css에 역슬래시는 쓸 수 없음'];
+    // 주석은 지우고 따옴표 안은 비워서, 그 안의 괄호와 쉼표를 세지 않는다
+    const text = source.replace(/\/\*[\s\S]*?\*\/|"[^"\n]*"|'[^'\n]*'/g, (m) => (m[0] === '/' ? ' ' : '""'));
+    if (/\/\*|"|'/.test(text.replace(/""/g, ''))) return ['css의 따옴표나 주석이 닫히지 않음'];
+    const scoped = (selectors) => {
+      let depth = 0, from = 0;
+      const parts = [];
+      for (let i = 0; i < selectors.length; i++) {
+        if ('(['.includes(selectors[i])) depth++;
+        else if (')]'.includes(selectors[i])) depth--;
+        else if (selectors[i] === ',' && !depth) { parts.push(selectors.slice(from, i)); from = i + 1; }
+      }
+      parts.push(selectors.slice(from));
+      // :theme 자신의 형제(+ ~)는 테마 밖이다
+      return !depth && parts.every((x) => /^:theme(?![\w-])/.test(x.trim()) && !/^:theme(?:[.#:]+[\w-]+(?:\([^()]*\))?|\[[^\]]*\])*\s*[+~]/.test(x.trim()));
+    };
+    const open = []; // 열린 블록: 'at'(@media·@supports), 'frames', 'rule'
+    let from = 0;
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === '{') {
+        const head = text.slice(from, i).trim(), inside = open[open.length - 1];
+        if (inside === 'rule') return ['css에서 규칙을 겹쳐 쓸 수 없음'];
+        if (inside === 'frames') open.push('rule');
+        else if (/^@(media|supports)\b/.test(head)) open.push('at');
+        else if (/^@keyframes\s+[\w-]+$/.test(head)) open.push('frames');
+        else if (scoped(head)) open.push('rule');
+        else return [`css 선택자는 :theme으로 시작해야 함: ${head.slice(0, 60)}`];
+        from = i + 1;
+      } else if (text[i] === '}') {
+        if (!open.length) return ['css의 괄호가 맞지 않음'];
+        open.pop(); from = i + 1;
+      }
+    }
+    return open.length || text.slice(from).trim() ? ['css의 괄호가 맞지 않음'] : [];
+  }
+
   // 바꾸고 검사한다. 문제가 있으면 되돌리고 문제를 돌려준다
   function patch(id, p) {
     const t = byId[id], own = { ...t._own }, undo = snapshot(t);
     t._reset ??= undo; // 처음 고치기 직전이 원본
     if (JSON.stringify(p).includes(OMIT)) return ['생략한 그림은 다시 적을 수 없음'];
+    const badCss = typeof p.css === 'string' ? lintCss(p.css) : [];
+    if (badCss.length) return badCss;
     try {
-      const was = t.keys ? styleOf(t) : {};
+      const was = styleOf(t);
       if (p.home === null) delete t.home; // 처음 홈 배경으로
       for (const k of PATCHABLE) if (p[k] != null) {
         if (isObj(p[k])) { t[k] ??= {}; merge(t[k], p[k]); } else t[k] = p[k];
       }
       // 코드가 같은 토큰을 직접 적었으면 바꾼 값이 가려지므로 걷어 낸다
-      const style = { ...t._own.style }, now = t.keys ? styleOf(t) : {};
+      const style = { ...t._own.style }, now = styleOf(t);
       for (const [k, v] of Object.entries(now)) if (was[k] !== v) delete style[k];
+      // 값(JSON)에 키 모양이 없는 테마는 코드가 판에 그림을 덮어 두어, 걷지 않으면 새 판 색이 안 보인다
+      if (p.colors?.board && !VALUES[id]?.keys) delete style['--kk-board-image'];
       for (const [k, v] of Object.entries(p.style || {})) if (k.startsWith('--kk-') && !LAYOUT.test(k) && typeof v === 'string') style[k] = v;
       t._own = { ...t._own, style };
       if (p.palette) t._own.pal = undefined;
-      // 코드가 소리를 직접 적은 테마는 바꾼 종류만 덮어쓴다
-      if (p.sounds) {
+      // 코드가 소리를 직접 적은 테마는 바꾼 종류만 덮어쓴다. 값(JSON)에 소리가 있는 테마는 코드가 그 값을 읽으므로 그대로 둔다
+      if (p.sounds && !VALUES[id]?.sounds) {
         const base = own.sound;
         t._own.sound = base && ((s) => ({ ...base(s), ...soundOf(t.sounds)(s) }));
       }

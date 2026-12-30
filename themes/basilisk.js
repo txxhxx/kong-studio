@@ -308,6 +308,8 @@ KKThemes.register({
 });
 
 // 글자 소리는 셋을 섞어 쓴다. 같은 소리가 되풀이되면 기계처럼 들린다 (파일의 원본은 tools/sound/basilisk.mjs)
+// 성형으로 글자 소리를 바꾼 뒤에는 바꾼 소리를 그대로 쓴다
+const TICK_LETTER = JSON.stringify(KKThemes.valuesOf('basilisk').sounds.letter);
 const theme = KKThemes.get('basilisk'), base = theme.sound;
 theme.sound = theme._own.sound = (s) => {
   const set = base(s);
@@ -315,6 +317,10 @@ theme.sound = theme._own.sound = (s) => {
   const { ticks, tickVol: [lo, hi] } = KKThemes.valuesOf('basilisk').sounds;
   ticks.forEach((src) => s.load(src));
   let last = -1;
-  return { ...set, letter() { last = (last + 1 + Math.floor(Math.random() * (ticks.length - 1))) % ticks.length; s.sample({ src: ticks[last], vol: lo + Math.random() * (hi - lo) }); } };
+  return { ...set, letter(key) {
+    if (JSON.stringify(KKThemes.valuesOf('basilisk').sounds.letter) !== TICK_LETTER) return set.letter(key);
+    last = (last + 1 + Math.floor(Math.random() * (ticks.length - 1))) % ticks.length;
+    s.sample({ src: ticks[last], vol: lo + Math.random() * (hi - lo) });
+  } };
 };
 })();
