@@ -15,6 +15,7 @@
   const SPRITE_SCALE = 3;      // 앱 FXSprite가 조각 그림을 만드는 배율
   const SPRITE_CAP = 6_000_000;  // 앱 FXSprite가 확장에서 캐시를 비우는 크기
   const CANVAS_SCALE = 2;      // 앱 확장이 효과를 그리는 배율
+  const ASSET = /KKThemes\.asset\(\s*['"]([\w-]+)['"]\s*,\s*['"]([\w.-]+)['"]\s*\)/g; // 테마 코드가 에셋을 부르는 방법
   const IMAGE = /assets\/[\w./-]+\.(?:png|jpe?g|webp|gif|avif)/gi;
 
   const name = (src) => src.split('/').pop();
@@ -22,7 +23,7 @@
     const img = new Image();
     img.onload = () => ok({ w: img.naturalWidth, h: img.naturalHeight });
     img.onerror = () => ok(null);
-    img.src = src;
+    img.src = KKThemes.resolve(src);
   });
   const text = (url) => fetch(url).then((r) => (r.ok ? r.text() : '')).catch(() => '');
 
@@ -30,7 +31,7 @@
   async function images(t) {
     // 테마가 쓰는 그림: 파일(themes/<id>.js·json)과 지금 등록된 css에서 찾는다. 주석의 경로는 뺀다
     const [js, json] = await Promise.all([text(`themes/${t.id}.js`), text(`themes/${t.id}.json`)]);
-    const code = js.replace(/\/\*[\s\S]*?\*\/|(^|[^:'"`])\/\/.*$/gm, '$1');
+    const code = js.replace(/\/\*[\s\S]*?\*\/|(^|[^:'"`])\/\/.*$/gm, '$1').replace(ASSET, '"assets/$1/$2"');
     const all = [code, json, t._css || ''].join('\n');
     const mascot = t.character?.art;
     const keycaps = Array.isArray(t.keycapImages) ? t.keycapImages : [];
@@ -53,7 +54,7 @@
         bytes: found.length ? found.reduce((s, z) => s + z.w * z.h * 4, 0) : null, kind: found.length ? '계산' : '미측정' });
       if (lost && found.length) out.push({ label: '못 연 키캡 이미지', basis: `${lost}장`, bytes: null, kind: '미측정' });
     }
-    if (/assets\/[^'"`\n]*\$\{[^'"`\n]*\.(?:png|jpe?g|webp)/.test(code)) out.push({ label: '이름을 실행 중에 만드는 그림', basis: '경로를 알 수 없음', bytes: null, kind: '미측정' });
+    if (/(?:assets\/|KKThemes\.asset\([^`\n]*`)[^'"`\n]*\$\{[^'"`\n]*\.(?:png|jpe?g|webp)/.test(code)) out.push({ label: '이름을 실행 중에 만드는 그림', basis: '경로를 알 수 없음', bytes: null, kind: '미측정' });
     if (all.includes('data:image/svg') || t.svg && Object.keys(t.svg).length) out.push({ label: 'SVG 그림', basis: '그리는 크기를 알 수 없음', bytes: null, kind: '미측정' });
     if (/createElement\(['"]canvas|OffscreenCanvas|\bcanvas\(/.test(code)) out.push({ label: '화면 밖 캔버스 (그림 캐시)', basis: '코드가 실행 중에 만듦', bytes: null, kind: '미측정' });
     let ref = null;
@@ -92,7 +93,7 @@
       let bytes = 0, lost = 0;
       for (const src of files) {
         try {
-          const r = await fetch(src);
+          const r = await fetch(KKThemes.resolve(src));
           if (!r.ok) throw new Error(src);
           const b = await new Off(1, 1, RATE).decodeAudioData(await r.arrayBuffer());
           bytes += b.length * b.numberOfChannels * 4;

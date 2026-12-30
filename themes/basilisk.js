@@ -7,14 +7,14 @@
          칠 때는 작은 뱀이 앞 키 밑에서 나와 지금 키 밑으로 파고들고, 비늘 틈으로 빛이 번진다
    ※ 모든 효과는 canvas 한 장에 그린다. 다음 글자를 치면 거대한 뱀은 바로 물러난다 */
 (function () {
-const BOARD = 'assets/basilisk/basilisk-board.webp', BODY = 'assets/basilisk/basilisk-body.webp', HEAD = 'assets/basilisk/basilisk-head.webp';
+const BOARD = KKThemes.asset('basilisk', 'basilisk-board.webp'), BODY = KKThemes.asset('basilisk', 'basilisk-body.webp'), HEAD = KKThemes.asset('basilisk', 'basilisk-head.webp');
 const PIC = {};
 if (typeof Image !== 'undefined') for (const src of [BOARD, BODY, HEAD]) { PIC[src] = new Image(); PIC[src].src = src; } // 첫 화면 전에 미리 읽는다
 const ready = (src) => PIC[src]?.complete && PIC[src].naturalWidth > 0;
 const V = KKThemes.valuesOf('basilisk');
 
 // ---------- 키캡: 한 줄로 늘어놓은 그림에서 자기 것만 보여 준다 (원본은 tools/mascot/basilisk-keys.html의 PARTS, 순서와 폭이 같아야 한다) ----------
-const KEYS = 'assets/basilisk/basilisk-keys.webp';
+const KEYS = KKThemes.asset('basilisk', 'basilisk-keys.webp');
 if (typeof Image !== 'undefined') new Image().src = KEYS;
 const PARTS = [['clear', 33.3], ['sym', 49.26], ['on', 42], ['mod', 42], ['wide', 92], ['space', 201], ['spaceEn', 191], ['ret', 84], ['retEn', 92]], GAP = 8, HIGH = 50, AT = {};
 let edge = 4;

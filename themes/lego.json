@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "lego",
   "name": "Brick Party",
   "fxNames": ["Snap", "Build up"],

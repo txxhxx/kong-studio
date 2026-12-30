@@ -37,7 +37,7 @@ ${files.map((f) => doc(f, read(f))).join('\n\n')}
 
 - 답은 테마 파일의 내용만 씁니다. 설명이나 코드 블록 표시 없이 파일 맨 위 주석부터 시작합니다. 받은 글이 그대로 파일로 저장됩니다.
 - 마스코트 그림은 나중에 따로 만듭니다. \`character.art\`는 \`assets/<id>/<id>.png\`로 적고, \`material\`과 영어 \`prompt\`는 그림을 바로 만들 수 있게 빠짐없이 채웁니다. \`rarity\`는 사용자가 정하지 않았으면 '일반'으로 둡니다.
-- 예시는 값(\`.json\`)과 코드(\`.js\`)가 두 파일이지만, 여기서는 **파일 하나에 합쳐** 씁니다. \`.json\`에 있을 항목(\`name, fxNames, character, radius, colors, keys, palette, effects, sounds\`)을 \`.js\`의 항목(\`id, style, svg, fx\`)과 나란히 \`KKThemes.register({...})\`의 객체에 그대로 적습니다. 출시일(\`released\`)은 출시할 때 정하므로 적지 않습니다. \`overrides\`와 \`KKThemes.valuesOf\`는 쓰지 않습니다.
+- 예시는 값(\`.json\`)과 코드(\`.js\`)가 두 파일이지만, 여기서는 **파일 하나에 합쳐** 씁니다. \`.json\`에 있을 항목(\`name, fxNames, character, radius, colors, keys, palette, effects, sounds\`)을 \`.js\`의 항목(\`id, style, svg, fx\`)과 나란히 \`KKThemes.register({...})\`의 객체에 그대로 적습니다. 출시일(\`released\`)은 출시할 때 정하므로 적지 않습니다. \`schemaVersion\`, \`overrides\`, \`ext\`, \`KKThemes.valuesOf\`, \`KKThemes.asset\`은 쓰지 않습니다.
 - 테마 파일은 \`KKThemes.register({...})\` 호출 하나로 끝납니다. window·document 같은 전역 객체, 네트워크, 외부 주소, 스크립트 태그는 쓸 수 없습니다. 그림은 파일 안의 SVG로 그립니다.
 - 파일을 받으면 스튜디오의 자동 검사가 실제로 타이핑해서 잽니다. 시간 한도는 delay와 duration을 더한 최댓값으로 재므로 난수의 최댓값도 한도 안이어야 합니다. 60ms 간격으로 40키를 연타해도 떠 있는 조각이 90개를 넘지 않게, 탭 한 번의 조각 수와 길이를 정합니다.
 - 키 글자는 키 바탕에서 또렷하게 읽혀야 합니다. 판 무늬는 글자를 방해하지 않게 옅게 둡니다.

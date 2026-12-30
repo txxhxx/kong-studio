@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "bullet",
   "name": "Heavy Metal",
   "fxNames": ["Impact", "One tap"],

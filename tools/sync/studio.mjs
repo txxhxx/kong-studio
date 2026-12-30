@@ -4,17 +4,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { readValues, themeIds } from '../../server/themes.mjs';
+import { merge, readValues, themeIds } from '../../server/themes.mjs';
 
 const G = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'geometry.json'), 'utf8'));
-
-// 묶음은 안쪽까지 합치고, 목록과 값은 통째로 바꾼다. null은 지운다 (앱의 ThemeValues.merge와 같다)
-const isGroup = (v) => v && typeof v === 'object' && !Array.isArray(v);
-export function merge(base, over = {}) {
-  const out = { ...base };
-  for (const [k, v] of Object.entries(over)) if (v === null) delete out[k]; else out[k] = isGroup(v) ? merge(isGroup(out[k]) ? out[k] : {}, v) : v;
-  return out;
-}
 
 /** 공통 JSON이 있는 테마: { id: { values, style, sound, fx } }. 앱 전용 효과를 쓰는 테마는 fx가 null */
 export function readStudio(root) {
@@ -92,10 +84,10 @@ function pose(frame) {
 function fxOf(t, n) {
   let made = [];
   const OUT = 'cubic-bezier(0.2, 0, 0, 1)';
-  const node = (k) => ({ dataset: { k }, classList: { contains: (c) => c === (k === 'return' ? 'ret' : k === 'g' ? 'letter' : '') }, cloneNode: () => ({ querySelectorAll: () => [], innerHTML: '' }) });
+  const node = (k) => ({ dataset: { k }, matches: () => false, classList: { contains: (c) => c === (k === 'return' ? 'ret' : k === 'g' ? 'letter' : '') }, cloneNode: () => ({ querySelectorAll: () => [], innerHTML: '' }) });
   const kit = {
     R, OUT, pick: (a) => a[Math.floor(Math.random() * a.length)], pal: t.pal ?? {}, svg: t.svg ?? {}, n, streak: () => 0, rowIndex: () => 1, keys: () => [],
-    kk: { offsetWidth: G.width, offsetHeight: G.height, querySelector: () => null, querySelectorAll: () => [] },
+    kk: { offsetWidth: G.width, offsetHeight: G.height, querySelector: (s) => (s === '.kk-bar' ? { offsetHeight: 0 } : null), querySelectorAll: () => [] },
     nudgeKey: () => {}, lightKey: () => {}, rectOf: () => rect(G.letter),
     // studio/fx.js의 arc와 같다
     arc: (dx, dy, fall, rot = 0, s0 = 0.6, s1 = 1) => [{ transform: `scale(${s0})` }, { transform: `translate(${dx * 0.6}px,${dy}px) scale(${s1})` }, { transform: `translate(${dx}px,${dy + fall}px) scale(${s1 * 0.9})` }],

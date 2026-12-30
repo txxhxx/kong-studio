@@ -71,7 +71,7 @@
     if (!files.has(src)) {
       const f = { buffer: null };
       const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      f.ready = fetch(src).then((r) => { if (!r.ok) throw new Error(src); return r.arrayBuffer(); })
+      f.ready = fetch(KKThemes.resolve(src)).then((r) => { if (!r.ok) throw new Error(src); return r.arrayBuffer(); })
         .then((b) => new Promise((ok, no) => new Off(2, 1, 44100).decodeAudioData(b, ok, no)))
         .then((b) => { f.buffer = b; }, (e) => { files.delete(src); console.warn('[sound] 파일을 읽지 못함', e); });
       files.set(src, f);

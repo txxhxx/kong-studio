@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "lightning",
   "name": "Static Storm",
   "fxNames": ["Spark", "Live wire"],

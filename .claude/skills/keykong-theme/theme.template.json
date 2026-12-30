@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "my-theme",
   "name": "Theme Name",
   "fxNames": ["Small tap", "Tap effect"],

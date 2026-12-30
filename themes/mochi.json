@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "mochi",
   "name": "Soft Mochi",
   "fxNames": ["Flour puff", "Mochi pull"],

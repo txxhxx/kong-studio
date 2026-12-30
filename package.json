@@ -4,12 +4,15 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "build": "node tools/build-web.mjs"
+    "build": "node tools/build-web.mjs",
+    "check": "node tools/check-themes.mjs",
+    "test": "node --test server/*.test.mjs"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0"
+    "@anthropic-ai/sdk": "^1.25.0",
+    "ajv": "^8.21.0"
   }
 }
