@@ -1,0 +1,89 @@
+<!doctype html><meta charset="utf-8"><title>글라스 렌더</title>
+<!-- 글라스 마스코트 원본: 거리 함수로 만든 3D 모델을 패스 트레이싱한다. 실행은 render.mjs 참고 -->
+<canvas id="c"></canvas>
+<script type="x" id="fs">#version 300 es
+precision highp float; precision highp int;
+uniform sampler2D prev; uniform int frame; uniform float N; out vec4 o;
+uint s;
+float rnd(){ s=s*747796405u+2891336453u; uint w=((s>>((s>>28u)+4u))^s)*277803737u; w=(w>>22u)^w; return float(w)/4294967296.; }
+#define PI 3.14159265
+float smax(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return max(a,b)+h*h*k*.25; }
+float ell(vec3 p,vec3 r){ float k0=length(p/r),k1=length(p/(r*r)); return k0*(k0-1.)/k1; }
+const float Y0=-.92, Y1=.90;
+// 높이마다 달라지는 반지름: 아래가 살짝 좁은 통통한 컵
+float wide(float y){ float t=clamp((y-Y0)/(Y1-Y0),0.,1.); return .80+.15*t+.035*sin(PI*t); }
+// 두꺼운 바닥과 둥근 입구. 속은 비어 있다
+float cup(vec3 p){
+  float r=length(p.xz), side=(r-wide(p.y))*.985;
+  float outer=smax(side,Y0-p.y,.34);
+  float inner=smax((r-wide(p.y)+.125)*.985,-.47-p.y+.10*r*r,.42);
+  return smax(smax(outer,p.y-Y1,.11),-inner,.11)*.92; }
+const float FY=.13;
+float front(vec3 p){ return p.z-sqrt(max(wide(p.y)*wide(p.y)-p.x*p.x,0.)); }
+float eyes(vec3 p){ p.x=abs(p.x); float w=wide(FY); return ell(p-vec3(.27,FY,sqrt(w*w-.27*.27)+.002),vec3(.078,.086,.058)); }
+float smile(vec3 p){ if(p.z<.3) return 1.; vec2 q=p.xy-vec2(0.,FY-.015); float a=clamp(atan(q.x,-q.y),-.95,.95); return length(vec2(length(q-vec2(sin(a),-cos(a))*.088),front(p)))-.0175; }
+float facep(vec3 p){ return min(eyes(p),smile(p)); }
+float lit(vec3 d,vec3 c,float w,float h,float soft){ c=normalize(c); vec3 u=normalize(cross(vec3(0,1,0),c)),v=cross(c,u); float t=dot(d,c); if(t<=0.) return 0.; vec3 q=d/t; return smoothstep(w+soft,w,abs(dot(q,u)))*smoothstep(h+soft,h,abs(dot(q,v))); }
+// 뒤쪽은 밝고 옆은 어두운 유리 촬영용 조명. 어두운 옆면이 굴절되어 컵의 윤곽선이 된다
+vec3 env(vec3 d){
+  vec3 c=mix(vec3(.10,.22,.28),vec3(.62,.74,.80),smoothstep(-.9,.9,d.y));
+  c=mix(c,vec3(.90,.97,1.0),lit(d,vec3(0.,-.15,-1.),.62,.62,.35));
+  c*=1.-.86*lit(d,vec3(-1.,.0,-.42),.16,2.,.16); c*=1.-.86*lit(d,vec3(1.,.0,-.42),.16,2.,.16);
+  c+=vec3(1.,.99,.97)*4.2*lit(d,vec3(-.95,.75,.75),.30,.52,.08);
+  c+=vec3(.92,.97,1.)*2.2*lit(d,vec3(1.25,.30,.65),.12,.80,.10);
+  c+=vec3(.92,.97,1.)*2.0*lit(d,vec3(.5,1.0,-.9),.5,.3,.2);
+  return c; }
+vec3 nc(vec3 p){ vec2 e=vec2(.001,-.001); return normalize(e.xyy*cup(p+e.xyy)+e.yyx*cup(p+e.yyx)+e.yxy*cup(p+e.yxy)+e.xxx*cup(p+e.xxx)); }
+vec3 nf(vec3 p){ vec2 e=vec2(.001,-.001); return normalize(e.xyy*facep(p+e.xyy)+e.yyx*facep(p+e.yyx)+e.yxy*facep(p+e.yxy)+e.xxx*facep(p+e.xxx)); }
+vec3 sph(){ float a=2.*PI*rnd(),z=2.*rnd()-1.; return vec3(sqrt(1.-z*z)*vec2(cos(a),sin(a)),z); }
+// a: 얼굴과 반사는 불투명, 유리를 지나 뒤로 빠져나간 빛은 반투명
+vec3 trace(vec3 p,vec3 d,out float a){
+  vec3 L=vec3(0),T=vec3(1); a=0.; bool in_=false, touched=false, mirror=false; float bend=0.; vec3 d0=d;   // 얼굴은 바로 보이는 것만 그린다. 안쪽 벽에 비친 얼굴은 얼룩처럼 보인다
+  int ch=int(rnd()*3.); float ior=1.49+.012*float(ch);
+  for(int b=0;b<18;b++){
+    float t=.0; int id=0;
+    for(int i=0;i<200;i++){ vec3 q=p+d*t; float c=cup(q); if(in_) c=-c; float f=b<4&&!mirror?facep(q):9.; float h=min(c,f); if(h<.0005){ id=f<c?2:1; break; } t+=h*.9; if(t>9.) break; }
+    if(in_) T*=exp(-t*vec3(.42,.11,.075));
+    if(id==0){ if(touched){ L=T*env(d); a=mirror?1.:clamp(.50+1.1*(1.-dot(d,d0)),0.,1.); } break; }
+    touched=true; p+=d*t;
+    if(id==2){ vec3 n=nf(p); if(dot(n,d)>0.) n=-n; float F=.045+.955*pow(1.-max(dot(n,-d),0.),5.); a=1.;
+      if(rnd()<F&&!in_){ mirror=true; d=reflect(d,n); p+=n*.003; continue; } L=T*vec3(.006,.008,.012); break; }
+    vec3 n=nc(p); if(dot(n,d)>0.) n=-n;
+    float e=in_?ior:1./ior, c=dot(n,-d), k=1.-e*e*(1.-c*c), F=1.;
+    if(k>0.){ float ct=in_?sqrt(k):c; F=.04+.96*pow(1.-ct,5.); }
+    if(rnd()<F){ if(!in_&&b==0) mirror=true; d=reflect(d,n); p+=n*.0025; }
+    else { d=normalize(e*d+(e*c-sqrt(k))*n); p-=n*.0025; in_=!in_; }
+  }
+  L=min(L,vec3(7.));
+  // 색마다 조금 다르게 꺾인다: 한 번에 한 색만 추적하고 세 배로 되돌린다
+  vec3 m=vec3(ch==0,ch==1,ch==2)*3.; return mix(L,L*m,.85); }
+void main(){
+  ivec2 px=ivec2(gl_FragCoord.xy); s=uint(px.x); rnd(); s+=uint(px.y)*9277u; rnd(); s^=uint(frame)*26699u; rnd(); rnd();
+  vec2 uv=(gl_FragCoord.xy+vec2(rnd(),rnd())-.5)/N*2.-1.;
+  vec3 ro=vec3(.35,2.05,7.2),ta=vec3(0.,.0,0.); vec3 f=normalize(ta-ro),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);
+  uv=mat2(cos(.03),-sin(.03),sin(.03),cos(.03))*uv;
+  vec3 d=normalize(f*6.1+r*uv.x+u*uv.y); float a; vec3 c=trace(ro+d*4.5,d,a);
+  o=texelFetch(prev,px,0)+vec4(c*a,a);
+}
+</script>
+<script>
+const q=new URLSearchParams(location.search), N=+q.get('n')||512, SPP=+q.get('spp')||64;
+const cv=document.getElementById('c'); cv.width=cv.height=N;
+const g=cv.getContext('webgl2'); g.getExtension('EXT_color_buffer_float');
+const mk=(t,x)=>{const h=g.createShader(t);g.shaderSource(h,x);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h));return h};
+(async()=>{try{
+const P=g.createProgram();g.attachShader(P,mk(g.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}'));g.attachShader(P,mk(g.FRAGMENT_SHADER,document.getElementById('fs').textContent));g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))throw Error(g.getProgramInfoLog(P));g.useProgram(P);
+const T=[0,1].map(()=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA32F,N,N);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);const f=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);return{t,f}});
+g.viewport(0,0,N,N);g.uniform1f(g.getUniformLocation(P,'N'),N);const fr=g.getUniformLocation(P,'frame'),one=new Float32Array(4);
+g.enable(g.SCISSOR_TEST);const S=256;
+for(let i=0;i<SPP;i++){g.bindTexture(g.TEXTURE_2D,T[i%2].t);g.bindFramebuffer(g.FRAMEBUFFER,T[1-i%2].f);g.uniform1i(fr,i);
+ for(let y=0;y<N;y+=S)for(let x=0;x<N;x+=S){g.scissor(x,y,S,S);g.drawArrays(g.TRIANGLES,0,3);g.flush();}
+ g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,one);if(i%8==0)await new Promise(r=>setTimeout(r));}
+const px=new Float32Array(N*N*4);g.readPixels(0,0,N,N,g.RGBA,g.FLOAT,px);
+const out=document.createElement('canvas');out.width=out.height=N;const x=out.getContext('2d'),im=x.createImageData(N,N);
+// 밝은 쪽만 부드럽게 눌러 유리의 맑은 하이라이트를 남긴다
+const tone=v=>{v*=.80;v=v<.6?v:.6+.4*(1-Math.exp(-(v-.6)/.4));return v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055};
+for(let y=0;y<N;y++)for(let i=0;i<N;i++){const a=((N-1-y)*N+i)*4,b=(y*N+i)*4,w=px[a+3];for(let k=0;k<3;k++)im.data[b+k]=w?255*tone(px[a+k]/w)+.5:0;im.data[b+3]=255*w/SPP+.5;}
+x.putImageData(im,0,0);const bl=await new Promise(r=>out.toBlob(r,'image/png'));await fetch('/done',{method:'POST',body:bl});
+}catch(e){await fetch('/fail',{method:'POST',body:String(e)})}})();
+</script>

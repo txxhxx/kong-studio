@@ -16,7 +16,7 @@ const AGENTS = [
   { id: 'gem', name: 'Gem', mid: -0.15, size: 2.3 },
   { id: 'boomi', name: 'Boomi', mid: 0.2, size: 2.8 },
   { id: 'slug', name: 'Slug', turn: -0.12, mid: 0, size: 2.6 },
-  { id: 'dew', name: 'Dew', mid: 0, size: 2.5 },
+  { id: 'dew', name: 'Glass', mid: 0, size: 2.5 },
   { id: 'bullion', name: 'Bullion', turn: -0.18, mid: 0, size: 2.2 },
   { id: 'brick', name: 'Brick', turn: -0.42, mid: 0, size: 2.6 },
   { id: 'volt', name: 'Volt', mid: 0.2, size: 3 },
