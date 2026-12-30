@@ -20,7 +20,23 @@
   "effects": {
     "tap": { "size": 34, "from": 0.3, "firstTo": 1.6, "firstDur": 520, "secondTo": 2.3, "secondDur": 480, "secondDelay": 50 },
     "word": { "gap": 10, "w": 26, "h": 16, "flyX": 70, "flyY": 60, "dur": 600, "delay": 70 },
-    "send": { "x": -200, "y": 0.55, "w": 200, "h": 60, "travel": 790, "dur": 820 }
+    "send": {
+      "from": 0.9,
+      "spread": 150,
+      "rise": 90,
+      "stay": 460,
+      "fade": 130,
+      "end": 600,
+      "ground": 0.5,
+      "groundDelay": 60,
+      "gleamW": 80,
+      "tilt": 18,
+      "gleamDelay": 170,
+      "gleamDur": 330,
+      "bird": 40,
+      "birdDelay": 120,
+      "birdDur": 440
+    }
   },
   "sounds": {
     "parts": { "ting": [{ "wave": "sine", "f": 2400, "dur": 90, "vol": 0.4 }, { "wave": "sine", "f": 6624, "dur": 50, "vol": 0.06 }] },
@@ -39,7 +55,7 @@
   },
   "overrides": {
     "ios": {
-      "effects": { "tap": { "secondDur": 460, "secondDelay": 90 }, "word": { "dur": 650, "delay": 50 }, "send": { "x": -110, "y": 0.5, "travel": 620 } },
+      "effects": { "tap": { "secondDur": 460, "secondDelay": 90 }, "word": { "dur": 650, "delay": 50 } },
       "sounds": {
         "return": [
           { "wave": "sine", "f": 1568, "t": 0, "dur": 500, "vol": 0.16 },
