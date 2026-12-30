@@ -73,6 +73,16 @@
   /* ABX 로고: 휴대폰 바깥 왼쪽 아래. 도구 패널은 오른쪽에서 열리고, 좁은 화면에는 놓을 여백이 없어 감춘다 */
   .abx-logo { display: none; position: fixed; left: 24px; bottom: 24px; width: 80px; height: auto; pointer-events: none; }
   @media (min-width: 640px) { .abx-logo { display: block; } }
+  /* 로컬 설치 가이드: 데스크탑에서 휴대폰 왼쪽 여백에 둔다. 도구 패널은 오른쪽에서 열려 겹치지 않고, 좁으면 감춘다 */
+  .guide { display: none; position: fixed; left: 24px; top: calc(50% - 24px); translate: 0 -50%; width: min(340px, calc(50vw - 248px)); max-height: calc(100dvh - 112px); overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
+  @media (min-width: 1024px) { .guide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+  .guide p { font-size: .8125rem; color: var(--label-2); text-wrap: pretty; }
+  .guide h2 + p { margin-top: 4px; }
+  .guide-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .guide-head .btn:not(.primary) { background: var(--surface); box-shadow: var(--shadow); }
+  .guide-head .btn { min-height: 32px; padding: 4px 10px; font-size: .75rem; }
+  .guide pre { padding: 10px 12px; border-radius: var(--r-control); background: var(--fill); font: .75rem/1.6 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .guide a { color: inherit; text-underline-offset: 3px; overflow-wrap: anywhere; }
   .glass { border: 0; background: var(--glass); color: var(--ink); box-shadow: inset 0 0 0 1px var(--glass-line), 0 4px 14px #0000001f; backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6); border-radius: 999px; cursor: pointer; transition: scale 150ms var(--ease); }
   .glass:active { scale: .97; }
   .glass:disabled { cursor: default; scale: none; }
@@ -236,6 +246,37 @@
 </head>
 <body>
 <img class="abx-logo" src="abx-logo.svg" alt="ABX" width="3243" height="688">
+<aside class="guide" aria-labelledby="h-guide">
+  <div>
+    <h2 id="h-guide">내 컴퓨터에서 실행하기</h2>
+    <p>Git과 Node.js 22 이상이 필요해요.</p>
+  </div>
+  <section>
+    <div class="guide-head"><h3>Git 저장소</h3></div>
+    <p><a href="https://github.com/txxhxx/kong-studio" target="_blank" rel="noopener">github.com/txxhxx/kong-studio</a></p>
+  </section>
+  <section>
+    <div class="guide-head"><h3>터미널에서 직접</h3><button class="btn" type="button" data-copy="guide-cmd" aria-label="설치 명령 복사">복사</button></div>
+    <pre id="guide-cmd">git clone https://github.com/txxhxx/kong-studio.git
+cd kong-studio
+npm install
+npm start</pre>
+    <p>실행한 뒤 브라우저에서 http://localhost:5173 을 열어요.</p>
+  </section>
+  <section>
+    <div class="guide-head"><h3>AI에게 맡기기</h3><button class="btn primary" type="button" data-copy="guide-prompt" aria-label="AI 프롬프트 복사">복사</button></div>
+    <pre id="guide-prompt">콩 스튜디오를 내 컴퓨터에 설치하고 실행해 줘.
+저장소: https://github.com/txxhxx/kong-studio.git
+
+1. git과 Node.js 22 이상이 있는지 확인해. 없으면 설치 방법을 알려 주고 멈춰.
+2. 지금 폴더에 git clone한 뒤 kong-studio 폴더에서 npm install을 실행해.
+3. npm start로 서버를 켜고 http://localhost:5173 이 열리는지 확인해. 포트를 이미 쓰고 있으면 PORT 환경 변수로 다른 번호를 써.
+4. API 키는 묻지도, 파일에 적지도 마. 내가 화면에서 직접 넣을게.</pre>
+    <p>Claude Code 같은 코딩 AI에 붙여 넣으세요.</p>
+  </section>
+  <p>AI로 테마를 만들려면 Claude API 키가 필요해요. 테마 만들기 화면의 API 버튼에 넣으면 돼요.</p>
+  <p class="sr-only" id="guide-msg" role="status"></p>
+</aside>
 <main class="home" id="home">
   <canvas id="scene" aria-hidden="true"></canvas>
   <header class="home-head">
@@ -429,8 +470,21 @@ function mount() {
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || S.running || $('api-dlg').open) return;
   if (e.target.closest && e.target.closest('textarea, input')) return; // 글을 쓰는 칸에서는 키보드 미리보기로 보내지 않는다
-  if (e.target.closest && e.target.closest('button, summary') && (e.key === ' ' || e.key === 'Enter')) return;
+  if (e.target.closest && e.target.closest('button, summary, a') && (e.key === ' ' || e.key === 'Enter')) return;
   if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter' || (kb.lang === 'ko' && /^Key[A-Z]$/.test(e.code))) { e.preventDefault(); kb.typeChar(e.key, e.code); }
+});
+
+/* ---------- 설치 가이드의 복사 버튼 ---------- */
+document.querySelector('.guide').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  let done = '복사됨';
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); }
+  catch { getSelection().selectAllChildren($(b.dataset.copy)); done = '⌘C로 복사'; }
+  b.textContent = done;
+  $('guide-msg').textContent = done === '복사됨' ? '복사했어요' : '글을 선택했어요. 복사 단축키를 눌러 주세요';
+  clearTimeout(b.timer);
+  b.timer = setTimeout(() => { b.textContent = '복사'; $('guide-msg').textContent = ''; }, 1600);
 });
 
 /* ---------- sound lengths ---------- */
