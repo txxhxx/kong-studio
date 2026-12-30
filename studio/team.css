@@ -1,0 +1,29 @@
+/* 색과 크기는 index.html의 토큰과 같다 */
+:root { --bg: #f3f3f4; --surface: #fff; --label: #1c1c1e; --label-2: #5f5f66; --hairline: #3c3c432e; --fill: #e4e4e7; --field-line: #85858b; --bad: #b83027; --focus: #2f6fe0;
+  font-family: "Noto Sans KR", system-ui, sans-serif; color: var(--label); -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); min-height: 100dvh; padding: clamp(16px, 5vw, 48px) 16px; font-size: .9375rem; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+main { max-width: 480px; margin: 0 auto; padding: clamp(20px, 5vw, 32px); border-radius: 20px; background: var(--surface); box-shadow: 0 0 0 1px #0000000f, 0 2px 4px #0000000a; display: grid; gap: 16px; }
+h1 { font-size: 1.375rem; line-height: 1.3; }
+h2 { font-size: 1.0625rem; line-height: 1.3; margin-top: 8px; }
+section, form, #made { display: grid; gap: 12px; }
+#v-admin { border-top: 1px solid var(--hairline); padding-top: 16px; }
+label { font-weight: 500; margin-bottom: -6px; }
+input, select { font: inherit; font-size: 1rem; color: inherit; width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--field-line); border-radius: 10px; background: var(--surface); }
+.btn { font: inherit; color: inherit; border: 0; min-height: 44px; padding: 8px 16px; border-radius: 10px; background: var(--fill); font-weight: 500; cursor: pointer; justify-self: start; }
+.btn.primary { background: var(--label); color: #fff; font-weight: 700; }
+.btn:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.back, .help { color: var(--label-2); font-size: .875rem; }
+.back { text-underline-offset: 3px; justify-self: start; }
+#status:empty { display: none; }
+#status.bad { color: var(--bad); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
+dt { color: var(--label-2); }
+#members { list-style: none; display: grid; }
+#members li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 12px 0; border-top: 1px solid var(--hairline); }
+#members select { width: auto; }
+#members .off { opacity: .6; }
+#members small { display: block; color: var(--label-2); font-size: .8125rem; }
+@media (max-width: 420px) { #members li { grid-template-columns: 1fr auto; } #members .who { grid-column: 1 / -1; } }
