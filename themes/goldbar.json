@@ -1,7 +1,7 @@
 {
   "id": "goldbar",
   "name": "Fine Gold",
-  "fxNames": ["Coin toss", "Gold rush"],
+  "fxNames": ["Glint", "Gold leaf"],
   "character": {
     "name": "골드",
     "en": "Bullion",
@@ -13,66 +13,38 @@
   },
   "pattern": "felt",
   "radius": 6,
-  "colors": { "board": "#1f4a36", "pop": "#ffe48a", "bar": "#f6e7b4", "barDivider": "#f6e7b433", "icon": "#e6cf86", "accent": "#f2c230", "press": "#ffd75a" },
+  "colors": { "board": "#0e0803", "pop": "#ffd34a", "bar": "#ffdf80", "barDivider": "#ffc62e40", "icon": "#f0b429", "accent": "#ffc21f", "press": "#ffd95a" },
   "keys": {
     "key": {
-      "fill": ["#ffe48a", "#e9bf45"],
-      "text": "#3f2c00",
-      "shine": "#ffffff99",
-      "lip": { "color": "#b8860b", "height": 3 },
-      "shadow": { "color": "#00000073", "y": 1, "blur": 2 }
+      "fill": [{ "color": "#fff3b4", "at": 0 }, { "color": "#ffcb38", "at": 0.3 }, { "color": "#e6a60a", "at": 0.62 }, { "color": "#ffd650", "at": 1 }],
+      "text": "#2b1500",
+      "shine": "#fffef2",
+      "stroke": "#ffe88f99",
+      "lip": { "color": "#7a4200", "height": 3 },
+      "shadow": { "color": "#000000cc", "y": 2, "blur": 5 }
     },
     "mod": {
-      "fill": ["#c99a2e", "#b4841f"],
-      "text": "#2d1f00",
-      "shine": "#ffffff59",
-      "lip": { "color": "#8a6210", "height": 3 },
-      "shadow": { "color": "#00000073", "y": 1, "blur": 2 }
+      "fill": ["#4a3210", "#180d02"],
+      "text": "#ffd65a",
+      "shine": "#fff3b480",
+      "stroke": "#e0a020",
+      "lip": { "color": "#6b3f04", "height": 3 },
+      "shadow": { "color": "#000000cc", "y": 2, "blur": 5 }
     },
     "ret": {
-      "fill": ["#fff0b3", "#ffd75a"],
-      "text": "#3f2c00",
-      "shine": "#ffffffcc",
-      "lip": { "color": "#cf9a1d", "height": 3 },
-      "shadow": { "color": "#00000073", "y": 1, "blur": 3 }
+      "fill": [{ "color": "#fffbe2", "at": 0 }, { "color": "#ffde66", "at": 0.35 }, { "color": "#f6bc1e", "at": 0.62 }, { "color": "#ffe88a", "at": 1 }],
+      "text": "#2b1500",
+      "shine": "#ffffff",
+      "stroke": "#fff3b4",
+      "lip": { "color": "#8a4d02", "height": 3 },
+      "glow": { "color": "#ffbe3299", "blur": 16 }
     }
   },
-  "palette": { "a": "#f2c230", "hi": "#fff3b8", "soft": "#ffd75acc" },
+  "palette": { "white": "#fffdf0", "gold": "#ffcb38", "amber": "#c97c08", "glow": "#ffc62ecc", "haze": "#ff9d0a59" },
   "effects": {
-    "tap": {
-      "coins": 2,
-      "size": 11,
-      "lift": 6,
-      "reachX": [-30, 30],
-      "rise": [-34, -22],
-      "fall": 22,
-      "dur": [440, 500],
-      "stagger": 20,
-      "glintSize": 22,
-      "glintDur": 380
-    },
-    "word": {
-      "shineW": 14,
-      "inset": 10,
-      "shineDur": 520,
-      "glintX": 0.3,
-      "glintLift": 4,
-      "glintSize": 26,
-      "glintSpin": 90,
-      "glintDur": 480,
-      "glintDelay": 160
-    },
-    "send": {
-      "coins": 12,
-      "size": 11,
-      "inset": 10,
-      "y": [-14, 24],
-      "driftX": [-20, 20],
-      "drop": [190, 250],
-      "squeeze": [0.3, 1],
-      "dur": [680, 800],
-      "delay": [0, 150]
-    }
+    "tap": { "sheenDur": 300, "corner": 4, "star": 38, "starDur": 320, "starDelay": 40, "leaves": 3, "lift": 6, "reach": 26, "rise": [-34, -16], "fall": 26, "leaf": [4, 8], "leafDur": [360, 440] },
+    "word": { "sheenDur": 460, "inset": 8, "stars": 4, "star": [22, 36], "starDur": 380, "sweep": 300 },
+    "send": { "halo": 340, "haloDur": 560, "flare": 300, "flareDur": 620, "wave": 420, "sheenDur": 380, "star": [26, 44], "starDur": 400, "starDelay": 90, "leaves": 11, "from": 72, "to": 184, "reach": [90, 330], "flat": 0.62, "fall": [30, 70], "leaf": [6, 13], "leafDur": [720, 900], "leafDelay": [0, 40] }
   },
   "sounds": {
     "parts": { "chink": [{ "wave": "sine", "f": 2200, "dur": 70, "vol": 0.3 }, { "wave": "sine", "f": 3300, "dur": 50, "vol": 0.12 }] },
