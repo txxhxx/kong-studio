@@ -1,0 +1,80 @@
+{
+  "id": "mello",
+  "name": "Marshmallow Jelly",
+  "fxNames": ["Marshmallow bits", "Jelly squish"],
+  "character": {
+    "name": "멜로지",
+    "en": "Mello",
+    "label": "말랑한 실리콘 키캡",
+    "rarity": "일반",
+    "art": "assets/mello.png",
+    "material": "라벤더 심지 위에 도톰하게 씌운 우윳빛 무광 실리콘. 두꺼운 윗면은 마시멜로처럼 희고, 얇은 옆면과 치마에는 심지의 라벤더색이 젤리처럼 비쳐 고인다. 포인트 소품은 윗면에 톤온톤으로 찍은 컵케이크 무늬 하나",
+    "prompt": "A small cute creature whose whole body is a single chubby computer keycap, made of soft matte milky-white silicone over a lavender inner core, with subsurface glow: the thick dished top is marshmallow white and the thin sloped sides and skirt let the lavender pool through like jelly. One-piece plump rounded keycap silhouette, wider at the bottom with a gently concave top, body and face are the same shape, no separate head, no limbs. Two tiny glossy aubergine-black round bead eyes and one tiny simple smile line, placed on the smooth empty front side. Mostly milky white with a single accent color lavender. One small accent: a tiny tone-on-tone lavender cupcake print on the top face. Hand-sculpted high-end 3D character, physically based materials, visible micro texture, soft studio lighting with large softbox and gentle rim light, slightly raised three-quarter view, full body, centered, isolated on a transparent background, no text, no logo, no border."
+  },
+  "pattern": "mello",
+  "radius": 12,
+  "legendShift": 3,
+  "colors": { "board": "#e6dbf2", "pop": "#fffdff", "bar": "#47385c", "barDivider": "#47385c24", "icon": "#78668f", "accent": "#a987da", "press": "#c3a5ec" },
+  "keys": {
+    "key": {
+      "fill": ["#ffffff", { "color": "#fdfbff", "at": 0.62 }, "#efe6f9"],
+      "text": "#55436d",
+      "shine": "#ffffff",
+      "lip": { "color": "#d3c0ea", "height": 4 },
+      "shadow": { "color": "#5b427a3d", "y": 2, "blur": 4 }
+    },
+    "mod": {
+      "fill": ["#efe6fa", { "color": "#e9ddf7", "at": 0.62 }, "#d9c7f0"],
+      "text": "#55436d",
+      "shine": "#ffffffcc",
+      "lip": { "color": "#bca2de", "height": 4 },
+      "shadow": { "color": "#5b427a3d", "y": 2, "blur": 4 }
+    },
+    "ret": {
+      "fill": ["#cfb5f1", { "color": "#c6a9ec", "at": 0.62 }, "#b592e2"],
+      "text": "#3b2358",
+      "shine": "#ffffffa6",
+      "lip": { "color": "#9572c6", "height": 4 },
+      "shadow": { "color": "#4a2f6d4d", "y": 2, "blur": 4 }
+    }
+  },
+  "palette": {
+    "milk": "#ffffff", "edge": "#c9b6e2", "ink": "#3b2358",
+    "lavender": "#dccbf5", "lavenderDeep": "#a98ad8",
+    "rose": "#fbd0d8", "roseDeep": "#ea93a5",
+    "ice": "#c9ebe8", "iceDeep": "#7fc4c0",
+    "butter": "#fbeab8", "butterDeep": "#dfbf62"
+  },
+  "effects": {
+    "tap": { "grow": 9, "jellyDur": 400, "cap": 21, "hop": [25, 32], "driftX": [-9, 9], "capDur": 480, "bits": 2, "size": [5, 8], "reachX": [-27, 27], "rise": [14, 27], "fall": [12, 20], "bitDur": [380, 460] },
+    "word": { "w": 52, "h": 46, "hop": 20, "dur": 680, "caps": 4, "cap": 22, "spread": 36, "capHop": [12, 20], "capDur": 520, "stagger": 40, "jellyDur": 520 },
+    "send": { "cols": 7, "rows": 3, "cap": 38, "hop": [22, 34], "dur": 560, "colStep": 42, "rowStep": 34, "bits": 20, "size": [6, 11], "driftX": [-24, 24], "rise": [120, 210], "bitDur": [640, 780], "bitDelay": [0, 160] }
+  },
+  "sounds": {
+    "letter": [
+      { "wave": "sine", "f": 330, "jitter": 0.06, "to": 175, "dur": 52, "vol": 0.5 },
+      { "noise": "lowpass", "f": 620, "dur": 30, "vol": 0.34 },
+      { "wave": "sine", "f": 460, "jitter": 0.1, "to": 690, "t": 26, "dur": 44, "vol": 0.15 }
+    ],
+    "space": [
+      { "wave": "sine", "f": 225, "jitter": 0.04, "to": 125, "dur": 85, "vol": 0.58 },
+      { "noise": "lowpass", "f": 480, "dur": 46, "vol": 0.36 },
+      { "wave": "sine", "f": 300, "to": 470, "t": 45, "dur": 70, "vol": 0.16 }
+    ],
+    "delete": [
+      { "wave": "sine", "f": 400, "jitter": 0.04, "to": 190, "dur": 62, "vol": 0.44 },
+      { "noise": "lowpass", "f": 560, "dur": 26, "vol": 0.24 }
+    ],
+    "mod": [
+      { "wave": "sine", "f": 280, "jitter": 0.04, "to": 170, "dur": 55, "vol": 0.44 },
+      { "noise": "lowpass", "f": 560, "dur": 28, "vol": 0.26 }
+    ],
+    "return": [
+      { "wave": "sine", "f": 240, "to": 130, "dur": 95, "vol": 0.5 },
+      { "noise": "lowpass", "f": 520, "dur": 45, "vol": 0.3 },
+      { "wave": "sine", "f": 523, "to": 587, "t": 70, "dur": 150, "vol": 0.2 },
+      { "wave": "sine", "f": 659, "to": 740, "t": 140, "dur": 170, "vol": 0.18 },
+      { "wave": "sine", "f": 880, "to": 988, "t": 210, "dur": 240, "vol": 0.16 }
+    ]
+  }
+}

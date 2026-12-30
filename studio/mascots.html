@@ -47,6 +47,7 @@
     ['lightning', '볼트', 'Volt', '유리 뇌운'],
     ['porcelain-vase', '밍', 'Ming', '청자 화병'],
     ['mochi', '모찌', 'Mochi', '딸기 찹쌀떡'],
+    ['mello', '멜로지', 'Mello', '말랑한 실리콘 키캡'],
   ];
   const initKey = () => document.querySelectorAll('.art img').forEach((im) => { im.style.mixBlendMode = 'normal';
     const run = () => { im.src = stickerize(im); }; im.complete ? run() : im.addEventListener('load', run, { once: true }); });
