@@ -149,6 +149,7 @@ function mount(el, { onChange }) {
       run();
     },
     step: (n) => settle(target + n),
+    get resting() { return !raf && !drag; }, // 미끄러지지 않고 멈춰 있는지
     hop() {
       const img = figs[index()]?.firstChild;
       if (img && !still.matches) img.animate([{ transform: 'none' }, { transform: 'translateY(-12px) rotate(-6deg) scale(1.08)' }, { transform: 'rotate(3deg) scale(.98)' }, { transform: 'none' }], { duration: 530, easing: 'ease-in-out' });

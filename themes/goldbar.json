@@ -7,7 +7,7 @@
     "en": "Bullion",
     "label": "순금 골드바",
     "rarity": "일반",
-    "art": "assets/goldbar.png",
+    "art": "assets/goldbar/goldbar.png",
     "material": "살짝 긁힌 새틴 순금 한 덩어리, 포인트 소품 없음",
     "prompt": "A small cute creature whose whole body is a single gold bar ingot, made of satin polished gold with fine micro scratches. One-piece trapezoid silhouette, body and face are the same shape, no limbs. Two tiny glossy black bead eyes, a tiny simple smile. No engraving, no text. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, front view, full body, centered, isolated on a transparent background, no text, no logo, no border."
   },

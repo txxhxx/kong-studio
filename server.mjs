@@ -9,10 +9,10 @@ import { listJs } from './server/themes.mjs';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* .env는 없어도 된다 */ }
 const PORT = Number(process.env.PORT) || 5173;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/plain' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.wav': 'audio/wav', '.md': 'text/plain' };
 
-// 배포판의 api/*.mjs를 로컬에서도 그대로 부른다. names는 파일을 고치므로 로컬에만 있다
-const API = { '/api/theme': () => import('./api/theme.mjs'), '/api/key': () => import('./api/key.mjs'), '/api/names': () => import('./server/names.mjs') };
+// 배포판의 api/*.mjs를 로컬에서도 그대로 부른다. names와 prices는 파일을 고치므로 로컬에만 있다
+const API = { '/api/theme': () => import('./api/theme.mjs'), '/api/key': () => import('./api/key.mjs'), '/api/names': () => import('./server/names.mjs'), '/api/prices': () => import('./server/prices.mjs') };
 async function api(url, req, res) {
   const handler = (await API[url]())[req.method];
   if (!handler) { res.writeHead(405); return res.end(); }
@@ -41,7 +41,7 @@ http.createServer((req, res) => {
   const candidates = rel.split(/[\\/]/).some((x) => x.startsWith('.')) ? [] : [...(pub ? within(pub[1], pub[2]) : []), ...within('studio', rel)];
   for (const f of candidates) {
     if (!fs.existsSync(f) || !fs.statSync(f).isFile()) continue;
-    res.writeHead(200, { 'Content-Type': (TYPES[path.extname(f)] || 'application/octet-stream') + (path.extname(f) === '.png' ? '' : '; charset=utf-8'), 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': (TYPES[path.extname(f)] || 'application/octet-stream') + (/\.(png|webp|wav)$/.test(f) ? '' : '; charset=utf-8'), 'Cache-Control': 'no-store' });
     return fs.createReadStream(f).pipe(res);
   }
   send(404, 'not found: ' + url);

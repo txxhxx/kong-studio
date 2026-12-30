@@ -1,0 +1,103 @@
+{
+  "id": "balloon",
+  "name": "Pop Balloon",
+  "fxNames": ["Balloon snap", "Balloon pop"],
+  "character": {
+    "name": "퐁이",
+    "en": "Pongi",
+    "label": "빨간 풍선",
+    "rarity": "일반",
+    "art": "assets/balloon/balloon.png",
+    "material": "얇게 늘어난 빨간 라텍스, 고운 결과 부드러운 윤기, 매듭 쪽은 두꺼워 색이 진하다. 포인트 소품은 매듭에 묶은 꼬불꼬불한 파란 리본",
+    "prompt": "A small cute creature whose whole body is a single latex party balloon, soft stretched cherry red latex with fine grain and gentle satin sheen, deeper color near the knot. One-piece rounded teardrop silhouette, body and face are the same shape, no separate head, no limbs. Two tiny glossy burgundy-black bead eyes and one tiny simple smile line, placed on the smooth front. Mostly cherry red with a single accent color bright blue. One small accent: a curly bright blue ribbon tied at the knot. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, front view, full body, centered, isolated on a transparent background, no text, no logo, no border."
+  },
+  "pattern": "balloon",
+  "radius": 12,
+  "legendShift": 2,
+  "colors": { "board": "#e9f3fd", "pop": "#ffffff", "bar": "#16233d", "barDivider": "#16233d24", "icon": "#4f6488", "accent": "#1763d6", "press": "#ffd84a" },
+  "keys": {
+    "key": {
+      "fill": ["#ffffff", "#f4f8ff"],
+      "text": "#16233d",
+      "shine": "#ffffff",
+      "lip": { "color": "#c5d3e8", "height": 4 },
+      "shadow": { "color": "#1c3d6e33", "y": 2, "blur": 4 }
+    },
+    "mod": {
+      "fill": ["#ffffffd9", "#e3ecf8d9"],
+      "text": "#16233d",
+      "shine": "#ffffff",
+      "lip": { "color": "#b4c4dd", "height": 4 },
+      "shadow": { "color": "#1c3d6e33", "y": 2, "blur": 4 }
+    },
+    "ret": {
+      "fill": ["#1c6ae0", "#1257c4"],
+      "text": "#ffffff",
+      "shine": "#7fb4ff",
+      "lip": { "color": "#0b3f96", "height": 4 },
+      "shadow": { "color": "#0b2f7047", "y": 2, "blur": 4 }
+    }
+  },
+  "palette": { "red": "#e8232a", "yellow": "#ffcc14", "green": "#1fae4b", "blue": "#1763d6", "white": "#ffffff", "string": "#1763d6" },
+  "effects": {
+    "tap": { "w": [34, 40], "lift": 2, "popAt": 50, "flash": 50, "bits": 4, "bitSize": 16, "reach": [32, 44], "bitDur": [340, 420] },
+    "word": { "count": 3, "w": 32, "spread": 46, "rise": [54, 84], "drift": [-8, 8], "popAt": 200, "stagger": 75, "flash": 54, "bits": 4, "bitSize": 15, "reach": [32, 44], "bitDur": [280, 340] },
+    "send": {
+      "balloons": 11,
+      "w": [38, 52],
+      "rise": [70, 220],
+      "drift": [-16, 16],
+      "delay": [0, 60],
+      "popFrom": 240,
+      "popTo": 600,
+      "flash": 72,
+      "bits": 4,
+      "bitSize": 18,
+      "reach": [40, 60],
+      "bitDur": [280, 340]
+    }
+  },
+  "sounds": {
+    "parts": {
+      "pop": [
+        { "noise": "highpass", "f": 1500, "dur": 14, "vol": [0.3, 0.42], "fixed": ["f"] },
+        { "wave": "sine", "f": 640, "to": 170, "dur": 45, "vol": [0.34, 0.46] }
+      ]
+    },
+    "letter": [
+      { "wave": "sine", "f": 380, "jitter": 0.08, "to": 620, "dur": 38, "vol": 0.12 },
+      { "noise": "highpass", "f": 1500, "t": 42, "dur": 16, "vol": 0.4 },
+      { "wave": "sine", "f": 720, "jitter": 0.12, "to": 190, "t": 42, "dur": 46, "vol": 0.52 }
+    ],
+    "space": [
+      { "noise": "highpass", "f": 1100, "t": 42, "dur": 20, "vol": 0.36 },
+      { "wave": "sine", "f": 460, "jitter": 0.06, "to": 120, "t": 42, "dur": 70, "vol": 0.55 },
+      { "use": "pop", "t": 200, "pitch": [1, 1.5], "gain": 0.6 },
+      { "use": "pop", "t": 275, "pitch": [1, 1.5], "gain": 0.6 },
+      { "use": "pop", "t": 350, "pitch": [1, 1.5], "gain": 0.6 }
+    ],
+    "delete": [
+      { "noise": "highpass", "f": 1300, "t": 42, "dur": 14, "vol": 0.28 },
+      { "wave": "sine", "f": 520, "jitter": 0.06, "to": 150, "t": 42, "dur": 46, "vol": 0.42 }
+    ],
+    "mod": [
+      { "noise": "highpass", "f": 1500, "t": 42, "dur": 12, "vol": 0.2 },
+      { "wave": "sine", "f": 600, "jitter": 0.05, "to": 230, "t": 42, "dur": 42, "vol": 0.34 }
+    ],
+    "return": [
+      { "noise": "highpass", "f": 1000, "t": 42, "dur": 28, "vol": 0.42 },
+      { "wave": "sine", "f": 380, "to": 90, "t": 42, "dur": 85, "vol": 0.55 },
+      { "use": "pop", "t": 240, "pitch": [0.8, 1.6] },
+      { "use": "pop", "t": 276, "pitch": [0.8, 1.6] },
+      { "use": "pop", "t": 312, "pitch": [0.8, 1.6] },
+      { "use": "pop", "t": 348, "pitch": [0.8, 1.6] },
+      { "use": "pop", "t": 384, "pitch": [0.8, 1.6] },
+      { "use": "pop", "t": 420, "pitch": [0.8, 1.6] },
+      { "use": "pop", "t": 456, "pitch": [0.8, 1.6] },
+      { "use": "pop", "t": 492, "pitch": [0.8, 1.6] },
+      { "use": "pop", "t": 528, "pitch": [0.8, 1.6] },
+      { "use": "pop", "t": 564, "pitch": [0.8, 1.6] },
+      { "use": "pop", "t": 600, "pitch": [0.8, 1.6] }
+    ]
+  }
+}

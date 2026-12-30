@@ -1,0 +1,110 @@
+{
+  "id": "basilisk",
+  "name": "Stone Gaze",
+  "fxNames": [ "Scale light", "Strike" ],
+  "character": {
+    "name": "바실리스크",
+    "en": "Basilisk",
+    "label": "은선 칠보 뱀",
+    "rarity": "일반",
+    "art": "assets/basilisk/basilisk.png",
+    "material": "은박 위에 투명한 에메랄드 유약을 올리고 비늘마다 은선을 두른 칠보, 포인트 소품은 정수리에 왕관처럼 선 은빛 볏 하나",
+    "prompt": "A small cute creature whose whole body is a single coiled serpent, made of silver cloisonne: deep translucent emerald enamel over silver foil, every diamond scale outlined with a thin silver wire. One-piece rounded silhouette, a chubby two-turn coil flowing straight into a broad rounded head, a short tapered tail tip curling out on one side, no limbs. Two tiny glossy black bead eyes and one tiny simple smile line, placed on the smooth scale-free front of the head. Mostly deep emerald green with a single accent color, polished silver. One small accent: a small fan-shaped silver crest standing on top of the head like a little crown. Hand-sculpted high-end 3D character, physically based materials, visible micro texture, soft studio lighting with large softbox and gentle rim light, three-quarter view, full body, centered, isolated on a transparent background, no fangs, no tongue, no text, no logo, no crest emblem, no border."
+  },
+  "pattern": "scales",
+  "radius": 9,
+  "legendShift": 5,
+  "colors": { "board": "#07150f", "pop": "#4fe59a", "bar": "#eaf5ef", "barDivider": "#d5e2db33", "icon": "#b9c9c0", "accent": "#35c483", "press": "#7dffb8" },
+  "keys": {
+    "key": {
+      "fill": [
+        { "color": "#2fae70", "at": 0 },
+        { "color": "#4bea9d", "at": 0.4 },
+        { "color": "#1f8a55", "at": 1 }
+      ],
+      "text": "#03130b",
+      "shine": "#e6fff3cc",
+      "stroke": "#b9ffdc66",
+      "glow": { "color": "#1fe08a8c", "blur": 7 },
+      "shadow": { "color": "#000000b3", "y": 2, "blur": 3 }
+    },
+    "mod": {
+      "fill": [ "#4a4d50", "#36393b" ],
+      "text": "#8dff9a",
+      "shine": "#ffffff33",
+      "stroke": "#2fae7066",
+      "glow": { "color": "#1fe08a8c", "blur": 7 },
+      "shadow": { "color": "#000000b3", "y": 2, "blur": 3 }
+    },
+    "ret": {
+      "fill": [
+        { "color": "#0f7a4a", "at": 0 },
+        { "color": "#07512f", "at": 0.5 },
+        { "color": "#043822", "at": 1 }
+      ],
+      "text": "#ffffff",
+      "shine": "#d9fff0b3",
+      "stroke": "#a9b4b0b3",
+      "glow": { "color": "#1fe08a8c", "blur": 7 },
+      "shadow": { "color": "#000000b3", "y": 2, "blur": 3 }
+    }
+  },
+  "palette": { "gaze": "#7dffb8", "silver": "#e6eeea", "ink": "#04100a", "stone": "#98a39c", "rock": "#5c6761", "crack": "#29312d" },
+  "effects": {
+    "tap": { "w": 22, "dur": 300, "arrive": 0.5, "len": 84, "sway": 9, "maxJump": 230, "light": 0.95, "lightR": 104, "lightDur": 300 },
+    "word": { "w": 27, "dur": 420, "len": 215, "sway": 9, "wave": 118, "light": 0.8, "lightR": 190 },
+    "send": { "w": 66, "dur": 900, "len": 980, "sway": 6, "wave": 150, "turn": 52, "light": 1, "lightR": 460, "lightDur": 420, "stoneFade": 120, "shards": 6, "shardDur": 230, "flee": 90 }
+  },
+  "sounds": {
+    "parts": {
+      "grit": [
+        { "noise": "bandpass", "f": [ 1500, 3200 ], "q": 2.4, "dur": 14, "vol": 0.42 }
+      ]
+    },
+    "ticks": [ "assets/basilisk/basilisk-tick1.wav", "assets/basilisk/basilisk-tick2.wav", "assets/basilisk/basilisk-tick3.wav" ],
+    "tickVol": [ 0.46, 0.6 ],
+    "letter": [
+      { "sample": "assets/basilisk/basilisk-tick1.wav", "vol": [ 0.46, 0.6 ] }
+    ],
+    "space": [
+      { "sample": "assets/basilisk/basilisk-slide.wav", "vol": 0.62 }
+    ],
+    "delete": [
+      { "wave": "triangle", "f": 420, "jitter": 0.04, "to": 210, "dur": 42, "vol": 0.32 },
+      { "noise": "bandpass", "f": 7200, "to": 3000, "q": 1.1, "dur": 80, "vol": 0.28 }
+    ],
+    "mod": [
+      { "noise": "bandpass", "f": 3600, "q": 2, "dur": 9, "vol": 0.36 },
+      { "wave": "sine", "f": 1760, "jitter": 0.02, "dur": 80, "vol": 0.12 },
+      { "wave": "sine", "f": 2830, "jitter": 0.02, "t": 28, "dur": 90, "vol": 0.08 }
+    ],
+    "return": [
+      { "sample": "assets/basilisk/basilisk-rush.wav", "vol": 0.95 }
+    ]
+  },
+  "overrides": {
+    "ios": {
+      "sounds": {
+        "letter": [
+          { "noise": "bandpass", "f": 4600, "jitter": 0.08, "q": 2.2, "dur": 8, "vol": 0.42 },
+          { "wave": "triangle", "f": 560, "jitter": 0.05, "to": 300, "dur": 32, "vol": 0.34 },
+          { "wave": "sine", "f": 2790, "jitter": 0.05, "to": 2700, "dur": 46, "vol": 0.08 },
+          { "noise": "highpass", "f": 6800, "q": 0.7, "t": 10, "attack": 12, "dur": 58, "vol": 0.1 }
+        ],
+        "space": [
+          { "wave": "triangle", "f": 230, "jitter": 0.03, "to": 112, "dur": 70, "vol": 0.46 },
+          { "noise": "bandpass", "f": 4800, "to": 7600, "q": 0.9, "t": 16, "attack": 45, "dur": 190, "vol": 0.3 }
+        ],
+        "return": [
+          { "noise": "bandpass", "f": 4000, "to": 8000, "q": 0.8, "attack": 90, "dur": 420, "vol": 0.4 },
+          { "wave": "sine", "f": 92, "to": 44, "t": 110, "attack": 30, "dur": 560, "vol": 0.5 },
+          { "noise": "lowpass", "f": 420, "to": 110, "q": 0.8, "t": 130, "attack": 50, "dur": 420, "vol": 0.6 },
+          { "use": "grit", "t": [ 170, 210 ] },
+          { "use": "grit", "t": [ 250, 300 ], "pitch": 0.85, "gain": 0.9 },
+          { "use": "grit", "t": [ 360, 420 ], "pitch": 0.7, "gain": 0.8 },
+          { "use": "grit", "t": [ 480, 560 ], "pitch": 0.6, "gain": 0.6 }
+        ]
+      }
+    }
+  }
+}

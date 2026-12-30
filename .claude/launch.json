@@ -3,8 +3,7 @@
   "configurations": [
     {
       "name": "kong-studio",
-      "runtimeExecutable": "node",
-      "runtimeArgs": ["server.mjs"],
+      "url": "http://localhost:5173",
       "port": 5173
     }
   ]

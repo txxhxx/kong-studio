@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { systemPrompt } from '../server/prompt.mjs';
+import { editSystemPrompt, systemPrompt } from '../server/prompt.mjs';
 import { listJs, readValues, themeIds } from '../server/themes.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -11,6 +11,7 @@ const OUT = path.join(ROOT, 'dist');
 // app-map.json은 앱의 상품 id가 든 내부 자료라 올리지 않는다
 const filter = (f) => !path.basename(f).startsWith('.') && path.basename(f) !== 'app-map.json';
 
+editSystemPrompt();
 systemPrompt(); // 스킬 문서의 제목이 바뀌어 웹 버전 프롬프트를 못 만들면 배포 전에 여기서 멈춘다
 
 fs.rmSync(OUT, { recursive: true, force: true });

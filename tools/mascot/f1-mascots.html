@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>키콩 F1 마스코트 시안</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#fff6e6;color:#3b2321;font:600 16px "Apple SD Gothic Neo",ui-sans-serif,system-ui,sans-serif;padding:36px 40px 48px;width:1320px}
+h1{font-size:26px;margin-bottom:6px}
+.sub{opacity:.6;font-weight:500;margin-bottom:26px}
+#g{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+figure{background:#fff;border-radius:26px;padding:14px 18px 20px;box-shadow:0 2px 0 #f0dcb8}
+figure svg{width:100%;height:340px;display:block}
+figcaption b{font-size:19px;display:block}
+figcaption span{font-weight:500;opacity:.65;font-size:14.5px;line-height:1.5;display:block;margin-top:3px}
+.tag{display:inline-block;font-size:12px;background:#ffe9b8;border-radius:99px;padding:2px 9px;margin-bottom:6px;font-weight:700}
+</style></head><body>
+<h1>키콩 F1 테마 마스코트 시안 10종</h1>
+<p class="sub">참고 이미지(레이싱복 입은 토끼·곰 인형)의 말랑한 인형 비율 + 키콩 마스코트의 구슬 눈·미소선 규칙. 실제 팀 로고·스폰서·번호는 쓰지 않은 오리지널 팀 컬러입니다.</p>
+<div id="g"></div>
+<script>
+const O='#3b2321',SK='#fff1d0',PINK='#ffb3c1',sw=`stroke="${O}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
+const ln=(d,c,w,extra='')=>`<path d="${d}" fill="none" stroke="${O}" stroke-width="${w+14}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+
+// ── 부품 ──
+const ears=(type,inner='#ffb8c6',skin=SK)=>type==='bunny'?
+ `<g ${sw}><path d="M158 150 C118 100 112 36 146 26 C182 18 198 96 196 150Z" fill="${skin}"/>
+  <path d="M242 150 C282 100 288 36 254 26 C218 18 202 96 204 150Z" fill="${skin}"/></g>
+  <path d="M160 128 C138 94 136 54 150 46 C168 42 178 92 178 128Z" fill="${inner}"/><path d="M240 128 C262 94 264 54 250 46 C232 42 222 92 222 128Z" fill="${inner}"/>`:
+ `<g ${sw}><circle cx="92" cy="122" r="36" fill="${skin}"/><circle cx="308" cy="122" r="36" fill="${skin}"/></g><circle cx="92" cy="124" r="18" fill="${inner}"/><circle cx="308" cy="124" r="18" fill="${inner}"/>`;
+const head=(skin=SK)=>`<ellipse cx="200" cy="205" rx="120" ry="100" fill="${skin}" ${sw}/>`;
+const face=(y=232,mode='smile')=>{
+ const cheeks=[122,278].map(x=>`<ellipse cx="${x}" cy="${y+22}" rx="23" ry="15" fill="${PINK}"/><path d="M${x-9} ${y+16}l-4 12M${x} ${y+15}l-4 14M${x+9} ${y+16}l-4 12" stroke="#e0788d" stroke-width="3.2" stroke-linecap="round"/>`).join('');
+ let eyes,mouth;
+ if(mode==='happy'){eyes=[158,242].map(x=>`<path d="M${x-14} ${y+6}q14 -22 28 0" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/>`).join('');
+  mouth=`<path d="M180 ${y+22}q20 34 40 0z" fill="#8c1230" ${sw} stroke-width="5"/><ellipse cx="200" cy="${y+38}" rx="10" ry="6" fill="#ff7d92"/>`}
+ else{eyes=[158,242].map(x=>`<circle cx="${x}" cy="${y}" r="12" fill="${O}"/><circle cx="${x+4}" cy="${y-4}" r="4" fill="#fff"/>`).join('');
+  mouth=`<path d="M184 ${y+20}q8 10 16 0q8 10 16 0" fill="none" stroke="${O}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`}
+ return cheeks+eyes+mouth};
+// 몸: 레이싱복
+const suit=(c,c2,o={})=>{
+ const arms=o.arm==='up'?
+  `${ln('M262 322L312 270',c,44)}<ellipse cx="321" cy="228" rx="8" ry="15" fill="${SK}" ${sw} stroke-width="5"/><circle cx="318" cy="256" r="20" fill="${SK}" ${sw}/>${ln('M138 322L128 372',c,44)}<circle cx="124" cy="384" r="17" fill="${SK}" ${sw}/>`:
+  o.arm==='v'?
+  `${ln('M138 322L86 266',c,44)}<circle cx="80" cy="250" r="19" fill="${SK}" ${sw}/>${ln('M262 322L314 266',c,44)}<circle cx="320" cy="250" r="19" fill="${SK}" ${sw}/>`:
+  `${ln('M138 322L124 374',c,44)}<circle cx="122" cy="386" r="17" fill="${SK}" ${sw}/>${ln('M262 322L276 374',c,44)}<circle cx="278" cy="386" r="17" fill="${SK}" ${sw}/>`;
+ return `<g>
+ <ellipse cx="170" cy="438" rx="30" ry="14" fill="${SK}" ${sw}/><ellipse cx="230" cy="438" rx="30" ry="14" fill="${SK}" ${sw}/>
+ <rect x="146" y="380" width="48" height="52" rx="16" fill="${c}" ${sw}/><rect x="206" y="380" width="48" height="52" rx="16" fill="${c}" ${sw}/>
+ ${arms}
+ <path d="M136 298Q200 284 264 298L274 390Q200 406 126 390Z" fill="${c}" ${sw}/>
+ <path d="M141 302L131 388L150 391L158 300Z" fill="${c2}"/><path d="M259 302L269 388L250 391L242 300Z" fill="${c2}"/>
+ <path d="M168 298Q200 322 232 298" fill="none" stroke="${c2}" stroke-width="11" stroke-linecap="round"/>
+ <path d="M200 316V396" stroke="${O}" stroke-width="3.5" opacity=".55"/>
+ <circle cx="228" cy="338" r="13" fill="#fff" ${sw} stroke-width="4"/><text x="228" y="344" text-anchor="middle" font-size="17" font-weight="900" fill="${c}">K</text>
+ <text x="231" y="372" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" letter-spacing=".5">KONG</text>
+ </g>`};
+const cap=(c,c2,acc='#fff')=>`<g ${sw}>
+ <path d="M90 186C84 104 140 76 200 76C262 76 316 104 310 186C270 162 130 162 90 186Z" fill="${c}"/>
+ <path d="M98 176Q200 138 302 176Q334 196 300 208Q200 186 100 208Q66 196 98 176Z" fill="${c2}"/>
+ <circle cx="200" cy="116" r="18" fill="${acc}"/></g>
+ <path d="M190 116l8 8 12-14" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M126 130Q150 100 190 90" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/>`;
+const wrap=(s)=>`<svg viewBox="0 0 400 460" xmlns="http://www.w3.org/2000/svg"><ellipse cx="200" cy="448" rx="120" ry="9" fill="#3b2321" opacity=".08"/>${s}</svg>`;
+
+// ── 시안 ──
+const V=[];
+V.push(['토끼 레드팀','스티커 스타일','가장 가까운 참고: 빨간 캡 + 레이싱복 토끼. 엄지 척 포즈.',
+ wrap(ears('bunny')+suit('#e2262f','#fff',{arm:'up'})+head()+face()+cap('#e2262f','#b8141c','#ffd21a'))]);
+V.push(['곰 블랙·민트','부드러운 인형 스타일','검정 캡·레이싱복에 민트 포인트. 곰돌이 인형 참고.',
+ wrap(ears('bear','#e9b98a','#f2cd9a')+suit('#1c1e24','#19c3b2')+head('#f2cd9a')+face()+cap('#1c1e24','#19c3b2','#19c3b2'))]);
+const helmet=`<path fill-rule="evenodd" d="M62 196a138 124 0 1 0 276 0a138 124 0 1 0 -276 0Z M106 176Q200 156 294 176L300 254Q200 292 100 254Z" fill="#2c3552" ${sw}/>
+ <path d="M106 176Q200 156 294 176L300 254Q200 292 100 254Z" fill="#9fc3ff" fill-opacity=".22"/>
+ <path d="M122 186Q160 174 210 172" stroke="#fff" stroke-opacity=".6" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <path d="M70 215Q200 322 330 215" fill="none" stroke="#e8edf9" stroke-width="12" stroke-linecap="round" opacity=".9"/>
+ <rect x="168" y="86" width="64" height="20" rx="10" fill="#e8edf9" ${sw} stroke-width="4"/>`;
+V.push(['토끼 헬멧','실바니안 스타일 인형','투명 바이저 헬멧 밖으로 삐죽 나온 토끼 귀.',
+ wrap(ears('bunny','#ffb8c6','#fff0dc').replace(/translate/,'translate')+suit('#20232d','#e8edf9')+head('#fff0dc')+face(236)+helmet)]);
+V.push(['곰 챔피언','포디움 세리머니','노랑 레이싱복, 눈 감고 만세. 목에는 금메달.',
+ wrap(ears('bear','#e9b98a','#f2cd9a')+suit('#ffcf1f','#1c1e24',{arm:'v'})+
+ `<path d="M170 300L200 352L230 300" fill="none" stroke="#e2262f" stroke-width="9" stroke-linejoin="round"/><circle cx="200" cy="362" r="20" fill="#ffd54a" ${sw} stroke-width="5"/><path d="M200 351l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" fill="#fff6c0"/>`+
+ head('#f2cd9a')+face(232,'happy')+cap('#ffcf1f','#1c1e24','#1c1e24')+
+ `<g fill="#ff4f7b"><rect x="40" y="170" width="12" height="12" rx="3" transform="rotate(25 46 176)"/><rect x="350" y="150" width="12" height="12" rx="3" transform="rotate(-20 356 156)"/></g><g fill="#19c3b2"><rect x="62" y="110" width="10" height="10" rx="3"/><rect x="332" y="208" width="10" height="10" rx="3"/></g>`)]);
+V.push(['토끼 피트크루','정비사 헤드셋','주황 정비복에 헤드셋. 타이어를 들고 출격 준비.',
+ wrap(ears('bunny')+suit('#ff7a1a','#fff')+
+ `<g><circle cx="86" cy="352" r="42" fill="#2e3036" ${sw}/><circle cx="86" cy="352" r="26" fill="none" stroke="#ffd21a" stroke-width="9"/><circle cx="86" cy="352" r="11" fill="#c9ccd6" ${sw} stroke-width="4"/></g>`+
+ head()+face(236)+
+ `<path d="M90 214C84 96 316 96 310 214" fill="none" stroke="${O}" stroke-width="15" stroke-linecap="round"/><path d="M90 214C84 96 316 96 310 214" fill="none" stroke="#4a4e5a" stroke-width="8" stroke-linecap="round"/>
+ <ellipse cx="86" cy="220" rx="16" ry="25" fill="#ff7a1a" ${sw}/><ellipse cx="314" cy="220" rx="16" ry="25" fill="#ff7a1a" ${sw}/>
+ <path d="M308 240Q300 290 252 286" fill="none" stroke="${O}" stroke-width="6" stroke-linecap="round"/><circle cx="248" cy="286" r="8" fill="#4a4e5a" ${sw} stroke-width="4"/>`)]);
+V.push(['토끼 체커기','우승 깃발 들고 골인','흰 레이싱복에 체커 캡. 한 손엔 체커 플래그.',
+ (()=>{let f='';for(let r=0;r<3;r++)for(let c=0;c<4;c++)f+=`<rect x="${338+c*15}" y="${108+r*15}" width="15" height="15" fill="${(r+c)%2?'#fff':'#23252b'}"/>`;
+  const flag=`<line x1="334" y1="96" x2="334" y2="262" stroke="${O}" stroke-width="7" stroke-linecap="round"/><rect x="338" y="108" width="60" height="45" fill="none" stroke="${O}" stroke-width="3"/>${f}`;
+  const chk=(()=>{let s='';for(let c=0;c<7;c++)s+=`<rect x="${100+c*29}" y="176" width="29" height="14" fill="${c%2?'#fff':'#23252b'}"/>`;return s})();
+  return wrap(ears('bunny')+suit('#f4f4f6','#23252b',{arm:'up'})+head()+face()+cap('#23252b','#fff','#e2262f')+flag)})()]);
+V.push(['콩 레이서','키콩 본체 · 한 덩어리 몸','팔다리 없이 콩 한 덩어리가 곧 얼굴. 하단만 레이싱복 컬러.',
+ wrap(`<defs><clipPath id="bn"><path id="bp" d="M104 150C92 70 308 70 296 150C330 250 316 390 200 410C84 390 70 250 104 150Z"/></clipPath></defs>
+ <path d="M104 150C92 70 308 70 296 150C330 250 316 390 200 410C84 390 70 250 104 150Z" fill="#f6dfa8"/>
+ <g clip-path="url(#bn)"><path d="M60 322Q200 292 340 322V430H60Z" fill="#ff6a1f"/><path d="M60 322Q200 292 340 322" fill="none" stroke="#fff" stroke-width="10"/><path d="M200 306V430" stroke="${O}" stroke-width="3.5" opacity=".5"/>
+ <circle cx="150" cy="360" r="16" fill="#fff"/><text x="150" y="367" text-anchor="middle" font-size="20" font-weight="900" fill="#ff6a1f">K</text></g>
+ <path d="M104 150C92 70 308 70 296 150C330 250 316 390 200 410C84 390 70 250 104 150Z" fill="none" ${sw}/>
+ <ellipse cx="158" cy="428" rx="24" ry="11" fill="#f6dfa8" ${sw}/><ellipse cx="242" cy="428" rx="24" ry="11" fill="#f6dfa8" ${sw}/>
+ <path d="M96 150C96 100 150 82 200 82C250 82 304 100 304 150C260 136 140 136 96 150Z" fill="#ff6a1f" ${sw}/>
+ <path d="M102 144Q200 112 298 144Q322 160 296 170Q200 150 104 170Q78 160 102 144Z" fill="#fff" ${sw}/>
+ ${[160,240].map(x=>`<circle cx="${x}" cy="226" r="11" fill="${O}"/><circle cx="${x+4}" cy="222" r="4" fill="#fff"/>`).join('')}
+ <path d="M184 244q8 10 16 0q8 10 16 0" fill="none" stroke="${O}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+ ${[124,276].map(x=>`<ellipse cx="${x}" cy="246" rx="22" ry="14" fill="${PINK}"/>`).join('')}`)]);
+V.push(['콩 포뮬러카','레이싱카 몸에 구슬 눈','기존 ‘피트’ 레이싱카의 귀여운 사촌. 날개·헤일로는 그대로.',
+ wrap(`<g ${sw}>
+ <rect x="318" y="190" width="52" height="40" rx="8" fill="#1c1e24"/><path d="M340 230V262" />
+ <path d="M30 346Q18 330 34 322L110 324L108 346Z" fill="#ffd21a"/>
+ <path d="M46 338Q36 286 120 262L172 252Q188 188 252 192Q292 198 296 250L336 256Q370 300 346 346Q200 380 46 338Z" fill="#e2262f"/></g>
+ <path d="M70 322Q150 346 320 318" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+ <path d="M178 250Q200 200 250 206Q282 212 284 250" fill="none" stroke="${O}" stroke-width="9" stroke-linecap="round"/>
+ <path d="M186 248Q206 214 248 218" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/>
+ ${[152,236].map(x=>`<circle cx="${x}" cy="296" r="12" fill="${O}"/><circle cx="${x+4}" cy="292" r="4" fill="#fff"/>`).join('')}
+ <path d="M180 316q8 10 16 0q8 10 16 0" fill="none" stroke="${O}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+ ${[118,270].map(x=>`<ellipse cx="${x}" cy="318" rx="18" ry="11" fill="#ff9aa8"/>`).join('')}
+ ${[100,304].map(x=>`<g ${sw}><circle cx="${x}" cy="372" r="42" fill="#2e3036"/></g><circle cx="${x}" cy="372" r="26" fill="none" stroke="#ffd21a" stroke-width="9"/><circle cx="${x}" cy="372" r="11" fill="#c9ccd6" ${sw} stroke-width="4"/>`).join('')}`)]);
+V.push(['타이어 콩','노란 띠 타이어','타이어 한 짝이 몸 전체. 가운데 림 판이 얼굴 자리.',
+ wrap(`<circle cx="200" cy="240" r="170" fill="#33363d" ${sw}/>
+ ${[...Array(24)].map((_,i)=>{const a=i*Math.PI/12;return `<line x1="${200+Math.cos(a)*150}" y1="${240+Math.sin(a)*150}" x2="${200+Math.cos(a)*166}" y2="${240+Math.sin(a)*166}" stroke="#1c1e24" stroke-width="6" stroke-linecap="round"/>`}).join('')}
+ <path d="M60 170A170 170 0 0 1 200 80" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="9" stroke-linecap="round"/>
+ <circle cx="200" cy="240" r="126" fill="#ffd21a" ${sw} stroke-width="5"/><circle cx="200" cy="240" r="110" fill="#33363d"/>
+ <circle cx="200" cy="240" r="100" fill="#eef0f5" ${sw} stroke-width="5"/>
+ <path d="M130 190Q160 160 200 154" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+ ${[160,240].map(x=>`<circle cx="${x}" cy="244" r="11" fill="${O}"/><circle cx="${x+4}" cy="240" r="4" fill="#fff"/>`).join('')}
+ <path d="M184 264q8 10 16 0q8 10 16 0" fill="none" stroke="${O}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+ ${[134,266].map(x=>`<ellipse cx="${x}" cy="266" rx="17" ry="11" fill="${PINK}"/>`).join('')}
+ <g stroke="#9aa0ad" stroke-width="4" stroke-linecap="round" opacity=".7"><circle cx="200" cy="148" r="0"/></g>`)]);
+V.push(['토끼 흰·파랑 팀','모던 슬림 버전','파란 캡 + 하얀 레이싱복, 파란 줄무늬. 가장 깔끔한 톤.',
+ wrap(ears('bunny')+suit('#f6f8fc','#2a62f0')+head()+face()+cap('#2a62f0','#1b46c0','#fff')+'')]);
+
+document.getElementById('g').innerHTML=V.map(([n,t,d,s],i)=>`<figure>${s}<figcaption><span class="tag">${i+1} · ${t}</span><b>${n}</b><span>${d}</span></figcaption></figure>`).join('');
+</script></body></html>

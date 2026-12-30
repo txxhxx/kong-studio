@@ -7,7 +7,7 @@
     "en": "Brick",
     "label": "조립 블록",
     "rarity": "일반",
-    "art": "assets/lego.png",
+    "art": "assets/lego/lego.png",
     "material": "매끈한 ABS 조립 블록(빨강·파랑·노랑·흰색), 포인트 소품 없음",
     "prompt": "A small cute creature whose whole body is a single cube built from interlocking toy bricks in red, blue, yellow and white, made of smooth satin ABS plastic with crisp edges. One-piece cube silhouette, slightly asymmetric, a white brick plate as the face, no limbs. Two tiny glossy dark brown bead eyes, a tiny simple smile. Plain studs with no lettering. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, three-quarter view, full body, centered, isolated on a transparent background, no text, no logo, no border."
   },

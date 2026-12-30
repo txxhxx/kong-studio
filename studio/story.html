@@ -38,7 +38,7 @@
     Object.assign(el.style, { width: size + 'px', height: size + 'px', left: cx - size / 2 + 'px', top: cy - size / 2 + 'px', transform: `rotate(${rot}deg)`, zIndex: i });
     const im = new Image();
     im.onload = () => { im.onload = null; im.src = stickerize(im); if (--left === 0) document.title = 'ready'; };
-    im.src = `assets/${id}.png`;
+    im.src = `assets/${id}/${id}.png`;
     el.appendChild(im); stage.appendChild(el);
   });
 </script>

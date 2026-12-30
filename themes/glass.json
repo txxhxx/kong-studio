@@ -7,7 +7,7 @@
     "en": "Glass",
     "label": "투명한 유리컵",
     "rarity": "일반",
-    "art": "assets/glass.png",
+    "art": "assets/glass/glass.png",
     "material": "바닥이 두꺼운 맑은 유리컵(가장자리의 굴절과 옅은 청록빛), 포인트 소품 없음",
     "prompt": "A small cute creature whose whole body is a single drinking glass, a squat tumbler with a thick solid base, made of clear hand-blown glass with real refraction and a faint aqua tint in the thick parts. One-piece rounded silhouette, body and face are the same shape, no separate head, no limbs. Two tiny glossy black bead eyes and one tiny simple smile line on the empty front of the glass. Hand-sculpted high-end 3D character, physically based materials, soft studio lighting with large softbox and gentle rim light, front view from slightly above, full body, centered, isolated on a transparent background, no text, no logo, no border."
   },

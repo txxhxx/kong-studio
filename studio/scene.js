@@ -1,7 +1,14 @@
 /* 홈 배경. KeyKong 앱의 KeyKong/Screens/HomeScene.swift를 canvas로 옮긴 것.
-   멜로지(mello)·모찌(mochi)는 앱에 아직 없어 여기서 새로 그렸다.
+   멜로지(mello)·모찌(mochi)·피트(racing-car)·바실리스크(basilisk)·퐁이(balloon)는 앱에 아직 없어 여기서 새로 그렸다.
    장면은 393×852로 그려 두고 화면을 채우게 키운다. 시각 t만으로 모든 조각의 자리가 정해진다.
-   KKScene.mount(canvas) → { set(id, fallbackColor, focus), stop() } */
+   KKScene.mount(canvas) → { set(id, fallbackColor, focus, home), stop() }
+   home은 성형으로 고친 값이고 모두 선택이다. 색은 #rrggbb, 그림은 "<svg …>" 글:
+     scene   바탕 장면 (테마 id, 'none'이면 장면 없이 sky만). 없으면 그 테마의 장면
+     sky     위에서 아래로 가는 하늘색 1~4개
+     tint    장면 전체의 색조. 명암은 그대로 둔다. #rrggbbaa의 aa가 세기
+     image   장면 위에 얹는 393×852 그림
+     pieces  떠다니는 조각 { image, count, size, speed, move: 'fall'|'rise'|'float' }
+     dark    배경이 어두워 흰 글자를 얹을지. 없으면 sky나 장면으로 정한다 */
 (function () {
 const W = 393, H = 852, TAU = Math.PI * 2;
 let c;
@@ -25,7 +32,10 @@ const ring = (x, y, rad, color, width, alpha) => {
   if (rad <= 0 || alpha <= 0) return;
   c.save(); c.globalAlpha *= clamp(alpha); c.beginPath(); c.arc(x, y, rad, 0, TAU); stroke(color, width); c.restore();
 };
+let skyNow = null; // home.sky가 있으면 장면의 하늘색 대신 쓴다
+const num = (s) => parseInt(s.slice(1, 7), 16);
 function sky(...colors) {
+  if (skyNow) colors = skyNow;
   const g = c.createLinearGradient(0, 0, 0, H);
   colors.forEach((h, i) => g.addColorStop(colors.length > 1 ? i / (colors.length - 1) : 0, hex(h)));
   c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -42,6 +52,49 @@ function ground(color, y, step = 8) {
   poly(pts, color);
 }
 const curve = (y, step = 8) => { const pts = []; for (let x = -12; x <= W + 12; x += step) pts.push([x, y(x)]); path(pts, false); };
+
+/* ---------- 폭죽 ---------- */
+// 자리 다섯이 번갈아 쏜다. 한 발은 꼬리를 끌며 올라가 구 모양으로 터지고, 공기에 걸려 느려지다 떨어지며 반짝이고 꺼진다.
+// top~low는 터지는 높이, floor는 쏘아 올리는 자리. 터질 때의 [x, 색, 밝기] 목록을 돌려준다
+function fireworks(t, { top, low, floor, colors }) {
+  const PERIOD = 4, RISE = 0.7, LIFE = 2.6, DRAG = 2.5, FALL = 46, lit = [];
+  const reach = (k, v) => v * (1 - Math.exp(-DRAG * k)) / DRAG, drop = (k) => FALL / DRAG * (k - (1 - Math.exp(-DRAG * k)) / DRAG);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  for (let i = 0; i < 5; i++) {
+    const turn = t / PERIOD + i / 5 + r(i, 40) * 0.12, n = Math.floor(turn), k = (turn - n) * PERIOD - RISE, id = i * 53 + n * 7;
+    // 자리마다 화면을 다섯으로 나눠 맡아 한곳에 몰리지 않는다. 가운데에서는 제목을 가리지 않게 낮게 터진다
+    const x = 30 + ([0, 3, 1, 4, 2][i] + 0.15 + r(id, 41) * 0.7) * (W - 60) / 5, high = Math.abs(x - W / 2) < 105 ? low - 22 : top, y = high + r(id, 42) * (low - high), color = colors[Math.floor(r(id, 43) * colors.length)];
+    if (k < 0) { // 올라가는 불꽃: 터질 자리에 가까울수록 느려진다
+      const pos = (u) => { const e = 1 - (1 - clamp(u)) ** 2; return [x + (1 - e) * (r(id, 44) - 0.5) * 50, floor + (y - floor) * e]; }, u = 1 + k / RISE;
+      for (let j = 0; j < 5; j++) { c.beginPath(); c.moveTo(...pos(u - j * 0.035)); c.lineTo(...pos(u - (j + 1) * 0.035)); stroke(hex(0xFFE2A8, 0.75 * (1 - j / 5) * (1 - u * 0.5)), 1.7 - j * 0.25); }
+      continue;
+    }
+    if (k > LIFE) continue;
+    const size = 215 + r(id, 45) * 125, willow = r(id, 46) > 0.62, flash = Math.exp(-k * 9), age = k / LIFE;
+    if (flash > 0.02) { glow(x, y, 120, color, 0.55 * flash); glow(x, y, 26, 0xFFFFFF, 0.95 * flash); }
+    glow(x, y + drop(k), 62, color, 0.13 * (1 - age)); // 연기에 비친 빛
+    lit.push([x, color, Math.exp(-k * 3)]);
+    // 불꽃을 네 무리로 나눠 저마다 다른 때에 반짝이게 한다. 무리마다 꼬리 세 마디를 한 번에 그린다
+    const COUNT = willow ? 84 : 112, tail = willow ? 0.2 : 0.11;
+    for (let m = 0; m < 4; m++) {
+      const twinkle = age > 0.5 ? 0.45 + 0.55 * Math.sin(t * (17 + m * 5) + m * 2 + i) : 1, power = (1 - age) ** (willow ? 0.75 : 0.95) * clamp(twinkle);
+      if (power < 0.02) continue;
+      for (let seg = 0; seg < 3; seg++) {
+        const a = Math.max(0, k - seg * tail), b = Math.max(0, k - (seg + 1) * tail);
+        c.beginPath();
+        for (let j = m; j < COUNT; j += 4) {
+          // 구의 겉면에 고르게 흩뿌린 방향
+          const z = 1 - 2 * (j + 0.5) / COUNT, w = j * 2.39996 + r(id, 47) * TAU, side = Math.sqrt(1 - z * z), v = size * (0.93 + r(j, 48) * 0.14), vx = Math.cos(w) * side * v, vy = z * v;
+          c.moveTo(x + reach(a, vx), y + reach(a, vy) + drop(a)); c.lineTo(x + reach(b, vx), y + reach(b, vy) + drop(b));
+        }
+        if (!seg) stroke(hex(color, power * 0.2), 4.5); // 불꽃 둘레의 번짐
+        stroke(hex(seg || k > 0.35 ? color : 0xFFFFFF, power * [1, 0.5, 0.2][seg]), [1.7, 1.25, 0.8][seg]);
+      }
+    }
+  }
+  c.restore();
+  return lit;
+}
 
 /* ---------- 작은 그림 ---------- */
 function petal(color = '#fff') {
@@ -138,7 +191,7 @@ const SCENES = {
     }
   },
   lego(t) {
-    c.fillStyle = hex(0x2C7FD6); c.fillRect(0, 0, W, H);
+    sky(0x2C7FD6);
     for (let y = 14; y < H; y += 28) for (let x = 14; x < W + 10; x += 28) {
       ell(x + 1, y + 3, 9.4, null, hex(0x0A4A97, 0.5)); ell(x, y, 9, null, hex(0x3D8BE6)); ell(x, y - 0.8, 7.4, 7.2, hex(0x4C98EE));
     }
@@ -234,7 +287,7 @@ const SCENES = {
     }
   },
   diamond(t) {
-    c.fillStyle = hex(0xDCE4F2); c.fillRect(0, 0, W, H);
+    sky(0xDCE4F2);
     const tones = [0xBFD3FF, 0xF3CFE2, 0xCDEFE6, 0xDDE6F6, 0xC9D5EC], s = 74;
     const corner = (a, b) => [a * s + (b % 2) * s / 2 + (r(a * 7 + b, 2) - 0.5) * 26 - 40, b * s * 0.8 + (r(a * 7 + b, 3) - 0.5) * 24 - 24];
     let i = 0;
@@ -345,53 +398,204 @@ const SCENES = {
       ell(x, y, 1.2 + r(i, 3) * 2.8, null, white(0.55 + 0.4 * r(i, 4)));
     }
   },
+  // 피트 — 결승을 마친 밤의 서킷. 하늘에는 폭죽이 터지고, 노면에는 후미등과 전조등의 잔광이 흐른다 (앱에는 아직 없는 장면)
+  'racing-car'(t) {
+    const HY = 392; // 노면이 시작되는 높이
+    sky(0x08090B, 0x121317, 0x0A0B0D);
+    // 천장에서 떨어지는 긴 조명 하나
+    glow(196, 40, 330, 0xDCE3EE, 0.16);
+    const lit = fireworks(t, { top: 56, low: 168, floor: HY, colors: [0xFFC24A, 0xFF3B3B, 0xFFD98A, 0xEAF0FF, 0x5AA2FF, 0xFFC24A, 0xB06BFF, 0x4FE07A] });
+    const g = c.createLinearGradient(0, HY - 60, 0, H);
+    g.addColorStop(0, hex(0x0B0C0E, 0)); g.addColorStop(0.16, hex(0x17191D)); g.addColorStop(1, hex(0x060708));
+    c.fillStyle = g; c.fillRect(0, HY - 60, W, H - HY + 60);
+    glow(330, HY, 210, 0xE10A17, 0.2);
+    for (const [x, color, a] of lit) glow(x, HY + 30, 150, color, 0.16 * a); // 노면에 비친 폭죽
+    // 장노출 잔광: 오른쪽 소실점에서 왼쪽 앞으로 휘어 나오는 가는 선 다발
+    const trail = (i, side) => {
+      const u = r(i, side), sway = Math.sin(t * 0.25 + i) * 3, x1 = side ? 60 + u * 420 : -330 + u * 300, y1 = H + 30;
+      c.beginPath(); c.moveTo(332, HY); c.bezierCurveTo(250 - u * 40, HY + 6 + u * 10, side ? 190 + u * 80 : 40 - u * 60, HY + 70 + u * 60 + sway, x1, y1);
+      return u;
+    };
+    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    for (let i = 0; i < 26; i++) {
+      const side = i % 2, u = trail(i, side), color = side ? 0xE8EBF0 : 0xFF1A26;
+      c.setLineDash([]); stroke(hex(color, 0.05 + u * 0.09), 0.7 + u * 0.8);
+      // 선 위를 미끄러지는 밝은 구간
+      c.setLineDash([120 + u * 160, 900]); c.lineDashOffset = side ? wrap(t * (150 + u * 120) + i * 137, 1020) : 1020 - wrap(t * (170 + u * 120) + i * 137, 1020);
+      stroke(hex(color, 0.16), 5); stroke(hex(color, 0.75), 1 + u * 0.7);
+    }
+    c.setLineDash([]); c.restore();
+    // 지평선의 가는 빛
+    const l = c.createLinearGradient(0, 0, W, 0);
+    l.addColorStop(0, white(0)); l.addColorStop(0.84, white(0.5)); l.addColorStop(1, white(0.05));
+    c.fillStyle = l; c.fillRect(0, HY - 0.5, W, 1);
+  },
+  // 바실리스크 — 물 밑의 석실. 아치 창으로 초록빛이 내려오고, 거대한 뱀의 몸통이 천천히 미끄러져 간다 (앱에는 아직 없는 장면)
+  basilisk(t) {
+    sky(0x0A2B1D, 0x0C3524, 0x051710);
+    // 아치 창 셋과 그 사이의 돌기둥
+    for (let i = 0; i < 3; i++) {
+      const x = 196 + (i - 1) * 138, g = c.createLinearGradient(0, 60, 0, 440);
+      g.addColorStop(0, hex(0x58C895, 0.42 + 0.05 * Math.sin(t * 0.6 + i))); g.addColorStop(1, hex(0x1B6B47, 0.1));
+      c.beginPath(); c.moveTo(x - 46, 440); c.lineTo(x - 46, 170); c.quadraticCurveTo(x - 44, 98, x, 62); c.quadraticCurveTo(x + 44, 98, x + 46, 170); c.lineTo(x + 46, 440); c.closePath();
+      c.fillStyle = g; c.fill(); stroke(hex(0xC9D6CF, 0.2), 2);
+      path([[x, 62], [x, 440]], false); stroke(hex(0x051710, 0.45), 3);
+      path([[x - 46, 236], [x + 46, 236]], false); stroke(hex(0x051710, 0.45), 3);
+    }
+    // 창에서 비스듬히 내려오는 물결빛
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) {
+      const x = 20 + i * 92 + Math.sin(t * 0.3 + i * 2) * 16, w = 22 + r(i) * 26;
+      poly([[x, -10], [x + w, -10], [x + w - 70, 620], [x - 130, 620]], hex(0x6FE0AC, 0.05 + 0.025 * Math.sin(t * 0.8 + i * 1.7)));
+    }
+    c.restore();
+    // 몸통: 앞에 있을수록 굵고 밝다. 비늘이 몸을 따라 흐른다
+    [[452, 27, 0.55, 1, 0.5], [548, 36, 0.75, -1, 2.4], [672, 48, 1, 1, 4.1]].forEach(([base, R0, lum, dir, ph]) => {
+      const y = (x) => base + 20 * Math.sin(x / 62 + ph + t * 0.35 * dir);
+      c.lineCap = 'round';
+      curve((x) => y(x) + 5); stroke(hex(0x020A06, 0.75), R0 * 2 + 8);
+      curve(y); stroke(hex(0x0A3A24), R0 * 2);
+      curve((x) => y(x) - R0 * 0.28); stroke(hex(0x14593A, 0.8 * lum), R0 * 1.2);
+      const step = R0 * 0.4, n = Math.ceil((W + 60) / step), move = wrap(t * 11 * dir, step * 2);
+      for (let j = -4; j <= 3; j++) for (let i = -1; i <= n; i += 2) {
+        const x = i * step + (j & 1 ? step : 0) + move - 30, lift = Math.sin(j * 0.34), slope = Math.atan(20 / 62 * Math.cos(x / 62 + ph + t * 0.35 * dir)), h = step * 0.84 * Math.cos(j * 0.34);
+        at(x, y(x) + lift * R0 * 0.98, slope, 1, () => { path([[0, -h], [step * 0.86, 0], [0, h], [-step * 0.86, 0]]); c.fillStyle = hex(0x2A8F5E, lum * (0.42 - j * 0.09)); c.fill(); stroke(hex(0xD5E2DB, 0.13 * lum), 0.8); });
+      }
+    });
+    // 떠오르는 초록 먼지
+    for (let i = 0; i < 34; i++) {
+      const y = H + 10 - wrap(r(i, 1) * 900 + t * (9 + r(i) * 16), 880), x = r(i, 2) * W + Math.sin(t * 0.5 + i) * 14, s = 0.8 + r(i, 3) * 1.7, a = 0.35 + 0.35 * Math.sin(t * 1.3 + i * 2);
+      glow(x, y, s * 6, 0x7DFFB8, a * 0.4); ell(x, y, s, null, hex(0xCFFFE5, a));
+    }
+  },
+  // 퐁이 — 뭉게구름이 흐르는 맑은 하늘로 풍선이 둥실 떠오른다 (앱에는 아직 없는 장면)
+  balloon(t) {
+    sky(0x9FD2FA, 0xD6ECFD, 0xF6FAFF);
+    glow(320, 90, 200, 0xFFFFFF, 0.8);
+    for (let i = 0; i < 6; i++) {
+      const x = wrap(r(i, 1) * 560 + t * (5 + r(i) * 8), 560) - 80, y = 70 + i * 112 + r(i, 2) * 40, s = 0.7 + r(i, 3) * 0.7;
+      at(x, y, 0, s, () => { ell(0, 0, 46, 18, white(0.8)); ell(-18, -10, 24, 19, white(0.8)); ell(12, -16, 27, 23, white(0.8)); });
+    }
+    const colors = [0xE8232A, 0xFFCC14, 0x1FAE4B, 0x1763D6, 0xFFFFFF];
+    for (let i = 0; i < 14; i++) {
+      const y = 940 - wrap(r(i, 4) * 1000 + t * (16 + r(i, 5) * 22), 1000), x = r(i, 6) * W + Math.sin(t * 0.8 + i) * 14;
+      at(x, y, Math.sin(t * 0.9 + i) * 0.1, 0.6 + r(i, 7) * 0.6, () => {
+        path([[0, 27], [-5, 36], [4, 45], [-2, 56]], false); stroke(hex(0x1763D6, 0.6), 1.4); ell(0, 0, 19, 23, hex(colors[i % 5])); poly([[-4, 21], [4, 21], [6, 28], [-6, 28]], hex(colors[i % 5])); ell(-7, -9, 4, 8, white(0.6));
+      });
+    }
+  },
 };
 
 // 배경이 어두워 위에 흰 글자를 얹어야 하는 장면
-const DARK = ['lego', 'bomb', 'goldbar', 'lightning', 'bullet'];
+const DARK = ['lego', 'bomb', 'goldbar', 'lightning', 'bullet', 'racing-car', 'basilisk'];
+
+// SVG 글을 한 번만 그려 두고 다시 쓴다. 다 읽기 전에는 null
+const SPRITES = new Map();
+function sprite(svg, w, h) {
+  const key = `${w}x${h}${svg}`;
+  if (!SPRITES.has(key)) {
+    if (SPRITES.size > 20) SPRITES.delete(SPRITES.keys().next().value);
+    SPRITES.set(key, null);
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2;
+      const k = Math.min(cv.width / (img.naturalWidth || w), cv.height / (img.naturalHeight || h)), iw = (img.naturalWidth || w) * k, ih = (img.naturalHeight || h) * k;
+      cv.getContext('2d').drawImage(img, (cv.width - iw) / 2, (cv.height - ih) / 2, iw, ih);
+      SPRITES.set(key, cv);
+    };
+    img.src = 'data:image/svg+xml,' + encodeURIComponent(/\sxmlns=/.test(svg) ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'));
+  }
+  return SPRITES.get(key);
+}
+function decorate(home, t) {
+  if (home.tint) {
+    c.save(); c.globalCompositeOperation = 'color'; c.globalAlpha = home.tint.length > 7 ? parseInt(home.tint.slice(7), 16) / 255 : 1;
+    c.fillStyle = home.tint.slice(0, 7); c.fillRect(0, 0, W, H); c.restore();
+  }
+  const back = home.image && sprite(home.image, W, H);
+  if (back) c.drawImage(back, 0, 0, W, H);
+  const p = home.pieces;
+  if (!p?.image) return;
+  const size = p.size ?? 36, speed = p.speed ?? 30, art = sprite(p.image, Math.round(size), Math.round(size));
+  if (!art) return;
+  const span = H + size * 4;
+  for (let i = 0; i < (p.count ?? 16); i++) {
+    const go = p.move === 'float' ? 0 : t * speed * (0.7 + r(i) * 0.6), way = wrap(r(i, 1) * span + go, span) - size * 2;
+    const y = (p.move === 'rise' ? H - way : way) + (p.move === 'float' ? Math.sin(t * 0.8 + i) * 12 : 0);
+    at(r(i, 2) * W + Math.sin(t * 0.9 + i) * 14, y, Math.sin(t * 0.7 + i) * 0.35, 0.65 + r(i, 4) * 0.7, () => c.drawImage(art, -size / 2, -size / 2, size, size));
+  }
+}
+const sceneOf = (id, home) => home?.scene || id;
+// 위에 흰 글자를 얹어야 하는 배경인지. 정할 근거가 없으면 null
+function isDark(id, home) {
+  if (typeof home?.dark === 'boolean') return home.dark;
+  if (home?.sky) return home.sky.reduce((sum, s) => { const n = num(s); return sum + (n >> 16 & 255) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11; }, 0) / home.sky.length < 120;
+  return SCENES[sceneOf(id, home)] ? DARK.includes(sceneOf(id, home)) : null;
+}
 
 function mount(canvas) {
   const g = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let id, color, focus, prevId, prevColor, reveal = 1, time = 6, last = 0, drawn = 0, raf = 0;
-  const paint = (name, fill, scale, left) => {
+  let now, prev, focus, reveal = 1, time = 6, last = 0, drawn = 0, raf = 0;
+  const paint = ({ id, color, home }, scale, left) => { // now·prev는 { key, id, color, home }
+    const name = sceneOf(id, home), t = still.matches ? 8.2 : time;
     g.save(); g.translate(left, 0); g.scale(scale, scale); c = g;
-    if (SCENES[name]) SCENES[name](still.matches ? 8.2 : time);
-    else { g.fillStyle = fill || '#f9f9f9'; g.fillRect(0, 0, W, H); }
+    skyNow = home?.sky?.map(num) || null;
+    if (SCENES[name]) SCENES[name](t);
+    else if (skyNow) sky();
+    else { g.fillStyle = color || '#f9f9f9'; g.fillRect(0, 0, W, H); }
+    skyNow = null;
+    if (home) decorate(home, t);
     g.restore();
   };
-  function frame(now) {
+  function frame(ms) {
     raf = requestAnimationFrame(frame);
-    if (document.hidden || now - drawn < 33) return; // 30fps면 떠다니는 조각에 충분하다
-    drawn = now;
-    const dt = Math.min(Math.max((now - last) / 1000, 0), 0.1); last = now;
+    if (document.hidden || ms - drawn < 33) return; // 30fps면 떠다니는 조각에 충분하다
+    drawn = ms;
+    const dt = Math.min(Math.max((ms - last) / 1000, 0), 0.1); last = ms;
     const dpr = Math.min(devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h || id === undefined) return;
+    if (!w || !h || !now) return;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!still.matches) { time += dt; reveal = Math.min(1, reveal + dt / 0.75); } else reveal = 1;
     const scale = Math.max(w / W, h / H), left = (w - W * scale) / 2;
     const fx = focus?.x ?? w / 2, fy = focus?.y ?? h * 0.3;
     if (reveal < 1) {
-      paint(prevId, prevColor, scale, left);
+      paint(prev, scale, left);
       const rad = (1 - Math.pow(1 - reveal, 3)) * Math.hypot(Math.max(fx, w - fx), Math.max(fy, h - fy));
-      g.save(); g.beginPath(); g.arc(fx, fy, rad, 0, TAU); g.clip(); paint(id, color, scale, left); g.restore();
+      g.save(); g.beginPath(); g.arc(fx, fy, rad, 0, TAU); g.clip(); paint(now, scale, left); g.restore();
       g.beginPath(); g.arc(fx, fy, rad, 0, TAU); g.strokeStyle = white(0.8 * (1 - reveal)); g.lineWidth = 1 + 7 * (1 - reveal); g.stroke();
-    } else paint(id, color, scale, left);
+    } else paint(now, scale, left);
     // 마스코트 뒤를 밝혀 배경에 묻히지 않게 한다
-    c = g; glow(fx, fy, 150, 0xFFFFFF, DARK.includes(id) ? 0.22 : 0.5);
+    c = g; glow(fx, fy, 150, 0xFFFFFF, isDark(now.id, now.home) ? 0.22 : 0.5);
   }
   raf = requestAnimationFrame(frame);
   return {
-    set(nextId, nextColor, nextFocus) {
+    set(id, color, nextFocus, home) {
       focus = nextFocus || focus;
-      if (nextId === id) { color = nextColor; return; }
-      if (id !== undefined) { prevId = id; prevColor = color; reveal = 0; }
-      id = nextId; color = nextColor;
+      const text = home ? JSON.stringify(home) : '', key = id + text;
+      if (now?.key === key) { now.color = color; return; }
+      if (now) { prev = now; reveal = 0; }
+      now = { key, id, color, home: text ? JSON.parse(text) : null }; // 테마의 값은 제자리에서 바뀌므로 복사해 둔다
     },
     stop() { cancelAnimationFrame(raf); },
   };
 }
 
-window.KKScene = { mount, has: (id) => !!SCENES[id], isDark: (id) => DARK.includes(id) };
+// 정한 시각의 배경 한 장을 그린다 (영상 만들기: film.js). 밝은 자리는 (fx, fy)
+function draw(g, { id, color, home }, t, w, h, fx, fy) {
+  const scale = Math.max(w / W, h / H);
+  g.save(); g.translate((w - W * scale) / 2, 0); g.scale(scale, scale); c = g;
+  const name = sceneOf(id, home);
+  skyNow = home?.sky?.map(num) || null;
+  if (SCENES[name]) SCENES[name](t);
+  else if (skyNow) sky();
+  else { g.fillStyle = color || '#f9f9f9'; g.fillRect(0, 0, W, H); }
+  skyNow = null;
+  if (home) decorate(home, t);
+  g.restore();
+  c = g; glow(fx, fy, 150, 0xFFFFFF, isDark(id, home) ? 0.22 : 0.5);
+}
+
+window.KKScene = { mount, draw, has: (id) => !!SCENES[id], isDark };
 })();

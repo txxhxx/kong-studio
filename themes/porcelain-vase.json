@@ -2,7 +2,7 @@
   "id": "porcelain-vase",
   "name": "Blue Willow",
   "fxNames": ["Ink ripple", "Swallows"],
-  "character": { "name": "밍", "en": "Ming", "label": "청자 화병", "rarity": "일반", "art": "assets/porcelain-vase.png" },
+  "character": { "name": "밍", "en": "Ming", "label": "청자 화병", "rarity": "일반", "art": "assets/porcelain-vase/porcelain-vase.png" },
   "pattern": "waves",
   "radius": 8,
   "colors": { "board": "#f2f5fb", "pop": "#ffffff", "bar": "#1f3f8f", "barDivider": "#1f3f8f26", "icon": "#4a64a8", "accent": "#1f3f8f", "press": "#3b64c8" },
