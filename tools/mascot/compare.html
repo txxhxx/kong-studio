@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>키콩 홈 화면 비교</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:#ededeb;color:#222;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;display:grid;place-items:center;overflow-x:hidden}
+#pair{display:flex;gap:calc(20px*var(--z));justify-content:center}
+figure{width:calc(460px*var(--z));text-align:center}
+figcaption{padding:14px 0 0;font-size:17px;font-weight:700}
+.f{height:calc(900px*var(--z));position:relative;overflow:hidden}
+iframe{position:absolute;left:50%;top:0;width:500px;height:900px;margin-left:-250px;border:0;transform:scale(var(--z));transform-origin:50% 0}
+.real{position:absolute;left:50%;top:24px;width:393px;height:852px;margin-left:-196.5px;border-radius:56px;box-shadow:0 0 0 10px #0a0a0a,0 0 0 13px #c9c8c1,0 30px 60px #0003;background-size:100% auto}
+.z{position:absolute;inset:0 auto auto 50%;width:500px;height:900px;margin-left:-250px;transform:scale(var(--z));transform-origin:50% 0}
+</style></head><body><main id="pair"></main>
+<script>/*PAGES*/
+const fit=()=>document.documentElement.style.setProperty('--z',Math.max(.4,Math.min(1,innerWidth/960,(innerHeight-44)/900)));fit();addEventListener('resize',fit);
+const add=(t,h)=>{const f=document.createElement('figure');f.innerHTML=`<figcaption>${t}</figcaption><div class="f">${h}</div>`;pair.append(f);return f};
+add('지금 KeyKong 앱','<div class="z"><div class="real" role="img" aria-label="지금 KeyKong 앱의 홈 화면"></div></div>').querySelector('.real').style.backgroundImage=`url(${APPSHOT})`;
+add('새 홈 시안','<iframe title="새 홈 시안"></iframe>').querySelector('iframe').srcdoc=NEW;
+</script></body></html>
