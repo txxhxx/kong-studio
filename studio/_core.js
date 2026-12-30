@@ -27,6 +27,10 @@
     soundLetterMs: 90,   // recommended: letter sounds stay this short so fast typing doesn't smear
     // recommended: legend against its keycap (Apple HIG, WCAG AA). 18pt and up counts as large text.
     contrast: { small: 4.5, large: 3, largePt: 18 },
+    // 임시값(provisional). 애플이 보장하는 수치가 아니다. 기기에서 Xcode Instruments로 재서 바꾼다.
+    // limitBytes는 키보드 전체가 아니라 테마가 추가로 쓰는 몫이다: (실측한 한도) - (테마 없는 키보드의 사용량).
+    // warnRatio: 한도의 이 비율부터 '주의'. 계산 방법은 studio/memory.js
+    memory: { limitBytes: 30_000_000, warnRatio: 0.8, provisional: true },
   };
   const REQUIRED = ['id', 'name', 'fxNames', 'style', 'press', 'fx', 'sound', 'character'];
   const FX_KINDS = ['tap3', 'word', 'send']; // tap2 is optional: a smaller tap that tap3 may call
