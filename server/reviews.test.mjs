@@ -101,7 +101,15 @@ test('승인본만 저장소로 가져온다', async () => {
   await assert.rejects(pull(repo, 'leaf'), /커밋하지 않은 변경/);
 
   git('add', '.'); git('commit', '-qm', 'x');
-  assert.deepEqual((await pull(repo, 'leaf')).changed, []);
+  const clean = await pull(repo, 'leaf');
+  assert.deepEqual(clean.changed, []); assert.doesNotMatch(clean.notes.join('\n'), /저장소에만 있던 수정/);
+  // 에셋만 고치거나 더한 것도 알린다
+  for (const [f, change] of [[p.files[0].path, `${p.files[0].path}`], ['assets/leaf/more.png', 'assets/leaf/more.png (지움)']]) {
+    fs.appendFileSync(path.join(repo, f), 'x'); git('add', '.'); git('commit', '-qm', 'x');
+    const r = await pull(repo, 'leaf');
+    assert.deepEqual(r.changed, [change]); assert.match(r.notes.join('\n'), /저장소에만 있던 수정/);
+    git('add', '.'); git('commit', '-qm', 'x');
+  }
   // 저장소에서만 고친 것과 남은 에셋
   fs.appendFileSync(path.join(repo, 'themes/leaf.js'), '// 저장소\n'); fs.writeFileSync(path.join(repo, 'assets/leaf/old.png'), 'x'); git('add', '.'); git('commit', '-qm', 'x');
   const again = await pull(repo, 'leaf');
