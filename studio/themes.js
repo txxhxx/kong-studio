@@ -38,7 +38,7 @@ async function open(done = '') {
 function drawList(themes) {
   $('title').textContent = '협업 테마'; $('to-list').hidden = true;
   $('themes').replaceChildren(...(themes.length ? themes.map((t) => make('li', { className: 'row' },
-    make('div', {}, make('a', { href: `#${t.id}`, textContent: t.id }), make('small', { textContent: [`만든 사람 ${t.owner}`, t.number ? `v${t.number}, ${when(t.saved_at)}` : '', t.joined ? '참여 중' : ''].filter(Boolean).join(' · ') }))))
+    make('div', {}, make('a', { href: `#${t.id}`, textContent: t.id }), make('small', { textContent: [`만든 사람 ${t.owner}`, t.number ? `v${t.number}, ${when(t.saved_at)}` : '', t.waiting.length ? `검토 기다림 ${t.waiting.map((n) => `v${n}`).join(', ')}` : '', t.joined ? '참여 중' : ''].filter(Boolean).join(' · ') }))))
     : [make('li', { textContent: '아직 볼 수 있는 테마가 없어요. 아래에서 첫 테마를 올려 보세요.' })]));
   $('h-upload').textContent = '새 테마 올리기'; $('base-row').hidden = true;
   $('up-help').textContent = '<id>.json과 <id>.js, 그리고 에셋(png·jpg·webp·wav)이 필요해요. id는 JSON에 적힌 것을 써요.';
@@ -48,13 +48,14 @@ async function drawTheme() {
   $('title').textContent = theme.id; $('to-list').hidden = false;
   const latest = theme.versions[0]?.number ?? null;
   $('versions').replaceChildren(...theme.versions.map((v) => {
-    const btns = [['미리보기', preview], ['내려받기', download]].map(([label, act]) => {
+    const btns = [['미리보기', preview], ['코드와 의견', toggleReview], ['내려받기', download], ...(theme.editable && v.status === 'draft' ? [['검토 요청', (n) => review(n, 'submit')]] : [])].map(([label, act]) => {
       const btn = make('button', { className: 'btn', type: 'button', textContent: label });
       btn.setAttribute('aria-label', `v${v.number} ${label}`);
-      btn.addEventListener('click', () => busy(btn, `v${v.number} 파일을 모으고 있어요.`, () => act(v.number)));
+      if (act === toggleReview) btn.setAttribute('aria-expanded', 'false');
+      btn.addEventListener('click', () => busy(btn, act === toggleReview || act === preview || act === download ? `v${v.number} 파일을 모으고 있어요.` : '검토를 요청하고 있어요.', () => act(v.number, btn)));
       return btn;
     });
-    return make('li', { className: 'row' }, make('div', {}, `v${v.number} · ${STATUS[v.status]}`, ...(v.note ? [make('p', { textContent: v.note })] : []),
+    return make('li', { className: 'row', id: `v${v.number}` }, make('div', {}, `v${v.number} · ${STATUS[v.status]}`, ...(v.note ? [make('p', { textContent: v.note })] : []),
       make('small', { textContent: [v.author, when(v.created_at), v.base_number && v.base_number !== v.number - 1 ? `v${v.base_number}에서 고침` : ''].filter(Boolean).join(' · ') }),
       ...v.warnings.map((w) => make('small', { textContent: `참고: ${w}` }))), make('div', { className: 'actions' }, ...btns));
   }));
@@ -207,6 +208,29 @@ async function preview(number) {
   if (theme?.id !== id) return; // 파일을 받는 사이에 다른 화면으로 옮겼다
   say(''); window.KKPreviewHost.open({ title: `${id} v${number}`, ...v });
 }
+/* ---------- 검토 ---------- */
+async function toggleReview(number, btn = $(`v${number}`)?.querySelector('[aria-expanded]')) {
+  const { id } = theme, v = theme.versions.find((x) => x.number === number), old = $(`v${number}`)?.querySelector('.review');
+  if (old) { old.remove(); btn.setAttribute('aria-expanded', 'false'); return say(''); }
+  const last = theme.versions.find((x) => x.number < number && x.status === 'approved')?.number;
+  const [now, before] = await Promise.all([call(url(id, number)), last ? call(url(id, last)) : null]);
+  const li = theme?.id === id && $(`v${number}`);
+  if (!li || li.querySelector('.review')) return; // 받는 사이에 화면이 바뀌었다
+  li.append(window.Review.panel({ id, version: v, now, before: before && { number: last, ...before }, reviewer: theme.reviewer, act: (action, body, el) => {
+    if (!action) return say(body, true);
+    if (action === 'approve' && !confirm(`v${number}을(를) 승인할까요? 승인은 되돌릴 수 없어요.`)) return;
+    return busy(el, '저장하고 있어요.', () => review(number, action, body));
+  } }));
+  btn.setAttribute('aria-expanded', 'true'); say('');
+}
+const DONE = { submit: '검토를 요청했어요. 고칠 것이 생기면 새 버전을 올려 주세요.', approve: '승인했어요.', reject: '돌려보냈어요.', comment: '의견을 남겼어요.' };
+async function review(number, action, body = '') {
+  try { await call('/api/themes', 'POST', { review: { id: theme.id, number, action, body } }); }
+  catch (e) { if (e.data?.stale) await open(); throw e; }
+  await open(`v${number}: ${DONE[action]}`);
+  if (action === 'comment') { await toggleReview(number); say(DONE.comment); }
+}
+
 async function download(number) {
   const { id } = theme, v = await version(id, number), text = (s) => new TextEncoder().encode(s);
   const assets = v.assets.map((a) => ({ name: a.path, data: new Uint8Array(a.data) }));
