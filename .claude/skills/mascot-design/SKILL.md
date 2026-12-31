@@ -25,7 +25,7 @@ description: 키콩(KeyKong) 마스코트 캐릭터를 새로 디자인하거나
 - 입: 작은 미소선 하나. 눈 사이 중앙, 눈보다 약간 아래. 두께는 눈 크기와 비슷하게 얇게.
 - 눈과 입은 같은 색이다. 순수한 검정이거나, 몸의 포인트 색에 가까운 아주 짙은 색(밍은 짙은 코발트).
 - 눈·입 색 고르는 법: 몸이 어두운 색이면 순수한 검정. 몸이 밝은 색이면, 포인트 색을 아주 어둡게 가라앉힌 색(코발트 포인트 → 짙은 코발트, 코랄 포인트 → 버건디 블랙)을 쓴다. 포인트 색이 노랑처럼 어둡게 만들면 탁해지는 색이면 검정을 쓴다(데이지).
-- 눈 크기는 몸 폭의 약 2~5%. 눈 사이는 넓게 둔다.
+- 눈 크기는 몸 폭의 약 2~6%. 눈 사이는 넓게 둔다.
 - **얼굴 자리 확보**: 눈 사이 간격 + 여백이 들어갈 매끈한 면이 몸 폭의 **최소 40%** 이상이어야 한다. 원뿔·막대처럼 길쭉하거나 한쪽이 좁은 물건은 짧고 통통하게 비율을 바꿔서 이 폭을 확보한다. 그래도 어렵다면 그 물건은 고르지 않는다.
 - 위치: 몸에서 가장 넓고 매끈한 정면의 한가운데. **무늬가 있는 물건은 얼굴 자리를 비워 둔다** (밍의 배).
 - 금지: 눈썹, 볼터치, 이빨, 큰 입, 과장된 표정, 사실적인 사람 얼굴.
@@ -68,13 +68,14 @@ description: 키콩(KeyKong) 마스코트 캐릭터를 새로 디자인하거나
 2. **한 줄 설계**: `물건 / 재질 / 바탕색 / 포인트 색 / 포인트 소품 / 얼굴 자리` 여섯 칸을 먼저 적는다.
 3. **프롬프트 작성** (아래 틀).
 4. **검수** (아래 체크리스트). 통과하면 `keykong-theme` 스킬로 넘어가 테마를 만든다.
+5. (선택) 마스코트를 움직이려면 `keykong-mascot-motion` 스킬을 따른다. 깜빡임이나 소품 움직임이 필요하면 그림을 부품으로도 받는다.
 
 ## 그림 생성 프롬프트 틀
 
 ```
 A small cute creature whose whole body is a single [THEME OBJECT], made of [MATERIAL with texture detail].
 One-piece rounded silhouette, body and face are the same shape, no separate head, no limbs.
-Two tiny glossy black bead eyes[ in dark cobalt] and one tiny simple smile line, placed on the [smooth empty face area].
+Two small glossy black bead eyes[ in dark cobalt] and one tiny simple smile line, placed on the [smooth empty face area].
 Mostly [BASE COLOR] with a single accent color [ACCENT COLOR]. One small accent: [ACCENT, part of the object itself].
 Hand-sculpted high-end 3D character, physically based materials, visible micro texture, natural material sheen,
 soft studio lighting with large softbox and gentle rim light, front or three-quarter view, full body, centered,
