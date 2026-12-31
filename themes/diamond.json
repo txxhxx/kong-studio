@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "diamond",
   "name": "Brilliant Cut",
   "fxNames": ["Glint", "Scintillation"],

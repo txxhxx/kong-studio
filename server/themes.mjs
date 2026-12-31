@@ -14,6 +14,14 @@ export function readValues(dir, id) {
   return v;
 }
 
+// 묶음은 안쪽까지 합치고, 목록과 값은 통째로 바꾼다. null은 지운다 (앱의 ThemeValues.merge와 같다)
+const isGroup = (v) => v && typeof v === 'object' && !Array.isArray(v);
+export function merge(base, over = {}) {
+  const out = { ...base };
+  for (const [k, v] of Object.entries(over)) if (v === null) delete out[k]; else out[k] = isGroup(v) ? merge(isGroup(out[k]) ? out[k] : {}, v) : v;
+  return out;
+}
+
 export function listJs(dir) {
   return themeIds(dir).map((id) => {
     let v = null, problem = '';

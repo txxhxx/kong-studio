@@ -15,7 +15,7 @@ description: 키콩(KeyKong) 테마의 타이핑 사운드(글자·스페이스�
 - 음 하나: `wave`(sine, triangle, square, sawtooth) 또는 `noise`(bandpass, lowpass, highpass)에 `f, dur, vol`
 - 선택 항목: `to`(끝 음높이), `t`(지연), `q`, `attack`, `jitter`(음높이를 ±비율만큼 흔듦)
 - `parts`: 여러 번 쓰는 음에 이름을 붙여 두고 `{ "use": 이름, t, pitch, jitter, gain, note }`로 부른다. `note: true`는 키마다 다른 음, 음의 `fixed: ["f"]`는 `pitch`를 받지 않는 값
-- 합성으로 어려운 사실적인 소리는 `{ "sample": "assets/<id>-….wav", vol, t }`. **앱은 아직 읽지 못한다**
+- 합성으로 어려운 사실적인 소리는 `{ "sample": "assets/<id>/<파일>.wav", vol, t }`. **앱은 아직 읽지 못한다**
 - 앱만 다르게 하려면 `overrides.ios`
 
 ## 규칙

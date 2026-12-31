@@ -40,6 +40,13 @@
   const byId = {};
   const VALUES = {};   // themes/<id>.json by id
 
+  /* ---------- assets: 테마는 언제나 'assets/<id>/<파일>' 경로로 부르고, 실제로 읽을 주소는 여기서만 정한다 ----------
+     저장소에 없는 테마(업로드한 버전의 미리보기)는 등록하기 전에 mapAssets({ 경로: 주소 })로 주소를 알려 준다 */
+  const PLACES = new Map();
+  const resolve = (path) => PLACES.get(path) ?? path;
+  const asset = (id, file) => resolve(`assets/${id}/${file}`);
+  const mapAssets = (places) => { for (const [path, url] of Object.entries(places)) PLACES.set(path, url); };
+
   /* ---------- values (JSON) → what the engine uses. The app does the same in Shared/Keyboard/ThemeValues.swift ---------- */
   // Any number may be written as [min, max]: a new random value each time it is read.
   const val = (x) => (Array.isArray(x) ? x[0] + Math.random() * (x[1] - x[0]) : x);
@@ -106,6 +113,7 @@
     if (t.colors) t.press ??= css(t.colors.press);
     if (t.palette) t.pal ??= Object.fromEntries(Object.entries(t.palette).map(([k, v]) => [k, css(v)]));
     if (t.sounds) t.sound ??= soundOf(t.sounds);
+    if (PLACES.has(t.character?.art)) t.character = { ...t.character, art: resolve(t.character.art) };
     t._joined = true;
     return t;
   }
@@ -331,6 +339,7 @@
 
   window.KKThemes = {
     RULES, FX_KINDS, SOUND_KINDS,
+    asset, resolve, mapAssets,
     register, lint, numbers, css, editable, brief, patch, replay,
     define: (v) => { VALUES[v.id] = v; },
     valuesOf: (id) => VALUES[id],

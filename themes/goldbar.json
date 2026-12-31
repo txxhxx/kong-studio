@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "goldbar",
   "name": "Fine Gold",
   "fxNames": ["Glint", "Gold leaf"],

@@ -28,7 +28,7 @@ description: 키콩(KeyKong) 키보드 테마를 새로 만들거나 전체를 �
 1. `theme.template.json`과 `theme.template.js`를 `themes/<id>.json`, `themes/<id>.js`로 복사한다. JS 파일 맨 위 주석에 컨셉·재질·포인트 소품을 3~5줄로 적는다.
 2. 마스코트 그림을 `assets/<id>/<id>.png`로 둔다 (아래 "마스코트 기준").
    키캡 → 배경 → 소리 → 타이핑 효과 → 엔터 효과 순으로 채운다. 각 단계는 위 스킬 지도의 전용 스킬을 따른다. 색과 재질은 마스코트에서 먼저 뽑고, 효과는 마지막에 만든다.
-3. 검사한다: 항상 켜져 있는 공용 "콩 스튜디오"(http://localhost:5173)를 열고 `?theme=<id>`에서 "이 테마 자동 검사"를 누른다. 테마 목록은 `themes/*.js`에서 자동으로 만들어진다. **위반이 없어야 완료.** 단, 팝팝의 탭 효과 800ms는 의도한 예외라 "위반"으로 나와도 줄이지 않는다.
+3. 검사한다: 먼저 `npm run check -- <id>`로 파일 형식을 본다 (규격 v1. 위반이 있으면 배포 빌드도 멈춘다). 그다음 항상 켜져 있는 공용 "콩 스튜디오"(http://localhost:5173)를 열고 `?theme=<id>`에서 "이 테마 자동 검사"를 누른다. 테마 목록은 `themes/*.js`에서 자동으로 만들어진다. **위반이 없어야 완료.** 단, 팝팝의 탭 효과 800ms는 의도한 예외라 "위반"으로 나와도 줄이지 않는다.
 4. 효과가 확정되면 앱으로 옮긴다 (`keykong-app-port` 스킬).
 5. 실기기의 키보드 확장에서 확인한다 (`keykong-app-port`의 "앱에서 확인").
 
@@ -54,20 +54,26 @@ Lottie는 기본 순서에 없다. 필요한 경우만 `keykong-app-port`의 Lot
 
 ## 테마 파일 형식
 
+규격 v1. 형식의 원본은 `schema/theme.v1.json`(값)과 `server/package.mjs`(파일끼리의 관계, 에셋)이고 `npm run check`가 검사한다. 스키마에 없는 항목은 위반이다.
+
 이름·색·소리·효과 수치는 `themes/<id>.json`에, 웹에서만 쓰는 그림과 동작은 `themes/<id>.js`에 적는다. 수치를 JS에 다시 적지 않는다.
 
 **`<id>.json`** (앱과 공용. 항목별 상세는 해당 전용 스킬. 시간은 ms, 거리는 pt, 색은 `#rrggbb` 또는 `#rrggbbaa`, 수치 자리에 `[최소, 최대]`를 적으면 쓸 때마다 난수)
 
+- `schemaVersion`: 항상 `1`
 - `id, name`, `fxNames`: `[작은 효과 이름, 탭 효과 이름]`. 화면과 Key Visual에는 두 번째 이름만 나온다
 - `character`: `name, en, label, rarity, art('assets/<id>/<id>.png'), material, prompt` (`material`·`prompt`는 마스코트 재현용). `name`은 한국어, `en`은 영어 이름이고 다른 언어는 선택 항목 `names`(`ja, zh-Hans, zh-Hant, es, fr, de, pt-BR`)에 적는다. 스튜디오의 "이름 편집"에서 고칠 수 있다
 - `pattern`: 앱의 판 무늬 이름(`BoardPattern`). `radius`: 키 모서리. `legendShift`: 글자를 올리는 정도(없으면 0)
 - `colors`: `board, pop, bar, barDivider, icon, accent, press`. 키보드는 마스코트의 색과 재질을 이어받는다 (판=주변 세계, 키=몸 재질, 리턴·accent=포인트 소품). `press`는 누른 키 빛 색
 - `keys`: `key`, `mod`, `ret`마다 `fill`(위→아래 색 목록 또는 `[{color, at}]`), `text`, `shine`(윗면 빛), `stroke`(1px 테두리), `lip {color, height}`(아래 두께), `glow {color, blur}`, `shadow {color, y, blur}`
 - `palette`: 효과용 색 묶음. `effects`: `tap, word, send`의 개수·크기·거리·시간. 항목 이름은 테마마다 자유롭게 짓고, 양쪽 코드가 같은 이름으로 읽는다
-- `sounds`: `letter, space, delete, mod, return`마다 음의 목록. 음 하나는 `wave`(sine, triangle, square, sawtooth) 또는 `noise`(bandpass, lowpass, highpass)에 `f, dur, vol`과 선택 항목 `to`(끝 음높이), `t`(지연), `q`, `attack`, `jitter`(음높이를 ±비율만큼 흔듦). 여러 번 쓰는 음은 `parts`에 이름을 붙여 두고 `{ "use": 이름, t, pitch, jitter, gain, note }`로 부른다. `note: true`는 키마다 다른 음, 음의 `fixed: ["f"]`는 `pitch`를 받지 않는 값. 합성으로 어려운 사실적인 소리는 `{ "sample": "assets/<id>-….wav", vol, t }`로 파일을 울린다 (앱은 아직 읽지 못한다)
-- `overrides.ios`: 앱만 다르게 쓰는 값. 같은 구조로 다른 것만 적고, 목록은 통째로 바뀌고 `null`은 지운다
+- `sounds`: `letter, space, delete, mod, return`마다 음의 목록. 음 하나는 `wave`(sine, triangle, square, sawtooth) 또는 `noise`(bandpass, lowpass, highpass)에 `f, dur, vol`과 선택 항목 `to`(끝 음높이), `t`(지연), `q`, `attack`, `jitter`(음높이를 ±비율만큼 흔듦). 여러 번 쓰는 음은 `parts`에 이름을 붙여 두고 `{ "use": 이름, t, pitch, jitter, gain, note }`로 부른다. `note: true`는 키마다 다른 음, 음의 `fixed: ["f"]`는 `pitch`를 받지 않는 값. 합성으로 어려운 사실적인 소리는 `{ "sample": "assets/<id>/<파일>.wav", vol, t }`로 파일을 울린다 (앱은 아직 읽지 못한다)
+- `overrides.ios`: 앱만 다르게 쓰는 값. 같은 구조로 다른 것만 적고, 목록은 통째로 바뀌고 `null`은 지운다. 합친 결과도 규격에 맞아야 한다
+- `ext`: 이 테마의 JS만 읽는 값. 형식은 자유이고 앱은 읽지 않는다. 새 전용 값은 맨 위에 항목을 만들지 말고 여기에 넣는다 (블록의 `bricks`·`letters`, 바실리스크의 `sounds.ticks`, 레이싱카의 `sounds.engine`은 규격 전부터 있어 그대로 둔 예외)
 
-**`<id>.js`** — `KKThemes.register({...})`를 한 번만 부른다. 필수 항목은 `id`와 `fx`. JSON의 값은 엔진이 합쳐 준다.
+**`assets/<id>/`** — `<id>.png`(마스코트)는 필수. 그 밖에는 png·jpg·webp(8MB까지)와 wav(1MB까지)만, 이름은 소문자·숫자·하이픈. 40개, 합쳐서 20MB까지. JSON에는 `assets/<id>/<파일>` 경로로, JS에는 `KKThemes.asset('<id>', '<파일>')`로 적는다. JS에 경로를 직접 적으면 위반이다 (저장소 밖에 올린 테마도 열 수 있게)
+
+**`<id>.js`** — `KKThemes.register({...})`를 한 번만 부르고 첫 항목은 `id`다. 필수 항목은 `id`와 `fx`. JSON의 값은 엔진이 합쳐 준다.
 
 - `style`: JSON으로 적을 수 없는 토큰만 (판 무늬 `--kk-board-image`, 특수한 키 바탕). `svg`: 효과용 그림
 - `fx(kit)`: `{ tap3(r, prev, node, ch), word(r), send(b) }`. 레벨은 없고 탭은 항상 `tap3`다. `tap2`는 `tap3`가 `this.tap2(r)`로 불러 쓰는 작은 효과이며 선택 사항이다. kit: `spawn, arc, lightKey, nudgeKey, R, pick, rectOf, rowIndex, keys, streak, pal, svg, n`

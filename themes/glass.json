@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "glass",
   "name": "Liquid Glass",
   "fxNames": ["Glint", "Liquid lens"],

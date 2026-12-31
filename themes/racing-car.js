@@ -6,7 +6,7 @@
    소리: 낮게 이어지는 V10 엔진. 빠르게 칠수록 기어를 올려 가며 계속 가속하고, 멈추면 잦아든다
    효과: 키에서 키로 붉은 빛줄기가 지나간다. 쉬지 않고 칠수록 LED가 초록 → 빨강 → 파랑으로 차오르고, 끝까지 차면 변속하라고 깜박인다 */
 (function () {
-const BOARD = 'assets/racing-car/racing-car-board.webp', KEYS = 'assets/racing-car/racing-car-keys.webp';
+const BOARD = KKThemes.asset('racing-car', 'racing-car-board.webp'), KEYS = KKThemes.asset('racing-car', 'racing-car-keys.webp');
 if (typeof Image !== 'undefined') for (const src of [BOARD, KEYS]) new Image().src = src; // 첫 화면 전에 미리 읽는다
 
 // ---------- 키 부품: 한 줄로 늘어놓은 그림에서 자기 부품만 보여 준다 (원본은 tools/mascot/racing-car-keys.html의 PARTS, 순서와 폭이 같아야 한다) ----------
@@ -183,7 +183,7 @@ KKThemes.register({
 // ---------- 타이핑 소리: 이어지는 V10 엔진 (루프의 원본은 tools/sound/racing-car-engine.mjs) ----------
 // 키 하나가 액셀을 한 번 밟는 것이다. 빠르게 칠수록 speed(0~1)가 계속 오르고, 회전수는 기어마다 끝까지 올랐다가 변속하며 떨어진다.
 // 손을 멈추면 액셀을 놓은 엔진처럼 잦아들다가 꺼진다
-const LAYERS = [3000, 3600, 4300, 5200, 6200, 7400, 8800, 10500].map((at) => ({ src: `assets/racing-car/racing-car-engine-${at}.wav`, at }));
+const LAYERS = [3000, 3600, 4300, 5200, 6200, 7400, 8800, 10500].map((at) => ({ src: KKThemes.asset('racing-car', `racing-car-engine-${at}.wav`), at }));
 const theme = KKThemes.get('racing-car'), base = theme.sound;
 theme.sound = theme._own.sound = (s) => {
   const set = base(s);

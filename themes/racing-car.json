@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "racing-car",
   "name": "Lights Out",
   "fxNames": ["Button light", "Apex line"],

@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "theme.v1.json",
+  "title": "키콩 테마 값 v1 (themes/<id>.json)",
+  "description": "항목의 뜻은 .claude/skills/keykong-theme/SKILL.md의 '테마 파일 형식'에 있다. 시간은 ms, 거리는 pt. 앱(ThemeValues.swift)이 같은 파일을 읽으므로 항목의 이름과 위치를 바꾸지 않는다. 테마 전용 값은 ext에 넣는다.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "fxNames", "character", "pattern", "radius", "colors", "keys", "palette", "effects", "sounds"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/id" },
+    "name": { "$ref": "#/$defs/label" },
+    "fxNames": { "description": "[작은 효과 이름, 탭 효과 이름]", "type": "array", "items": { "$ref": "#/$defs/label" }, "minItems": 2, "maxItems": 2 },
+    "character": { "$ref": "#/$defs/character" },
+    "pattern": { "description": "앱의 판 무늬 이름 (BoardPattern)", "type": "string", "pattern": "^[a-z][a-zA-Z0-9]{0,29}$" },
+    "radius": { "type": "number", "minimum": 0, "maximum": 21 },
+    "legendShift": { "type": "number", "minimum": 0, "maximum": 12 },
+    "colors": {
+      "type": "object",
+      "required": ["board", "pop", "bar", "barDivider", "icon", "accent", "press"],
+      "additionalProperties": false,
+      "properties": {
+        "board": { "$ref": "#/$defs/color" }, "pop": { "$ref": "#/$defs/color" }, "bar": { "$ref": "#/$defs/color" }, "barDivider": { "$ref": "#/$defs/color" },
+        "icon": { "$ref": "#/$defs/color" }, "accent": { "$ref": "#/$defs/color" }, "press": { "$ref": "#/$defs/color" }
+      }
+    },
+    "keys": {
+      "type": "object",
+      "required": ["key", "mod", "ret"],
+      "additionalProperties": false,
+      "properties": { "key": { "$ref": "#/$defs/face" }, "mod": { "$ref": "#/$defs/face" }, "ret": { "$ref": "#/$defs/face" } }
+    },
+    "palette": { "description": "효과용 색", "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/color" } },
+    "effects": {
+      "description": "효과마다 수치 묶음. 항목 이름은 자유",
+      "type": "object",
+      "required": ["tap", "word", "send"],
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/amount" } }
+    },
+    "sounds": {
+      "type": "object",
+      "required": ["letter", "space", "delete", "mod", "return"],
+      "additionalProperties": false,
+      "properties": {
+        "parts": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/voice" }, "minItems": 1, "maxItems": 40 } },
+        "letter": { "$ref": "#/$defs/voices" }, "space": { "$ref": "#/$defs/voices" }, "delete": { "$ref": "#/$defs/voices" }, "mod": { "$ref": "#/$defs/voices" }, "return": { "$ref": "#/$defs/voices" },
+        "ticks": { "description": "바실리스크 전용: 글자 소리로 돌려 쓰는 파일", "type": "array", "items": { "$ref": "#/$defs/wav" }, "minItems": 2 },
+        "tickVol": { "description": "바실리스크 전용", "$ref": "#/$defs/amount" },
+        "engine": { "description": "레이싱카 전용: 이어지는 엔진 소리", "type": "object" }
+      }
+    },
+    "bricks": {
+      "description": "블록 키의 색. keys의 brick과 letters가 이름으로 부른다",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["hi", "top", "side", "shade", "text", "rim"],
+        "additionalProperties": false,
+        "properties": {
+          "hi": { "$ref": "#/$defs/color" }, "top": { "$ref": "#/$defs/color" }, "side": { "$ref": "#/$defs/color" }, "shade": { "$ref": "#/$defs/color" }, "text": { "$ref": "#/$defs/color" },
+          "rim": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "letters": { "description": "줄마다 글자 키에 쓰는 블록 색의 이름", "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/name" }, "minItems": 1 }, "minItems": 1, "maxItems": 4 },
+    "home": { "description": "홈 배경. 자세한 검사는 studio/_core.js의 lintHome", "type": "object" },
+    "keycapImages": {
+      "description": "키 종류·눌림 상태마다 따로 있는 그림 (studio/memory.js)",
+      "type": "array",
+      "items": { "type": "object", "required": ["src"], "additionalProperties": false, "properties": { "src": { "$ref": "#/$defs/image" }, "key": { "type": "string" }, "state": { "type": "string" } } }
+    },
+    "overrides": {
+      "description": "앱만 다르게 쓰는 값. 합친 결과도 이 규격에 맞아야 한다 (server/package.mjs)",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ios": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "pattern": true, "radius": true, "legendShift": true, "colors": true, "keys": true, "palette": true, "effects": true, "sounds": true, "bricks": true, "letters": true }
+        }
+      }
+    },
+    "ext": { "description": "이 테마의 JS만 읽는 값. 형식은 자유이고 앱은 읽지 않는다", "type": "object" }
+  },
+  "$defs": {
+    "nameOnly": {
+      "description": "앱이 원본인 테마(bomb)의 이름 정보. 새 테마에는 쓰지 않는다",
+      "type": "object",
+      "required": ["schemaVersion", "id", "character"],
+      "additionalProperties": false,
+      "properties": { "schemaVersion": { "const": 1 }, "id": { "$ref": "#/$defs/id" }, "character": { "$ref": "#/$defs/character" } }
+    },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
+    "name": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$", "maxLength": 40 },
+    "label": { "type": "string", "pattern": "\\S", "maxLength": 40 },
+    "color": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+    "image": { "type": "string", "pattern": "^assets/[a-z0-9-]+/[a-z0-9][a-z0-9-]*\\.(png|jpg|webp)$" },
+    "wav": { "type": "string", "pattern": "^assets/[a-z0-9-]+/[a-z0-9][a-z0-9-]*\\.wav$" },
+    "amount": {
+      "description": "수치 하나 또는 [최소, 최대]",
+      "type": ["number", "array"],
+      "items": { "type": "number" }, "minItems": 2, "maxItems": 2
+    },
+    "character": {
+      "type": "object",
+      "required": ["name", "en", "label", "rarity", "art"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/label" }, "en": { "$ref": "#/$defs/label" }, "label": { "$ref": "#/$defs/label" },
+        "names": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "ja": { "$ref": "#/$defs/label" }, "zh-Hans": { "$ref": "#/$defs/label" }, "zh-Hant": { "$ref": "#/$defs/label" }, "es": { "$ref": "#/$defs/label" }, "fr": { "$ref": "#/$defs/label" }, "de": { "$ref": "#/$defs/label" }, "pt-BR": { "$ref": "#/$defs/label" } }
+        },
+        "rarity": { "enum": ["일반", "희귀", "전설"] },
+        "art": { "$ref": "#/$defs/image" },
+        "material": { "type": "string", "maxLength": 1000 },
+        "prompt": { "type": "string", "maxLength": 4000 }
+      }
+    },
+    "face": {
+      "type": "object",
+      "anyOf": [{ "required": ["fill", "text"] }, { "required": ["dome", "text"] }, { "required": ["brick"] }],
+      "additionalProperties": false,
+      "properties": {
+        "fill": {
+          "type": "array", "minItems": 2, "maxItems": 8,
+          "items": {
+            "type": ["string", "object"],
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "required": ["color", "at"], "additionalProperties": false,
+            "properties": { "color": { "$ref": "#/$defs/color" }, "at": { "type": "number", "minimum": 0, "maximum": 1 } }
+          }
+        },
+        "text": { "$ref": "#/$defs/color" }, "shine": { "$ref": "#/$defs/color" }, "stroke": { "$ref": "#/$defs/color" },
+        "lip": { "type": "object", "required": ["color", "height"], "additionalProperties": false, "properties": { "color": { "$ref": "#/$defs/color" }, "height": { "type": "number", "minimum": 0, "maximum": 8 } } },
+        "glow": { "type": "object", "required": ["color", "blur"], "additionalProperties": false, "properties": { "color": { "$ref": "#/$defs/color" }, "blur": { "type": "number", "minimum": 0, "maximum": 40 } } },
+        "shadow": { "type": "object", "required": ["color", "y", "blur"], "additionalProperties": false, "properties": { "color": { "$ref": "#/$defs/color" }, "y": { "type": "number", "minimum": 0, "maximum": 12 }, "blur": { "type": "number", "minimum": 0, "maximum": 40 } } },
+        "brick": { "description": "bricks에 있는 이름", "$ref": "#/$defs/name" },
+        "dome": { "description": "에어캡 키의 색", "type": "object", "required": ["mid", "rim", "line"], "additionalProperties": false, "properties": { "mid": { "$ref": "#/$defs/color" }, "rim": { "$ref": "#/$defs/color" }, "line": { "$ref": "#/$defs/color" } } }
+      }
+    },
+    "voices": { "type": "array", "items": { "$ref": "#/$defs/voice" }, "minItems": 1, "maxItems": 40 },
+    "voice": {
+      "description": "음 하나(wave·noise), 파일(sample), 또는 parts의 묶음을 부르는 것(use)",
+      "type": "object",
+      "oneOf": [{ "required": ["wave"] }, { "required": ["noise"] }, { "required": ["sample"] }, { "required": ["use"] }],
+      "dependentRequired": { "wave": ["f", "dur", "vol"], "noise": ["f", "dur", "vol"], "sample": ["vol"] },
+      "additionalProperties": false,
+      "properties": {
+        "wave": { "enum": ["sine", "triangle", "square", "sawtooth"] },
+        "noise": { "enum": ["bandpass", "lowpass", "highpass"] },
+        "sample": { "$ref": "#/$defs/wav" },
+        "use": { "$ref": "#/$defs/name" },
+        "f": { "$ref": "#/$defs/amount" }, "to": { "$ref": "#/$defs/amount" }, "q": { "$ref": "#/$defs/amount" }, "t": { "$ref": "#/$defs/amount" },
+        "dur": { "$ref": "#/$defs/amount" }, "vol": { "$ref": "#/$defs/amount" }, "attack": { "$ref": "#/$defs/amount" }, "pitch": { "$ref": "#/$defs/amount" }, "gain": { "$ref": "#/$defs/amount" },
+        "jitter": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fixed": { "type": "array", "items": { "enum": ["f", "to"] } },
+        "note": { "type": "boolean" }
+      }
+    }
+  }
+}

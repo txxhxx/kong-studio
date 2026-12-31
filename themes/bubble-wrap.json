@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "bubble-wrap",
   "name": "Pop Pop",
   "fxNames": ["Pop pop", "Bubble burst"],

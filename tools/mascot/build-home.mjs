@@ -7,10 +7,14 @@ import { readValues, themeIds } from '../../server/themes.mjs';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const js = (code) => `<script>\n${code.replace(/<\/script/gi, '<\\/script')}\n</script>`;
-// 테마 코드가 쓰는 그림도 파일 안에 넣는다
-const inline = (code) => code.replace(/'(assets\/[\w-]+\/[\w-]+\.(jpg|png))'/g, (all, f, ext) => (fs.existsSync(path.join(ROOT, f)) ? `'data:image/${ext === 'jpg' ? 'jpeg' : 'png'};base64,${fs.readFileSync(path.join(ROOT, f)).toString('base64')}'` : all));
+// 테마 코드가 KKThemes.asset으로 부르는 그림도 파일 안에 넣는다. 크고 여기서 쓰지 않는 마스코트는 뺀다
+const MIME = { '.jpg': 'jpeg', '.png': 'png', '.webp': 'webp' };
+function pictures(id) {
+  const at = path.join(ROOT, 'assets', id), files = fs.existsSync(at) ? fs.readdirSync(at).filter((f) => MIME[path.extname(f)] && f !== `${id}.png`) : [];
+  return Object.fromEntries(files.map((f) => [`assets/${id}/${f}`, `data:image/${MIME[path.extname(f)]};base64,${fs.readFileSync(path.join(at, f)).toString('base64')}`]));
+}
 const dir = path.join(ROOT, 'themes');
-const themes = themeIds(dir).map((id) => { const v = readValues(dir, id); return (v ? `KKThemes.define(${JSON.stringify(v)});\n` : '') + inline(read(`themes/${id}.js`)); });
+const themes = themeIds(dir).map((id) => { const v = readValues(dir, id); return `KKThemes.mapAssets(${JSON.stringify(pictures(id))});\n${v ? `KKThemes.define(${JSON.stringify(v)});\n` : ''}${read(`themes/${id}.js`)}`; });
 const keyboard = [`<style>${read('studio/keyboard.css')}</style>`, js(read('studio/_core.js')), ...themes.map(js), ...['sound', 'fx', 'keyboard'].map((f) => js(read(`studio/${f}.js`)))].join('\n');
 const html = read('tools/mascot/home.html')
   .replace('<script src="doodle.js"></script>', () => js(read('tools/mascot/doodle.js')))
