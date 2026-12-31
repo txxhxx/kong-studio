@@ -5,7 +5,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { PREVIEW_CSP } from './server/headers.mjs';
-import { listJs } from './server/themes.mjs';
+import { listJs, TEMPLATE_DIR, TEMPLATES } from './server/themes.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* .env는 없어도 된다 */ }
@@ -38,10 +38,12 @@ http.createServer((req, res) => {
   }
   if (url === '/themes/_list.js') return send(200, listJs(path.join(ROOT, 'themes')), 'text/javascript'); // 요청 때마다 만든다
   const rel = url === '/' ? 'index.html' : url.slice(1);
+  // 제작자가 받는 시작 파일. 원본은 테마 스킬에 하나만 둔다 (배포는 tools/build-web.mjs가 복사한다)
+  const start = TEMPLATES.find((f) => rel === `template/${f}`);
   // 외부에 공개할 수 있으니 이 폴더들 밖(.git 등)과 숨김 파일은 절대 내보내지 않는다 (%2f로 넣은 ../ 포함)
   const within = (dir, p) => { const f = path.join(ROOT, dir, p); return f.startsWith(path.join(ROOT, dir) + path.sep) ? [f] : []; };
   const pub = /^(themes|assets|lottie)\/(.*)$/s.exec(rel);
-  const candidates = rel.split(/[\\/]/).some((x) => x.startsWith('.')) ? [] : [...(pub ? within(pub[1], pub[2]) : []), ...within('studio', rel)];
+  const candidates = start ? [path.join(ROOT, TEMPLATE_DIR, start)] : rel.split(/[\\/]/).some((x) => x.startsWith('.')) ? [] : [...(pub ? within(pub[1], pub[2]) : []), ...within('studio', rel)];
   for (const f of candidates) {
     if (!fs.existsSync(f) || !fs.statSync(f).isFile()) continue;
     res.writeHead(200, { 'Content-Type': (TYPES[path.extname(f)] || 'application/octet-stream') + (/\.(png|webp|wav)$/.test(f) ? '' : '; charset=utf-8'), 'Cache-Control': 'no-store', ...(path.basename(f) === 'preview.html' && { 'Content-Security-Policy': PREVIEW_CSP }) });

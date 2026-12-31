@@ -34,6 +34,8 @@ description: 키콩(KeyKong) 키보드 테마를 새로 만들거나 전체를 �
 
 **서버는 5173 하나를 모든 세션이 같이 쓴다.** `node server.mjs`를 직접 실행하거나 다른 포트로 새 서버를 켜지 않고, 공용 서버를 끄지도 않는다. 테마·그림을 고치면 새로고침만 하면 되고, 서버 코드를 고치면 자동으로 재시작된다. 접속이 안 될 때만 `launchctl kickstart gui/$(id -u)/com.abx.kongstudio.dev`로 다시 켜고, 그래도 안 되면 `~/Library/Logs/kongstudio-dev.log`를 확인한다. 예외: 별도 worktree에서 작업할 때는 5173에 원래 폴더의 내용이 보이므로 `PORT=<다른 포트> node server.mjs`로 따로 켜고, 끝나면 끈다.
 
+**다른 사람이 만든 테마**는 협업 스튜디오(`/themes.html`)에서 올리고 검토한다. 제작자에게는 `/guide.html`을 보낸다. 승인된 것은 파일을 직접 옮기지 말고 `node tools/pull-theme.mjs <id>`로 가져온 뒤 3번부터 이어서 한다. 받은 코드는 로컬에서 격리 없이 실행되므로 승인 전에 코드를 읽는다. 자세한 것은 `supabase/README.md`.
+
 Lottie는 기본 순서에 없다. 필요한 경우만 `keykong-app-port`의 Lottie 절을 따른다.
 
 엔진 파일(`studio/` 안의 `fx.js`, `sound.js`, `keyboard.js`, `keyboard.css`, `_core.js`)은 테마 작업 중에는 수정하지 않는다.

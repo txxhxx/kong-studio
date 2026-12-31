@@ -21,6 +21,9 @@ test('새 테마의 틀은 통과한다', () => {
   const dir = path.join(ROOT, '.claude/skills/keykong-theme'), read = (f) => fs.readFileSync(path.join(dir, f), 'utf8');
   const art = { path: 'assets/my-theme/my-theme.png', data: pack().assets[0].data };
   assert.deepEqual(checkPackage({ id: 'my-theme', json: read('theme.template.json'), code: read('theme.template.js'), assets: [art] }).errors, []);
+  // 제작자 안내(studio/guide.js)는 id만 바꿔서 준다
+  const start = (f) => read(f).replaceAll('my-theme', 'lemon-tea');
+  assert.deepEqual(checkPackage({ id: 'lemon-tea', json: start('theme.template.json'), code: start('theme.template.js'), assets: [{ ...art, path: 'assets/lemon-tea/lemon-tea.png' }] }).errors, []);
 });
 
 test('값의 형식', () => {

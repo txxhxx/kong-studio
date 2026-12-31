@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { editSystemPrompt, systemPrompt } from '../server/prompt.mjs';
 import { checkRepo } from '../server/package.mjs';
-import { listJs, themeIds } from '../server/themes.mjs';
+import { listJs, TEMPLATE_DIR, TEMPLATES, themeIds } from '../server/themes.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist');
@@ -23,6 +23,7 @@ systemPrompt(); // 스킬 문서의 제목이 바뀌어 웹 버전 프롬프트�
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(path.join(ROOT, 'studio'), OUT, { recursive: true, filter });
 for (const dir of ['themes', 'assets', 'lottie']) fs.cpSync(path.join(ROOT, dir), path.join(OUT, dir), { recursive: true, filter });
+for (const f of TEMPLATES) fs.cpSync(path.join(ROOT, TEMPLATE_DIR, f), path.join(OUT, 'template', f)); // 제작자 안내(guide.html)의 시작 파일
 
 // server.mjs가 요청 때마다 만드는 _list.js를 파일로 남긴다
 fs.writeFileSync(path.join(OUT, 'themes', '_list.js'), listJs(themes));
