@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
+import { PREVIEW_CSP } from './server/headers.mjs';
 import { listJs } from './server/themes.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -43,7 +44,7 @@ http.createServer((req, res) => {
   const candidates = rel.split(/[\\/]/).some((x) => x.startsWith('.')) ? [] : [...(pub ? within(pub[1], pub[2]) : []), ...within('studio', rel)];
   for (const f of candidates) {
     if (!fs.existsSync(f) || !fs.statSync(f).isFile()) continue;
-    res.writeHead(200, { 'Content-Type': (TYPES[path.extname(f)] || 'application/octet-stream') + (/\.(png|webp|wav)$/.test(f) ? '' : '; charset=utf-8'), 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': (TYPES[path.extname(f)] || 'application/octet-stream') + (/\.(png|webp|wav)$/.test(f) ? '' : '; charset=utf-8'), 'Cache-Control': 'no-store', ...(path.basename(f) === 'preview.html' && { 'Content-Security-Policy': PREVIEW_CSP }) });
     return fs.createReadStream(f).pipe(res);
   }
   send(404, 'not found: ' + url);
