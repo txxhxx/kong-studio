@@ -30,3 +30,7 @@ export function listJs(dir) {
     return `${problem}${v ? `KKThemes.define(${JSON.stringify(v)});\n` : ''}document.write('<script src="themes/${id}.js"><\\/script>');\n`;
   }).join('');
 }
+
+// 새 테마의 틀. 제작자 안내에서 template/<파일>로 받는다
+export const TEMPLATE_DIR = '.claude/skills/keykong-theme';
+export const TEMPLATES = ['theme.template.json', 'theme.template.js'];

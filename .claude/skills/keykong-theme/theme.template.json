@@ -18,7 +18,7 @@
   "keys": {
     "key": { "fill": ["#ffffff", "#ffffff"], "text": "#1c1c1e", "lip": { "color": "#d0d0d4", "height": 2 } },
     "mod": { "fill": ["#d9d9de", "#d9d9de"], "text": "#1c1c1e", "lip": { "color": "#b8b8be", "height": 2 } },
-    "ret": { "fill": ["#2f8ae6", "#2f8ae6"], "text": "#ffffff", "lip": { "color": "#1f6bb8", "height": 2 } }
+    "ret": { "fill": ["#1b6fc8", "#1b6fc8"], "text": "#ffffff", "lip": { "color": "#14559a", "height": 2 } }
   },
   "palette": { "a": "#2f8ae6" },
   "effects": {
