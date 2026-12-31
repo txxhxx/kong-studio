@@ -30,6 +30,20 @@ description: 키콩(KeyKong) 테마의 타이핑 사운드(글자·스페이스�
 - 소리의 재질감(타격 → 울림)은 노이즈 짧은 한 방 + 사인/삼각파 꼬리로 만든다
 - 앱의 `SoundEngine.swift`에는 `voices`의 `.intro`만 따로 있다 (JSON에 없음). 나머지는 JSON 그대로 적용된다 (`keykong-app-port`)
 
+## 기준음 만들기 (선택)
+
+재질의 소리가 잘 떠오르지 않을 때만 [earshot](https://github.com/Leonxlnx/earshot)(MIT)으로 기준음을 만들어 듣는다. 로컬 도구이며 없어도 테마를 만들 수 있다.
+
+```bash
+pip install "earshot @ git+https://github.com/Leonxlnx/earshot"   # PyPI의 earshot은 다른 프로젝트다
+earshot make "a single soft key press on rubber" -o /tmp/kk-ref.wav
+```
+
+- 요청은 영어로, 한 번 누르는 소리임이 드러나게 적는다 (`a single …`). `typing`이라고 쓰면 연속 타건음이 나온다
+- 결과에 `only the nearest sound`가 있으면 원하는 소리가 아니라 비슷한 소리다. 기준으로 삼지 않는다
+- **기준음은 듣고 비교하는 용도다.** 타격의 밝기, 울림의 높이와 길이를 참고해 `wave`·`noise` 값으로 다시 만든다. `sample`로 넣으면 앱에서 소리가 나지 않는다
+- 기준음 파일은 저장소에 넣지 않는다. 완성한 소리의 길이는 위 "규칙" 표를 따른다
+
 ## 확인
 
 스튜디오에서 모든 키 종류를 번갈아, 그리고 빠르게 연타해 본다. 소리가 겹쳐 뭉개지지 않는지, 글자 소리가 90ms를 넘지 않는지, sync가 "소리의 음"을 같다고 하는지 확인한다. 실제 귀로 듣는 판단은 사용자에게 맡긴다.
