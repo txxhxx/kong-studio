@@ -6,8 +6,7 @@ import { accessToken, admin, body, clearSession, denied, email, guest, json, Pro
 const state = ({ user, profile }) => (!user ? { state: 'out' } : !profile ? { state: 'uninvited', email: user.email } : { state: 'in', email: user.email, profile });
 
 export const GET = route('auth', async (request) => {
-  const s = await session(request);
-  return json(state(s), { cookies: s.cookies });
+  return json(state(await session(request)));
 });
 
 export const POST = route('auth', async (request) => {

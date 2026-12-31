@@ -5,6 +5,10 @@
   "buildCommand": "node tools/build-web.mjs",
   "outputDirectory": "dist",
   "functions": {
+    "api/themes.mjs": {
+      "maxDuration": 60,
+      "includeFiles": "{schema/theme.v1.json,themes/*.js}"
+    },
     "api/theme.mjs": {
       "maxDuration": 300,
       "supportsCancellation": true,
