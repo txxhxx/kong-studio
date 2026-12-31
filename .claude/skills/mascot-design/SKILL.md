@@ -75,7 +75,7 @@ description: 키콩(KeyKong) 마스코트 캐릭터를 새로 디자인하거나
 ```
 A small cute creature whose whole body is a single [THEME OBJECT], made of [MATERIAL with texture detail].
 One-piece rounded silhouette, body and face are the same shape, no separate head, no limbs.
-Two tiny glossy black bead eyes[ in dark cobalt] and one tiny simple smile line, placed on the [smooth empty face area].
+Two small glossy black bead eyes[ in dark cobalt] and one tiny simple smile line, placed on the [smooth empty face area].
 Mostly [BASE COLOR] with a single accent color [ACCENT COLOR]. One small accent: [ACCENT, part of the object itself].
 Hand-sculpted high-end 3D character, physically based materials, visible micro texture, natural material sheen,
 soft studio lighting with large softbox and gentle rim light, front or three-quarter view, full body, centered,
