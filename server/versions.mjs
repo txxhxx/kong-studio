@@ -7,10 +7,10 @@ import { admin, Problem } from './supabase.mjs';
 import { themeIds } from './themes.mjs';
 
 const BUCKET = 'theme-assets', READ_SECONDS = 600;
-const must = ({ data, error }) => { if (error) throw error; return data; };
-const store = () => admin().storage.from(BUCKET);
+export const must = ({ data, error }) => { if (error) throw error; return data; };
+export const store = () => admin().storage.from(BUCKET);
 // 이름이 내용의 해시라서 같은 파일은 한 번만 올라가고, 한 번 확인한 파일은 바뀌지 않는다
-const key = (id, a) => `${id}/${a.sha256}${path.extname(a.path)}`;
+export const key = (id, a) => `${id}/${a.sha256}${path.extname(a.path)}`;
 
 export const validId = (id) => typeof id === 'string' && id.length <= 40 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id);
 function assetList(id, list) {
@@ -93,12 +93,13 @@ export async function save({ id, seen, base, json, code, assets, note = '' }, me
 export async function list(db, me) {
   const [themes, members, versions, people] = (await Promise.all([
     db.from('themes').select('id, owner_id'), db.from('theme_members').select('theme_id, user_id'),
-    db.from('theme_versions').select('theme_id, number, created_at').order('created_at', { ascending: false }), db.from('profiles').select('id, display_name'),
+    db.from('theme_versions').select('theme_id, number, status, created_at').order('created_at', { ascending: false }), db.from('profiles').select('id, display_name'),
   ])).map(must);
   const name = new Map(people.map((p) => [p.id, p.display_name])), last = new Map();
   for (const v of versions) if (!last.has(v.theme_id)) last.set(v.theme_id, v);
   return themes.map((t) => ({
     id: t.id, owner: name.get(t.owner_id) ?? '', number: last.get(t.id)?.number ?? null, saved_at: last.get(t.id)?.created_at ?? null,
+    waiting: versions.filter((v) => v.theme_id === t.id && v.status === 'submitted').map((v) => v.number).sort((a, b) => a - b),
     joined: t.owner_id === me.id || members.some((m) => m.theme_id === t.id && m.user_id === me.id),
   })).sort((a, b) => String(b.saved_at).localeCompare(String(a.saved_at)));
 }
@@ -114,19 +115,22 @@ export async function detail(db, me, id) {
   const who = (uid) => { const p = people.find((x) => x.id === uid); return { id: uid, name: p?.display_name ?? '' }; };
   const editors = members.map((m) => who(m.user_id)), manage = theme.owner_id === me.id || me.role === 'admin';
   return {
-    id, owner: who(theme.owner_id), editors, manage, editable: manage || editors.some((e) => e.id === me.id),
+    id, owner: who(theme.owner_id), editors, manage, editable: manage || editors.some((e) => e.id === me.id), reviewer: ['reviewer', 'admin'].includes(me.role),
     people: manage ? people.filter((p) => p.active && p.id !== theme.owner_id && !editors.some((e) => e.id === p.id)).map((p) => who(p.id)) : [],
-    versions: versions.map(({ created_by, checks, ...v }) => ({ ...v, author: who(created_by).name, warnings: checks?.warnings ?? [] })),
+    versions: versions.map(({ created_by, checks, ...v }) => ({ ...v, author: who(created_by).name, approvable: created_by !== me.id || me.role === 'admin', warnings: checks?.warnings ?? [] })),
   };
 }
 
-/** 한 버전의 파일. 에셋은 잠깐만 열리는 주소로 준다 */
+/** 한 버전의 파일과 검토 기록. 에셋은 잠깐만 열리는 주소로 준다 */
 export async function contents(db, id, number) {
   const v = must(await db.from('theme_versions').select('id, values_json, code').eq('theme_id', id).eq('number', number).maybeSingle());
   if (!v) throw new Problem(404, '없는 버전이거나 볼 권한이 없어요.');
-  const assets = must(await db.from('theme_assets').select('path, sha256, size').eq('version_id', v.id).order('path'));
+  const [assets, reviews, people] = (await Promise.all([
+    db.from('theme_assets').select('path, sha256, size').eq('version_id', v.id).order('path'),
+    db.from('theme_reviews').select('author_id, decision, body, created_at').eq('version_id', v.id).order('created_at'), db.from('profiles').select('id, display_name'),
+  ])).map(must);
   const urls = assets.length ? must(await store().createSignedUrls(assets.map((a) => key(id, a)), READ_SECONDS)) : [];
-  return { json: v.values_json, code: v.code, assets: assets.map((a, i) => ({ ...a, url: urls[i].signedUrl })) };
+  return { json: v.values_json, code: v.code, assets: assets.map((a, i) => ({ ...a, url: urls[i].signedUrl })), reviews: reviews.map(({ author_id, ...r }) => ({ ...r, author: people.find((p) => p.id === author_id)?.display_name ?? '' })) };
 }
 
 export async function setEditor({ id, user, on }, me) {
