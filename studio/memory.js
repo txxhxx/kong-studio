@@ -35,7 +35,7 @@
     const all = [code, json, t._css || ''].join('\n');
     const mascot = t.character?.art;
     const keycaps = Array.isArray(t.keycapImages) ? t.keycapImages : [];
-    const srcs = new Set([...(all.match(IMAGE) || []), ...keycaps.map((k) => k.src)].filter((s) => s !== mascot));
+    const srcs = new Set([...(all.match(IMAGE) || []), ...keycaps.map((k) => k.src)].filter((s) => KKThemes.resolve(s) !== mascot)); // 미리보기에서는 mascot이 이미 바뀐 주소다
     const inline = new Set(all.match(/data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=]+/g) || []);
     const out = [];
     for (const src of [...srcs, ...inline]) {
@@ -60,7 +60,7 @@
     let ref = null;
     if (mascot) {
       const z = await imageSize(mascot);
-      ref = z ? { label: `마스코트 ${name(mascot)}`, basis: `${z.w}×${z.h}×4 · 합계에서 뺌`, bytes: z.w * z.h * 4, kind: '참고' }
+      ref = z ? { label: `마스코트 ${mascot.startsWith('blob:') ? `${t.id}.png` : name(mascot)}`, basis: `${z.w}×${z.h}×4 · 합계에서 뺌`, bytes: z.w * z.h * 4, kind: '참고' }
         : { label: '마스코트', basis: '파일을 열 수 없음', bytes: null, kind: '참고' };
     }
     return { out, ref };

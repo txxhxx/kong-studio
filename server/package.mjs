@@ -77,15 +77,16 @@ const MAGIC = {
   wav: (b) => b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WAVE',
 };
 function files(id, assets) {
-  const out = [], total = assets.reduce((n, a) => n + a.data.length, 0);
+  const out = [], bytes = (a) => a.data?.length ?? a.size, total = assets.reduce((n, a) => n + bytes(a), 0);
   if (assets.length > LIMITS.files) out.push(`에셋이 ${assets.length}개 (${LIMITS.files}개까지)`);
   if (total > LIMITS.total) out.push(`에셋을 모두 더해 ${mb(total)} (${mb(LIMITS.total)}까지)`);
-  for (const { path: p, data } of assets) {
+  for (const a of assets) {
+    const { path: p, data } = a;
     const ext = /^assets\/([a-z0-9-]+)\/[a-z0-9][a-z0-9-]*\.(png|jpg|webp|wav)$/.exec(p);
     if (!ext || ext[1] !== id) { out.push(`${p}: assets/${id}/ 아래의 png·jpg·webp·wav만 쓸 수 있음 (이름은 소문자·숫자·하이픈)`); continue; }
     const max = ext[2] === 'wav' ? LIMITS.sound : LIMITS.image;
-    if (data.length > max) out.push(`${p}: ${mb(data.length)} (${mb(max)}까지)`);
-    if (!MAGIC[ext[2]](data)) out.push(`${p}: 내용이 ${ext[2]} 파일이 아님`);
+    if (bytes(a) > max) out.push(`${p}: ${mb(bytes(a))} (${mb(max)}까지)`);
+    if (data && !MAGIC[ext[2]](data)) out.push(`${p}: 내용이 ${ext[2]} 파일이 아님`);
   }
   return out;
 }
@@ -111,7 +112,7 @@ function used(id, v, code, assets) {
   return out;
 }
 
-/** json과 code는 파일의 글, assets는 [{ path: 'assets/<id>/…', data: Buffer }]. nameOnly는 앱이 원본인 테마(bomb)에만 쓴다.
+/** json과 code는 파일의 글, assets는 [{ path: 'assets/<id>/…', data: Buffer }]. 이미 확인해 저장한 파일은 data 대신 size만 준다. nameOnly는 앱이 원본인 테마(bomb)에만 쓴다.
  *  돌려주는 값: { errors: [글], warnings: [글], values } */
 export function checkPackage({ id, json, code, assets, nameOnly = false }) {
   const errors = [], warnings = [];

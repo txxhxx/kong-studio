@@ -14,6 +14,7 @@ description: 키콩(KeyKong) 키보드 테마를 새로 만들거나 전체를 �
 
 | 하려는 일 | 스킬 |
 |---|---|
+| 스튜디오(Supabase)에 있는 테마를 항목별로 고치고 저장·되돌리기 | `kong-studio` |
 | 마스코트 그림 | `mascot-design` |
 | 마스코트 움직임(숨쉬기·깜빡임·폴짝), 부품 나누기 (선택) | `keykong-mascot-motion` |
 | 키 색·재질·모양·글자·리턴 키 | `keykong-keycap` |

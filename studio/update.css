@@ -1,0 +1,11 @@
+/* 스튜디오 업데이트 알림 (update.js). 어느 화면에나 얹히므로 색과 글꼴을 스스로 정한다 */
+.update { position: fixed; z-index: 50; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: min(340px, calc(100vw - 32px)); padding: 16px; border-radius: 16px; background: #1c1c1e; color: #fff; box-shadow: 0 12px 32px -8px #00000066; font-size: .9375rem; line-height: 1.5; text-align: start; word-break: keep-all; animation: update-in 220ms cubic-bezier(.23, 1, .32, 1); }
+.update strong { font-weight: 700; }
+.update p { margin: 4px 0 0; }
+.update ul { margin: 8px 0 0; padding-left: 18px; list-style: disc; display: block; color: #d6d6da; font-size: .875rem; }
+.update div { display: flex; gap: 8px; margin-top: 12px; }
+.update button { font: inherit; font-weight: 500; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 10px; background: #3a3a3e; color: #fff; cursor: pointer; }
+.update .update-go { background: #fff; color: #1c1c1e; font-weight: 700; }
+.update button:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
+@keyframes update-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .update { animation: none; } }

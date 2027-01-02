@@ -13,6 +13,7 @@ async function refresh(done = '') {
   $('me-email').textContent = s.email;
   $('me-name').textContent = me?.display_name ?? '없음'; $('me-role').textContent = me ? ROLE[me.role] : '없음';
   const boss = me?.role === 'admin';
+  $('link-cli').hidden = !me; $('cli-made').hidden = true; $('cli-line').value = '';
   show('v-in', ...(boss ? ['v-admin'] : []));
   say(me ? done : '로그인했지만 협업에 참여할 권한이 없어요. 관리자에게 물어봐 주세요.', !me);
   if (boss) await list();
@@ -31,6 +32,14 @@ $('v-out').addEventListener('submit', (e) => { e.preventDefault(); busy(e.submit
   say('초대받은 주소라면 로그인 링크를 보냈어요. 몇 분이 지나도 오지 않으면 스팸함을 보거나 관리자에게 새 링크를 부탁해 주세요.');
 }); });
 $('logout').addEventListener('click', () => busy($('logout'), '로그아웃하고 있어요.', async () => { await call('/api/auth', 'DELETE'); $('made').hidden = true; $('made-link').value = ''; await refresh('로그아웃했어요.'); }));
+
+$('cli-make').addEventListener('click', () => busy($('cli-make'), '명령을 만들고 있어요.', async () => {
+  const { code } = await call('/api/auth', 'POST', { code: true });
+  $('cli-line').value = `node tools/kong.mjs login ${code} ${location.origin}`; $('cli-made').hidden = false; say('연결 명령을 만들었어요.');
+}));
+$('cli-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('cli-line').value); say('명령을 복사했어요.'); } catch { $('cli-line').select(); say('복사하지 못했어요. 직접 복사해 주세요.', true); }
+});
 
 /* ---------- 구성원 ---------- */
 async function list() {

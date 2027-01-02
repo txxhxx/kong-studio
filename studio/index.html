@@ -601,6 +601,7 @@ npm start</pre>
 <script src="promo.js"></script>
 <script src="film.js"></script>
 <script src="preview-host.js"></script>
+<script src="update.js"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
@@ -1487,7 +1488,7 @@ async function tryTheme(file) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) return { problems: ['id는 영문 소문자·숫자·하이픈만'] };
   if (KKThemes.get(id)) return { id, problems: [`이미 있는 id: ${id}`] };
   say('만든 테마를 자동 검사하고 있어요.');
-  return { id, problems: (await p.test()).filter((i) => i.level === 'bad' && !i.msg.startsWith('마스코트:')).map((i) => i.msg) };
+  return { id, problems: (await p.test()).issues.filter((i) => i.level === 'bad' && !i.msg.startsWith('마스코트:')).map((i) => i.msg) };
 }
 async function make(description, prev) {
   if (MK.busy) return;
@@ -1582,7 +1583,11 @@ lane.set(sorted(), S.theme);
 report();
 hero();
 // 격리 미리보기(preview.html) 안에서 떴으면, 바깥 화면이 부탁할 때 검사하고 문제 목록만 돌려준다
-window.KKPreview?.ready(S.theme, async () => { await autoTest(S.theme); return verdict(S.theme).issues; });
+window.KKPreview?.ready(S.theme, async () => {
+  await autoTest(S.theme);
+  const { issues, rows, memory } = verdict(S.theme);
+  return { issues, rows, memory: { rows: memory.rows, total: memory.total, limit: RULES.memory.limitBytes } };
+});
 }
 </script>
 </body>
