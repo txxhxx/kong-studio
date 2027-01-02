@@ -145,8 +145,8 @@ export async function savePart({ id, part, seen, values, code, assets, note = ''
 export async function restorePart({ id, part, from, seen, note = '' }, me) {
   await writable(id, me); memo(note);
   if (!isPart(part) || !Number.isInteger(from) || from < 1) throw new Problem(400, '요청 형식이 맞지 않아요.');
-  const old = await snapshot(id, from), n = (old.parts ?? first(id, old.whole))[part].n;
-  return onLatest(id, me, note.trim() || `${partObj(part)} v${n}(으)로 되돌림`, () => ({ part, seen, next: readParts(id, old.whole)[part] }));
+  const old = await snapshot(id, from), name = old.parts ? `v${old.parts[part].n}` : `테마 v${from}`; // 항목 번호가 없던 때의 버전은 테마 버전으로 부른다
+  return onLatest(id, me, note.trim() || `${partObj(part)} ${name}의 모습으로 되돌림`, () => ({ part, seen, next: readParts(id, old.whole)[part] }));
 }
 
 /** 승인한 버전의 에셋을 공개 버킷에 복사한다. 이름이 내용의 해시라 한 번 올린 파일은 바뀌지 않고, 오래 캐시해도 된다.

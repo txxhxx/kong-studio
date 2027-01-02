@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { blocks, format, PART_IDS, partName, partObj, split } from '../studio/parts.js';
+import { blocks, format, PART_IDS, partName, partObj, split, steps } from '../studio/parts.js';
 import { readPackage } from '../server/package.mjs';
 import { markParts } from './mark-parts.mjs';
 
@@ -16,7 +16,7 @@ const HELP = `쓰는 법: node tools/kong.mjs <명령>
   status <id>                     고친 항목과 스튜디오에 새로 올라온 항목
   push <id> [항목…] -m "메모"      고친 항목을 새 버전으로 저장
   history <id> [항목]              버전 기록
-  restore <id> <항목> <항목 버전>   그 항목만 예전 모습으로 되돌린 새 버전 만들기
+  restore <id> <항목> <항목 버전>   그 항목만 예전 모습으로 되돌린 새 버전 만들기 (기록에 "테마 v3"으로 나오면 t3)
   discard <id> <항목>              올리지 않은 수정을 버리고 최신으로 다시 받기
   import <id> -m "메모"            저장소의 themes/<id>.*와 assets/<id>/를 테마 전체의 새 버전으로 올리기
 항목: ${PART_IDS.map((p) => `${p}(${partName(p)})`).join(', ')}`;
@@ -165,20 +165,22 @@ const COMMANDS = {
   async history([id, part]) {
     validId(id); if (part) validPart(part);
     const { versions } = await api(id);
+    const names = new Map(part && steps(versions, part).map((s) => [s.v, s.name]));
     versions.forEach((v, i) => {
       const before = versions[i + 1]?.parts, changed = PART_IDS.filter((p) => v.parts && v.parts[p] !== before?.[p]);
-      if (part && !changed.includes(part)) return;
-      console.log(`${part ? `${part} v${v.parts[part]}  (테마 v${v.number})` : `v${v.number}  ${before ? changed.map((p) => `${p} v${v.parts[p]}`).join(', ') : '전체'}`}  ${v.author}  ${v.created_at.slice(0, 16).replace('T', ' ')} UTC  ${v.note.split('\n')[0]}`);
+      if (part && !names.has(v)) return;
+      console.log(`${part ? `${part} ${names.get(v)}  (테마 v${v.number})` : `v${v.number}  ${before ? changed.map((p) => `${p} v${v.parts[p]}`).join(', ') : '전체'}`}  ${v.author}  ${v.created_at.slice(0, 16).replace('T', ' ')} UTC  ${v.note.split('\n')[0]}`);
     });
   },
   async restore([id, part, n]) {
     validId(id); validPart(part);
-    const want = Number(n), { versions } = await api(id), from = versions.find((v) => (v.parts?.[part] ?? 1) === want);
-    if (!from) die(`${partName(part)} v${n}이(가) 없어요. history ${id} ${part}로 확인해 주세요.`);
+    const { versions } = await api(id), want = /^t\d+$/.test(n) ? `테마 v${n.slice(1)}` : `v${n}`;
+    const from = steps(versions, part).find((s) => (n?.[0] === 't' ? `테마 v${s.v.number}` : s.name) === want)?.v;
+    if (!from) die(`${partName(part)} ${want}이(가) 없어요. history ${id} ${part}로 확인해 주세요.`);
     const st = state(id);
     if (st && dirty(id, st).includes(part)) die(`올리지 않은 ${partName(part)} 수정이 있어요. 먼저 push하거나 discard해 주세요.`);
     const r = await call('/api/themes', 'POST', { restore: { id, part, from: from.number, seen: versions[0].parts?.[part] ?? 1 } });
-    console.log(`${partObj(part)} v${want}의 모습으로 되돌려 v${r.parts[part]}(으)로 저장했어요 (테마 v${r.number}).`);
+    console.log(`${partObj(part)} ${want}의 모습으로 되돌려 v${r.parts[part]}(으)로 저장했어요 (테마 v${r.number}).`);
     if (st) await checkout(id, dirty(id, st));
   },
   async discard([id, part]) {

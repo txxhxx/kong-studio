@@ -162,3 +162,11 @@ export function fingerprint({ values, code, assets }) {
   const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : isGroup(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
   return JSON.stringify([sorted(values), code, assets.map((a) => `${a.path} ${a.sha256}`).sort()]);
 }
+
+/** 항목의 모습이 달라진 버전만 → [{ v, name }]. versions는 최신이 먼저다.
+ *  항목 번호가 없던 때의 버전은 달라졌는지 알 수 없어 모두 남긴다. 그 가운데 마지막이 번호의 기준인 v1이고, 그보다 앞은 테마 버전으로 부른다 */
+export function steps(versions, part) {
+  const base = versions.find((v) => !v.parts);
+  return versions.filter((v, i) => { const before = versions[i + 1]; return !before || !v.parts || v.parts[part] !== (before.parts?.[part] ?? 1); })
+    .map((v) => ({ v, name: v.parts || v === base ? `v${v.parts?.[part] ?? 1}` : `테마 v${v.number}` }));
+}

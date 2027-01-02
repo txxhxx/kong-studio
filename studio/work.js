@@ -1,7 +1,7 @@
 // 테마 작업 화면. 주소의 #뒤가 테마 id다. 항목마다 고치고, 저장하고, 되돌린다.
 // 몇 초마다 새 버전이 있는지 보고, Claude Code(kong 도구)나 다른 사람이 저장하면 미리보기를 바꾼다.
 // 테마 코드는 글로만 다루고 격리 미리보기에서만 실행한다.
-import { PARTS, PART_IDS, partName, partObj, replace, same, split } from './parts.js';
+import { PARTS, PART_IDS, partName, partObj, replace, same, split, steps } from './parts.js';
 
 const { $, say, call, busy } = window.Collab;
 const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids.filter((k) => k != null)); return el; };
@@ -78,7 +78,7 @@ async function bytes(a) {
 let pv = null, showing = 0;
 async function show() {
   const mine = ++showing; report.clear(); if (part === 'memory') drawMemory();
-  $('showing').textContent = looking ? `${partName(looking.part)} v${looking.n} 입혀 보는 중` : `${id} v${latest.number}${drafts.size ? ' + 저장하지 않은 수정' : ''}`;
+  $('showing').textContent = looking ? `${partName(looking.part)} ${looking.n} 입혀 보는 중` : `${id} v${latest.number}${drafts.size ? ' + 저장하지 않은 수정' : ''}`;
   $('back').hidden = !looking;
   const state = (msg, bad) => { if (mine === showing) { $('view-state').textContent = msg; $('view-state').classList.toggle('bad', !!bad); } };
   try {
@@ -100,7 +100,7 @@ $('check').addEventListener('click', () => busy($('check'), '검사하고 있어
 
 /* ---------- 항목 목록 ---------- */
 function choose(p) { part = p; $('errors').hidden = true; draw(); }
-function lastOf(p) { return theme.versions.find((v, i) => v.parts?.[p] !== theme.versions[i + 1]?.parts?.[p]) ?? theme.versions.at(-1); }
+function lastOf(p) { return steps(theme.versions, p)[0].v; }
 function draw(form = true) {
   $('rail').replaceChildren(...[...PARTS, { id: 'memory', name: '검사와 메모리' }].map((p) => {
     const v = p.id === 'memory' ? null : lastOf(p.id), b = make('button', { type: 'button' }, p.name, v && make('span', { className: 'n', textContent: `v${latest.parts[p.id]}` }),
@@ -249,12 +249,11 @@ $('save').addEventListener('click', () => { const p = part, d = drafts.get(p), o
 $('undo').addEventListener('click', () => { if (!confirm(`${partName(part)}에서 저장하지 않은 수정을 버릴까요?`)) return; drafts.delete(part); problems(); say(''); draw(); show(); });
 
 function drawHistory() {
-  const rows = theme.versions.filter((v, i) => { const before = theme.versions[i + 1]; return !before || (v.parts?.[part] ?? 1) !== (before.parts?.[part] ?? 1); });
-  $('history').replaceChildren(...rows.map((v, i) => {
-    const n = v.parts?.[part] ?? 1, acts = make('div', { className: 'actions' });
+  $('history').replaceChildren(...steps(theme.versions, part).map(({ v, name: n }, i) => {
+    const acts = make('div', { className: 'actions' });
     if (i > 0) {
       const see = make('button', { type: 'button', className: 'btn', textContent: '입혀 보기' }), back = make('button', { type: 'button', className: 'btn', textContent: '되돌리기' });
-      see.setAttribute('aria-label', `${partName(part)} v${n} 입혀 보기`); back.setAttribute('aria-label', `${partName(part)} v${n}(으)로 되돌리기`);
+      see.setAttribute('aria-label', `${partName(part)} ${n} 입혀 보기`); back.setAttribute('aria-label', `${partName(part)} ${n}(으)로 되돌리기`);
       see.addEventListener('click', () => busy(see, '예전 모습을 불러오고 있어요.', async () => {
         const p = part, old = await call(url(id, `&number=${v.number}`)), w = { ...latest, ...replace(id, latest, p, split(id, old)[p]) };
         looking = { part: p, n, whole: w }; say(''); show();
@@ -262,11 +261,11 @@ function drawHistory() {
       back.addEventListener('click', () => {
         if (drafts.has(part)) return say('저장하지 않은 수정이 있어요. 먼저 저장하거나 버려 주세요.', true);
         const p = part;
-        busy(back, '되돌리고 있어요.', async () => { const r = await commit({ restore: { id, part: p, from: v.number, seen: latest.parts[p] } }); looking = null; say(`${partObj(p)} v${n}의 모습으로 되돌려 v${r.parts[p]}(으)로 저장했어요.`); draw(p === part); show(); });
+        busy(back, '되돌리고 있어요.', async () => { const r = await commit({ restore: { id, part: p, from: v.number, seen: latest.parts[p] } }); looking = null; say(`${partObj(p)} ${n}의 모습으로 되돌려 v${r.parts[p]}(으)로 저장했어요.`); draw(p === part); show(); });
       });
       acts.append(see, ...(theme.editable ? [back] : []));
     }
-    return make('li', { className: 'row' }, make('div', {}, make('span', { className: i ? '' : 'now', textContent: `v${n}${i ? '' : ' (지금)'}` }), v.note && make('p', { textContent: v.note }), make('small', { textContent: `${v.author}, ${when(v.created_at)}, 테마 v${v.number}` })), i ? acts : null);
+    return make('li', { className: 'row' }, make('div', {}, make('span', { className: i ? '' : 'now', textContent: `${n}${i ? '' : ' (지금)'}` }), v.note && make('p', { textContent: v.note }), make('small', { textContent: `${v.author}, ${when(v.created_at)}, 테마 v${v.number}` })), i ? acts : null);
   }));
 }
 

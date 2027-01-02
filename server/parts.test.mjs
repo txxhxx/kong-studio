@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test, { after } from 'node:test';
 import { markParts } from '../tools/mark-parts.mjs';
-import { blocks, PART_IDS, replace, split } from '../studio/parts.js';
+import { blocks, PART_IDS, replace, split, steps } from '../studio/parts.js';
 import { fakeSupabase } from './fake-supabase.mjs';
 import { readPackage } from './package.mjs';
 import { themeIds } from './themes.mjs';
@@ -85,7 +85,7 @@ test('항목 하나만 예전으로 되돌린다', async () => {
   assert.deepEqual([r.status, r.o.parts.sound, r.o.parts.keycap], [200, 4, 2], JSON.stringify(r.o));
   const v = JSON.parse((await read('mint', r.o.number)).v.json);
   assert.deepEqual([v.sounds.letter[0].f, v.radius], [980, 12]);
-  assert.equal((await call(OWNER, 'GET', '?id=mint')).o.versions[0].note, '타이핑 사운드를 v1(으)로 되돌림');
+  assert.equal((await call(OWNER, 'GET', '?id=mint')).o.versions[0].note, '타이핑 사운드를 v1의 모습으로 되돌림');
 });
 
 test('틀린 값, 바뀐 것 없음, 권한 없음은 저장하지 않는다', async () => {
@@ -109,6 +109,28 @@ test('항목 번호가 없던 때의 버전도 이어서 쓴다', async () => {
   assert.equal(v.parts.sound, 1);
   parts.sound.values.sounds.letter[0].f = 500;
   assert.deepEqual((await put(OWNER, 'old', 'sound', 1, parts.sound)).o.parts, { mascot: 1, keycap: 1, board: 1, sound: 2, typing: 1, enter: 1, common: 1 });
+});
+
+test('항목 번호가 없던 때의 버전이 여럿이어도 하나씩 고르고 되돌린다', async () => {
+  await create(OWNER, 'legacy');
+  for (const f of [501, 502]) {
+    const { v, parts } = await read('legacy', f - 500);
+    parts.sound.values.sounds.letter[0].f = f;
+    assert.equal((await put(OWNER, 'legacy', 'sound', v.parts.sound, parts.sound)).status, 200);
+  }
+  await fake.db.exec(`alter table public.theme_versions disable trigger guard_version; update public.theme_versions set parts = null where theme_id = 'legacy'; alter table public.theme_versions enable trigger guard_version`);
+  const { parts } = await read('legacy', 3);
+  parts.sound.values.sounds.letter[0].f = 503;
+  assert.equal((await put(OWNER, 'legacy', 'sound', 1, parts.sound)).o.parts.sound, 2);
+  const names = async (p) => steps((await call(OWNER, 'GET', '?id=legacy')).o.versions, p).map((s) => [s.v.number, s.name]);
+  assert.deepEqual(await names('sound'), [[4, 'v2'], [3, 'v1'], [2, '테마 v2'], [1, '테마 v1']]);
+  assert.deepEqual(await names('keycap'), [[3, 'v1'], [2, '테마 v2'], [1, '테마 v1']]); // 고치지 않은 항목의 지금은 기준인 v1이다
+  const a = person('legacy', OWNER), sound = async (n) => (await read('legacy', n)).parts.sound.values.sounds.letter[0].f;
+  const one = await a.run('restore', 'legacy', 'sound', '1');
+  assert.equal(one.code, 0, one.err); assert.equal(await sound(5), 502);
+  const mid = await a.run('restore', 'legacy', 'sound', 't2');
+  assert.equal(mid.code, 0, mid.err); assert.equal(await sound(6), 501);
+  assert.match((await a.run('history', 'legacy', 'sound')).out, /sound 테마 v2 /);
 });
 
 test('승인본의 에셋만 공개 주소로 나간다', async () => {
