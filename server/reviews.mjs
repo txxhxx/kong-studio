@@ -1,7 +1,7 @@
 // 검토와 승인본 가져오기. 권한과 상태는 DB(review_version)가 한 번에 본다.
 import { createHash } from 'node:crypto';
 import { admin, Problem } from './supabase.mjs';
-import { key, must, store, validId } from './versions.mjs';
+import { key, must, publish, store, validId } from './versions.mjs';
 
 const sha = (data) => createHash('sha256').update(data).digest('hex');
 const ACTIONS = ['submit', 'approve', 'reject', 'comment'];
@@ -17,7 +17,10 @@ export async function review({ id, number, action, body = '' }, me) {
   const { data, error } = await admin().rpc('review_version', { p_theme: id, p_number: number, p_user: me.id, p_action: action, p_body: body.trim() });
   if (WHY[error?.code]) throw new Problem(...WHY[error.code]);
   if (error) throw error;
-  return { status: data };
+  if (action !== 'approve') return { status: data };
+  // 승인은 이미 됐다. 공개에 실패해도 되돌리지 않고, 화면에서 다시 공개할 수 있게 알려 준다
+  try { await publish(id, number); return { status: data, published: true }; }
+  catch (e) { console.error('[publish]', e.message); return { status: data, published: false }; }
 }
 
 /** 가장 새로운 승인본. 없으면 null. 저장소로 가져오는 tools/pull-theme.mjs만 쓴다 (secret 키로 읽는다)

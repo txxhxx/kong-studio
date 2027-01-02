@@ -1,7 +1,8 @@
 // /api/auth — 협업 계정의 로그인. 화면은 studio/team.html
 // GET: 지금 상태 { state: 'off' | 'out' | 'uninvited' | 'in', email?, profile? }
+// POST { code: true }: 내 컴퓨터의 kong 도구를 연결할 일회용 코드 { code } (로그인한 구성원만)
 // POST { email }: 로그인 메일 보내기   POST { token, type }: 메일이나 초대 링크의 토큰으로 로그인   DELETE: 로그아웃
-import { accessToken, admin, body, clearSession, denied, email, guest, json, Problem, route, saveSession, session } from '../server/supabase.mjs';
+import { accessToken, admin, body, clearSession, denied, email, guest, json, member, Problem, route, saveSession, session } from '../server/supabase.mjs';
 
 const state = ({ user, profile }) => (!user ? { state: 'out' } : !profile ? { state: 'uninvited', email: user.email } : { state: 'in', email: user.email, profile });
 
@@ -11,6 +12,11 @@ export const GET = route('auth', async (request) => {
 
 export const POST = route('auth', async (request) => {
   const b = await body(request);
+  if (b.code === true) {
+    const { user } = await member(request), { data, error } = await admin().auth.admin.generateLink({ type: 'magiclink', email: user.email });
+    if (error) throw error;
+    return json({ code: data.properties.hashed_token });
+  }
   if ('email' in b) {
     const { error } = await guest().auth.signInWithOtp({ email: email(b.email), options: { shouldCreateUser: false } });
     if (error?.status === 429) throw new Problem(429, '메일을 너무 자주 요청했어요. 잠시 뒤 다시 시도해 주세요.');

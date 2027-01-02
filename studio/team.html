@@ -33,6 +33,17 @@
   <section id="v-in" hidden>
     <dl><dt>이름</dt><dd id="me-name"></dd><dt>이메일</dt><dd id="me-email"></dd><dt>역할</dt><dd id="me-role"></dd></dl>
     <button class="btn" id="logout" type="button">로그아웃</button>
+    <div id="link-cli" hidden>
+      <h2>Claude Code 연결</h2>
+      <p>Claude Code와 대화하며 테마를 고치려면 이 컴퓨터를 한 번 연결해 주세요. Claude API 키는 필요 없어요.</p>
+      <button class="btn" id="cli-make" type="button">연결 명령 만들기</button>
+      <div id="cli-made" hidden>
+        <label for="cli-line">스튜디오 저장소 폴더의 터미널에서 실행해 주세요</label>
+        <input id="cli-line" readonly>
+        <p class="help">한 번만 쓸 수 있고 곧 만료돼요. 이 명령을 가진 사람은 내 계정으로 로그인되니 다른 사람에게 보내지 마세요.</p>
+        <button class="btn" id="cli-copy" type="button">명령 복사</button>
+      </div>
+    </div>
   </section>
 
   <section id="v-admin" hidden aria-labelledby="h-invite">

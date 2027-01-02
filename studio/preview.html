@@ -53,7 +53,7 @@
       },
       // 스튜디오가 다 뜬 뒤
       ready(id, test) {
-        window.addEventListener('message', async (e) => { if (e.source === parent && e.data?.type === 'test') tell({ type: 'result', issues: await test() }); });
+        window.addEventListener('message', async (e) => { if (e.source === parent && e.data?.type === 'test') tell({ type: 'result', ...await test() }); });
         tell({ type: 'ready', id });
       },
     };

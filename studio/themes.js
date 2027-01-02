@@ -36,19 +36,19 @@ async function open(done = '') {
   } catch (e) { if (mine === turn) { if (!theme) show(); say(e.message, true); } }
 }
 function drawList(themes) {
-  $('title').textContent = '협업 테마'; $('to-list').hidden = true;
+  $('title').textContent = '협업 테마'; $('to-list').hidden = true; $('to-work').hidden = true;
   $('themes').replaceChildren(...(themes.length ? themes.map((t) => make('li', { className: 'row' },
-    make('div', {}, make('a', { href: `#${t.id}`, textContent: t.id }), make('small', { textContent: [`만든 사람 ${t.owner}`, t.number ? `v${t.number}, ${when(t.saved_at)}` : '', t.waiting.length ? `검토 기다림 ${t.waiting.map((n) => `v${n}`).join(', ')}` : '', t.joined ? '참여 중' : ''].filter(Boolean).join(' · ') }))))
+    make('div', {}, make('a', { href: `#${t.id}`, textContent: t.id }), ' · ', make('a', { href: `work.html#${t.id}`, textContent: '항목별로 작업하기' }), make('small', { textContent: [`만든 사람 ${t.owner}`, t.number ? `v${t.number}, ${when(t.saved_at)}` : '', t.waiting.length ? `검토 기다림 ${t.waiting.map((n) => `v${n}`).join(', ')}` : '', t.joined ? '참여 중' : ''].filter(Boolean).join(' · ') }))))
     : [make('li', { textContent: '아직 볼 수 있는 테마가 없어요. 아래에서 첫 테마를 올려 보세요.' })]));
   $('h-upload').textContent = '새 테마 올리기'; $('base-row').hidden = true;
   $('up-help').textContent = '<id>.json과 <id>.js, 그리고 에셋(png·jpg·webp·wav)이 필요해요. id는 JSON에 적힌 것을 써요.';
   drawPicked(); show('v-list', 'v-upload');
 }
 async function drawTheme() {
-  $('title').textContent = theme.id; $('to-list').hidden = false;
+  $('title').textContent = theme.id; $('to-list').hidden = false; $('to-work').hidden = false; $('to-work').href = `work.html#${theme.id}`;
   const latest = theme.versions[0]?.number ?? null;
   $('versions').replaceChildren(...theme.versions.map((v) => {
-    const btns = [['미리보기', preview], ['코드와 의견', toggleReview], ['내려받기', download], ...(theme.editable && v.status === 'draft' ? [['검토 요청', (n) => review(n, 'submit')]] : [])].map(([label, act]) => {
+    const btns = [['미리보기', preview], ...(theme.reviewer && v.status === 'approved' && !v.published ? [['CDN에 공개', share]] : []), ['코드와 의견', toggleReview], ['내려받기', download], ...(theme.editable && v.status === 'draft' ? [['검토 요청', (n) => review(n, 'submit')]] : [])].map(([label, act]) => {
       const btn = make('button', { className: 'btn', type: 'button', textContent: label });
       btn.setAttribute('aria-label', `v${v.number} ${label}`);
       if (act === toggleReview) btn.setAttribute('aria-expanded', 'false');
@@ -231,6 +231,7 @@ async function review(number, action, body = '') {
   if (action === 'comment') { await toggleReview(number); say(DONE.comment); }
 }
 
+async function share(number) { await call('/api/themes', 'POST', { publish: { id: theme.id, number } }); await open(`v${number}의 그림과 소리를 CDN에 공개했어요.`); }
 async function download(number) {
   const { id } = theme, v = await version(id, number), text = (s) => new TextEncoder().encode(s);
   const assets = v.assets.map((a) => ({ name: a.path, data: new Uint8Array(a.data) }));

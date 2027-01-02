@@ -6,7 +6,8 @@
     "start": "node server.mjs",
     "build": "node tools/build-web.mjs",
     "check": "node tools/check-themes.mjs",
-    "test": "node --test server/*.test.mjs"
+    "test": "node --test server/*.test.mjs",
+    "demo": "node tools/demo.mjs"
   },
   "engines": {
     "node": ">=22"
